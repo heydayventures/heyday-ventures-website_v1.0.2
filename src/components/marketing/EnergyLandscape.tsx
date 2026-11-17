@@ -119,15 +119,17 @@ type Caption = { stage: StageId; x: number; y: number; text: string; sub?: boole
 const CAPTIONS: Caption[] = [
   { stage: "measure", x: 78, y: 118, text: "Weather station" },
   { stage: "measure", x: 188, y: 268, text: "Datalogger" },
-  { stage: "generate", x: 330, y: 268, text: "Inverter / ICR" },
-  { stage: "generate", x: 610, y: 282, text: "Solar PV" },
-  { stage: "generate", x: 716, y: 236, text: "Wind" },
+  { stage: "generate", x: 312, y: 268, text: "Inverter / ICR" },
+  { stage: "generate", x: 400, y: 196, text: "Sky Forecast" },
+  { stage: "generate", x: 552, y: 282, text: "Solar PV" },
+  { stage: "generate", x: 728, y: 300, text: "PV Analyzer" },
+  { stage: "generate", x: 710, y: 96, text: "Wind" },
   { stage: "transmit", x: 1030, y: 114, text: "Substation & grid" },
   { stage: "store", x: 1208, y: 286, text: "Battery storage" },
   { stage: "control", x: 1410, y: 274, text: "Command centre" },
-  { stage: "consume", x: 1588, y: 248, text: "Industry" },
-  { stage: "consume", x: 1695, y: 248, text: "Water & agri" },
-  { stage: "consume", x: 1795, y: 248, text: "Town & EV" },
+  { stage: "consume", x: 1556, y: 196, text: "Industry" },
+  { stage: "consume", x: 1656, y: 232, text: "Water & agri" },
+  { stage: "consume", x: 1788, y: 286, text: "Town & EV" },
 ];
 
 // Original-space paths, drawn inside the GRID_DX group.
@@ -137,24 +139,27 @@ const WIRE_OUT_TOP = "M816 178 Q1050 230 1290 200";
 const WIRE_OUT_LOW = "M808 216 Q1050 255 1290 214";
 
 // Scene-space paths.
-const BUS = "M188 384 H1790";
+const BUS = "M188 384 H1788";
 const DATA_LOGGER = "M188 282 Q780 -60 1360 272";
-const DATA_SOLAR = "M610 290 Q980 150 1360 272";
+const DATA_SKY = "M400 228 C 408 168, 412 92, 400 50";
+const DATA_SOLAR = "M552 290 Q980 150 1360 272";
 const DATA_STORE = "M1208 312 Q1280 250 1360 272";
-const DATA_LOAD = "M1695 262 Q1520 200 1360 272";
+const DATA_LOAD = "M1656 262 Q1520 200 1360 272";
 
 const FEEDERS: { x: number; dir: "down" | "up" | "store" }[] = [
   { x: 188, dir: "down" },
-  { x: 330, dir: "down" },
-  { x: 610, dir: "down" },
-  { x: 760, dir: "down" },
+  { x: 312, dir: "down" },
+  { x: 400, dir: "down" },
+  { x: 552, dir: "down" },
+  { x: 728, dir: "down" },
+  { x: 820, dir: "down" },
   { x: 900, dir: "up" },
   { x: 1166, dir: "store" },
   { x: 1252, dir: "store" },
   { x: 1410, dir: "up" },
-  { x: 1588, dir: "up" },
-  { x: 1695, dir: "up" },
-  { x: 1790, dir: "up" },
+  { x: 1556, dir: "up" },
+  { x: 1656, dir: "up" },
+  { x: 1788, dir: "up" },
 ];
 
 const CLOUD = "M0 26 a16 16 0 0 1 30 -8 a20 20 0 0 1 36 6 a13 13 0 0 1 2 26 h-64 a12 12 0 0 1 -4 -24 z";
@@ -380,33 +385,40 @@ export function EnergyLandscape() {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+              <filter id="ef-sun-glow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3.2" result="b" />
+                <feMerge>
+                  <feMergeNode in="b" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
               <clipPath id="ef-tank-clip">
-                <rect x={1425 + GRID_DX} y="276" width="36" height="28" rx="5" />
+                <rect x={1425 + GRID_DX - 38} y="252" width="36" height="28" rx="5" />
               </clipPath>
             </defs>
 
             <rect width={VIEW_W} height={VIEW_H} fill="url(#ef-sky)" />
             <rect width={VIEW_W} height="360" fill="url(#ef-dots)" />
-            <ellipse cx="1410" cy="300" rx="230" ry="150" fill="url(#ef-halo)" />
-
             {/* Sky layer: sun rays and drifting clouds stay visible regardless of stage */}
             <g className="ef-sky" aria-hidden>
-              <circle cx="620" cy="86" r="72" fill="url(#ef-sunglow)" className="ef-sunglow" />
-              <g transform="translate(620 86)">
-                <g className="ef-rays">
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <line
-                      key={i}
-                      x1="0"
-                      y1="-26"
-                      x2="0"
-                      y2={i % 2 ? -38 : -50}
-                      transform={`rotate(${i * 22.5})`}
-                      className="ef-ray"
-                    />
-                  ))}
+              <g className="ef-sun-pack">
+                <circle cx="620" cy="86" r="78" fill="url(#ef-sunglow)" className="ef-sunglow" />
+                <g transform="translate(620 86)">
+                  <g className="ef-rays">
+                    {Array.from({ length: 16 }, (_, i) => (
+                      <line
+                        key={i}
+                        x1="0"
+                        y1="-24"
+                        x2="0"
+                        y2={i % 2 ? -34 : -44}
+                        transform={`rotate(${i * 22.5})`}
+                        className="ef-ray"
+                      />
+                    ))}
+                  </g>
+                  <circle r="20" className="ef-sun" />
                 </g>
-                <circle r="22" className="ef-sun" />
               </g>
               <g className="ef-clouds">
                 <g className="ef-cloud ef-cloud--a">
@@ -419,6 +431,16 @@ export function EnergyLandscape() {
                   <path d={CLOUD} transform="translate(0 28) scale(0.55)" className="ef-cloud__shape" />
                 </g>
               </g>
+              <g transform="translate(400 48)">
+                <g className="ef-sat">
+                  <rect x="-6" y="-4" width="12" height="7" rx="1" className="ef-struct" />
+                  <line x1="-16" y1="-0.5" x2="-6" y2="-0.5" className="ef-struct-line" strokeWidth="1.4" />
+                  <line x1="6" y1="-0.5" x2="16" y2="-0.5" className="ef-struct-line" strokeWidth="1.4" />
+                  <rect x="-22" y="-7" width="6" height="13" rx="0.6" className="ef-unit" />
+                  <rect x="16" y="-7" width="6" height="13" rx="0.6" className="ef-unit" />
+                  <circle cx="0" cy="-0.5" r="1.8" className="ef-blink" />
+                </g>
+              </g>
             </g>
 
             {/* Two-way data: field telemetry up, setpoints back down */}
@@ -426,13 +448,11 @@ export function EnergyLandscape() {
               {[DATA_LOGGER, DATA_SOLAR, DATA_STORE, DATA_LOAD].map((d) => (
                 <path key={d} d={d} className="ef-data__line" />
               ))}
-              <Packets path={DATA_LOGGER} count={3} dur={7} r={2.2} className="ef-data__packet" />
-              <Packets path={DATA_SOLAR} count={2} dur={4.6} r={2.2} className="ef-data__packet" />
-              <Packets path={DATA_STORE} count={1} dur={1.8} r={2} className="ef-data__packet" />
-              <Packets path={DATA_LOAD} count={2} dur={2.6} r={2} className="ef-data__packet" />
-              <Packets path={DATA_SOLAR} count={1} dur={4.6} r={3} className="ef-cmd__packet" reverse />
-              <Packets path={DATA_STORE} count={1} dur={2.4} r={3} className="ef-cmd__packet" reverse />
-              <Packets path={DATA_LOAD} count={1} dur={3.2} r={3} className="ef-cmd__packet" reverse />
+              <Packets path={DATA_LOGGER} count={1} dur={7} r={2.2} className="ef-data__packet" />
+              <Packets path={DATA_SOLAR} count={1} dur={5.4} r={2.2} className="ef-data__packet" />
+              <Packets path={DATA_STORE} count={1} dur={3.2} r={2} className="ef-data__packet" />
+              <Packets path={DATA_LOAD} count={1} dur={4.8} r={2} className="ef-data__packet" />
+              <Packets path={DATA_SOLAR} count={1} dur={6} r={2.6} className="ef-cmd__packet" reverse />
             </g>
 
             {/* Measure: weather station + datalogger */}
@@ -459,9 +479,19 @@ export function EnergyLandscape() {
               <circle cx="78" cy="136" r="3" className="ef-blink" />
               <line x1="78" y1="200" x2="122" y2="200" className="ef-struct-line" strokeWidth="2" />
               <rect x="112" y="194" width="18" height="4" rx="1" className="ef-struct" />
-              <path d="M115 194 a6 6 0 0 1 12 0 Z" className="ef-glass" />
-              <circle cx="121" cy="191" r="1.4" className="ef-glint" />
-              <rect x="62" y="236" width="32" height="18" rx="1.5" transform="rotate(-18 78 245)" fill="url(#ef-panel)" className="ef-struct" />
+              <g className="ef-pyrano">
+                <path d="M115 194 a6 6 0 0 1 12 0 Z" className="ef-glass ef-pyrano__dome" />
+                <circle cx="121" cy="191" r="1.6" className="ef-glint ef-pyrano__glint" />
+              </g>
+              <g transform="rotate(-18 78 246)">
+                <rect x="60" y="236" width="36" height="20" rx="1" fill="url(#ef-panel)" className="ef-struct" />
+                <g className="ef-cells">
+                  <line x1="69" y1="236" x2="69" y2="256" />
+                  <line x1="78" y1="236" x2="78" y2="256" />
+                  <line x1="87" y1="236" x2="87" y2="256" />
+                  <line x1="60" y1="246" x2="96" y2="246" />
+                </g>
+              </g>
               <rect x="67" y="292" width="22" height="28" rx="2" className="ef-struct" />
 
               <path d="M89 310 H168" className="ef-cable" />
@@ -477,16 +507,16 @@ export function EnergyLandscape() {
               <circle cx="188" cy="282" r="2.2" className="ef-blink" />
             </g>
 
-            {/* Generate: ICR, solar and wind */}
+            {/* Generate: ICR, Sky Forecast, solar and wind */}
             <g className="ef-scene" {...on("generate")}>
-              <path d="M208 330 H270" className="ef-cable" />
-              <rect x="270" y="286" width="118" height="7" rx="1.5" className="ef-struct" />
-              <rect x="274" y="292" width="110" height="68" rx="2" className="ef-struct" />
+              <path d="M208 330 H250" className="ef-cable" />
+              <rect x="250" y="286" width="118" height="7" rx="1.5" className="ef-struct" />
+              <rect x="254" y="292" width="110" height="68" rx="2" className="ef-struct" />
               {[302, 308, 314, 320].map((y) => (
-                <line key={y} x1="284" y1={y} x2="310" y2={y} className="ef-rib" strokeWidth="1.6" />
+                <line key={y} x1="264" y1={y} x2="290" y2={y} className="ef-rib" strokeWidth="1.6" />
               ))}
-              <rect x="286" y="330" width="18" height="30" rx="1" className="ef-door" />
-              {[320, 350].map((x, i) => (
+              <rect x="266" y="330" width="18" height="30" rx="1" className="ef-door" />
+              {[300, 330].map((x, i) => (
                 <g key={x}>
                   <rect x={x} y="302" width="24" height="40" rx="2" className="ef-unit" />
                   <rect x={x + 5} y="308" width="14" height="3" rx="1" className="ef-accent-fill" />
@@ -500,38 +530,52 @@ export function EnergyLandscape() {
                 </g>
               ))}
 
+              <line x1="400" y1="360" x2="400" y2="238" className="ef-struct-line" strokeWidth="2.5" />
+              <rect x="393" y="256" width="14" height="18" rx="1.5" className="ef-struct" />
+              <rect x="389" y="236" width="22" height="6" rx="1.2" className="ef-struct" />
+              <path d="M392 236 a8 8 0 0 1 16 0 Z" className="ef-sky-dome" />
+              <circle cx="400" cy="231" r="1.5" className="ef-glint" />
+              <path d={DATA_SKY} className="ef-data__line ef-data__line--uplink" />
+              <Packets path={DATA_SKY} count={1} dur={4.2} r={2} className="ef-data__packet" />
+
               <g transform={`translate(${GEN_DX} 0)`}>
-                <polygon points="254,292 480,292 492,312 240,312" fill="url(#ef-panel)" className="ef-struct" />
-                <polygon points="240,322 492,322 510,350 222,350" fill="url(#ef-panel)" className="ef-struct" />
+                <polygon points="202,292 402,292 412,312 190,312" fill="url(#ef-panel)" className="ef-struct" />
+                <polygon points="190,322 412,322 426,350 176,350" fill="url(#ef-panel)" className="ef-struct" />
                 <g className="ef-cells">
-                  {Array.from({ length: 7 }, (_, i) => {
-                    const t = (i + 1) / 8;
+                  {Array.from({ length: 6 }, (_, i) => {
+                    const t = (i + 1) / 7;
                     return (
                       <g key={i}>
-                        <line x1={254 + 226 * t} y1="292" x2={240 + 252 * t} y2="312" />
-                        <line x1={240 + 252 * t} y1="322" x2={222 + 288 * t} y2="350" />
+                        <line x1={202 + 200 * t} y1="292" x2={190 + 222 * t} y2="312" />
+                        <line x1={190 + 222 * t} y1="322" x2={176 + 250 * t} y2="350" />
                       </g>
                     );
                   })}
-                  <line x1="247" y1="302" x2="486" y2="302" />
-                  <line x1="231" y1="336" x2="501" y2="336" />
+                  <line x1="196" y1="302" x2="407" y2="302" />
+                  <line x1="183" y1="336" x2="419" y2="336" />
                 </g>
-                {[270, 370, 460].map((x) => (
+                {[224, 314, 394].map((x) => (
                   <g key={x}>
                     <line x1={x} y1="312" x2={x} y2="322" className="ef-struct-line" />
                     <line x1={x} y1="350" x2={x} y2="360" className="ef-struct-line" />
                   </g>
                 ))}
-                <polygon points="513,360 527,360 522,108 518,108" className="ef-struct" />
-                <rect x="513" y="99" width="24" height="12" rx="4" className="ef-struct" />
-                <g transform="translate(516 105)">
+                <path d="M426 340 H468" className="ef-cable" />
+                <rect x="468" y="316" width="40" height="44" rx="2.5" className="ef-struct" />
+                <rect x="474" y="322" width="28" height="18" rx="1.2" className="ef-screen" />
+                <path d="M478 336 L482 332 L486 338 L490 326 L496 334 L500 330" className="ef-iv" />
+                <rect x="478" y="346" width="20" height="4" rx="0.8" className="ef-accent-fill" />
+                <circle cx="488" cy="356" r="2.2" className="ef-blink" />
+                <polygon points="534,360 546,360 542,112 538,112" className="ef-struct" />
+                <rect x="534" y="104" width="20" height="10" rx="4" className="ef-struct" />
+                <g transform="translate(537 110) scale(0.7)">
                   <g className="ef-spin ef-spin--a">
                     <Rotor />
                   </g>
                 </g>
-                <polygon points="605,360 615,360 612,218 608,218" className="ef-struct" />
-                <rect x="605" y="211" width="15" height="8" rx="3" className="ef-struct" />
-                <g transform="translate(607 215) scale(0.56)">
+                <polygon points="602,360 612,360 609,228 605,228" className="ef-struct" />
+                <rect x="602" y="222" width="13" height="7" rx="3" className="ef-struct" />
+                <g transform="translate(604 226) scale(0.5)">
                   <g className="ef-spin ef-spin--b">
                     <Rotor />
                   </g>
@@ -567,8 +611,8 @@ export function EnergyLandscape() {
                 ))}
                 <Packets path={WIRE_SUB_TOP} count={1} dur={1.4} />
                 <Packets path={WIRE_SUB_LOW} count={1} dur={1.6} />
-                <Packets path={WIRE_OUT_TOP} count={3} dur={3.4} />
-                <Packets path={WIRE_OUT_LOW} count={3} dur={3.8} />
+                <Packets path={WIRE_OUT_TOP} count={1} dur={3.4} />
+                <Packets path={WIRE_OUT_LOW} count={1} dur={3.8} />
               </g>
             </g>
 
@@ -621,7 +665,7 @@ export function EnergyLandscape() {
                     width="12"
                     height="10"
                     rx="1"
-                    className={c === 1 || c === 4 ? "ef-window ef-window--lit" : "ef-window"}
+                    className="ef-window"
                   />
                 ))}
                 <rect x="1152" y="346" width="16" height="14" rx="1" className="ef-door" />
@@ -631,9 +675,9 @@ export function EnergyLandscape() {
               </g>
             </g>
 
-            {/* Consume — kept inside the viewBox so nothing clips */}
+            {/* Consume — shifted slightly left so Town & EV stays inside the viewBox */}
             <g className="ef-scene" {...on("consume")}>
-              <g transform={`translate(${GRID_DX} 0)`}>
+              <g transform={`translate(${GRID_DX - 38} 0)`}>
                 {/* Industry */}
                 <rect x="1328" y="262" width="8" height="34" className="ef-struct" />
                 <path d="M1300 296 L1300 276 L1322 296 L1322 276 L1344 296 L1344 276 L1366 296 L1366 276 L1388 296 Z" className="ef-struct" />
@@ -644,27 +688,27 @@ export function EnergyLandscape() {
                 <rect x="1365" y="338" width="16" height="22" rx="1" className="ef-door" />
                 <circle cx="1332" cy="258" r="2.2" className="ef-blink" />
 
-                {/* Water & agri */}
-                <rect x="1425" y="276" width="36" height="28" rx="5" className="ef-struct" />
+                {/* Water & agri — raised so it does not sit on the same band as industry / town */}
+                <rect x="1425" y="252" width="36" height="28" rx="5" className="ef-struct" />
                 <g clipPath="url(#ef-tank-clip)">
-                  <rect x="1425" y="288" width="36" height="18" className="ef-water-fill" />
+                  <rect x="1425" y="264" width="36" height="18" className="ef-water-fill" />
                 </g>
-                <line x1="1429" y1="304" x2="1429" y2="360" className="ef-struct-line" strokeWidth="2" />
-                <line x1="1457" y1="304" x2="1457" y2="360" className="ef-struct-line" strokeWidth="2" />
-                <line x1="1429" y1="330" x2="1457" y2="330" className="ef-struct-line" />
-                <rect x="1464" y="298" width="22" height="12" rx="1.2" transform="rotate(-18 1475 304)" fill="url(#ef-panel)" className="ef-struct" />
-                <line x1="1475" y1="312" x2="1475" y2="336" className="ef-struct-line" strokeWidth="2" />
+                <line x1="1429" y1="280" x2="1429" y2="360" className="ef-struct-line" strokeWidth="2" />
+                <line x1="1457" y1="280" x2="1457" y2="360" className="ef-struct-line" strokeWidth="2" />
+                <line x1="1429" y1="310" x2="1457" y2="310" className="ef-struct-line" />
+                <rect x="1464" y="274" width="22" height="12" rx="1.2" transform="rotate(-18 1475 280)" fill="url(#ef-panel)" className="ef-struct" />
+                <line x1="1475" y1="288" x2="1475" y2="336" className="ef-struct-line" strokeWidth="2" />
                 <rect x="1467" y="336" width="16" height="24" rx="2" className="ef-struct" />
-                <path d="M1467 352 H1450 V304" className="ef-water" />
+                <path d="M1467 352 H1450 V280" className="ef-water" />
 
                 {/* Town & EV */}
-                <path d="M1520 360 V322 L1534 310 L1548 322 V360 Z" className="ef-struct" />
-                <rect x="1529" y="330" width="10" height="9" rx="1" className="ef-window ef-window--lit" />
-                <path d="M1554 360 V330 L1566 320 L1578 330 V360 Z" className="ef-struct" />
-                <rect x="1562" y="338" width="9" height="8" rx="1" className="ef-window" />
-                <rect x="1588" y="324" width="14" height="36" rx="2" className="ef-struct" />
-                <rect x="1591" y="329" width="8" height="6" rx="1" className="ef-screen" />
-                <circle cx="1595" cy="344" r="2" className="ef-blink" />
+                <path d="M1524 360 V322 L1538 310 L1552 322 V360 Z" className="ef-struct" />
+                <rect x="1533" y="330" width="10" height="9" rx="1" className="ef-window ef-window--lit" />
+                <path d="M1558 360 V330 L1570 320 L1582 330 V360 Z" className="ef-struct" />
+                <rect x="1566" y="338" width="9" height="8" rx="1" className="ef-window" />
+                <rect x="1592" y="324" width="14" height="36" rx="2" className="ef-struct" />
+                <rect x="1595" y="329" width="8" height="6" rx="1" className="ef-screen" />
+                <circle cx="1599" cy="344" r="2" className="ef-blink" />
                 <line x1="1618" y1="360" x2="1618" y2="300" className="ef-struct-line" strokeWidth="2" />
                 <path d="M1618 300 H1608" className="ef-struct-line" strokeWidth="2" />
                 <circle cx="1608" cy="303" r="3" className="ef-lamp" />
@@ -678,18 +722,14 @@ export function EnergyLandscape() {
             <path d={BUS} className="ef-flow" />
             {FEEDERS.map(({ x, dir }) => (
               <g key={x}>
-                <line x1={x} y1={dir === "down" ? 360 : 384} x2={x} y2={dir === "down" ? 384 : 360} className="ef-bus" />
-                <line
-                  x1={x}
-                  y1={dir === "down" ? 360 : 384}
-                  x2={x}
-                  y2={dir === "down" ? 384 : 360}
-                  className={dir === "store" ? "ef-flow ef-flow--store" : "ef-flow"}
-                />
+                <line x1={x} y1={360} x2={x} y2={384} className="ef-bus" />
+                {dir === "store" ? (
+                  <line x1={x} y1={384} x2={x} y2={360} className="ef-flow ef-flow--store" />
+                ) : null}
                 <circle cx={x} cy="384" r="3" className="ef-node" />
               </g>
             ))}
-            <Packets path={BUS} count={7} dur={10} r={2.8} />
+            <Packets path={BUS} count={3} dur={12} r={2.6} />
 
             {STAGES.map((s) => (
               <rect
