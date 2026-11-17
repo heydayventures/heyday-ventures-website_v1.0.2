@@ -1,0 +1,51 @@
+name: Build production artifact
+
+# Builds on GitHub-hosted runners (enough RAM). Never build on GoDaddy 512MB.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Prisma generate
+        run: npx prisma generate
+        env:
+          # Generate does not need a live DB; placeholder satisfies schema url parse
+          DATABASE_URL: mysql://user:pass@127.0.0.1:3306/heyday_ventures?connection_limit=3
+
+      - name: Build
+        run: npm run build
+        env:
+          DATABASE_URL: mysql://user:pass@127.0.0.1:3306/heyday_ventures?connection_limit=3
+          AUTH_SECRET: ci-build-placeholder-secret-32chars-min
+          AUTH_URL: http://localhost:3000
+          AUTH_TRUST_HOST: "true"
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+
+      - name: Pack deploy bundle
+        run: |
+          mkdir -p artifact
+          cp -r .next public prisma package.json package-lock.json next.config.ts artifact/
+          # Optional: include README deploy docs
+          mkdir -p artifact/docs
+          cp docs/DEPLOY-GODADDY.md docs/SMOKE-CHECKLIST.md artifact/docs/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: heyday-godaddy-bundle
+          path: artifact
+          retention-days: 14

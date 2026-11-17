@@ -1,0 +1,143 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum BlockType {
+  HERO
+  TEXT_BLOCK
+  IMAGE_BLOCK
+  FEATURE_GRID
+  CTA
+  STATS
+  CUSTOM_JSON
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?   @db.VarChar(255)
+  email         String    @unique @db.VarChar(255)
+  emailVerified DateTime?
+  image         String?   @db.VarChar(2048)
+  passwordHash  String?   @db.VarChar(255)
+  role          Role      @default(EDITOR)
+  isAllowlisted Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String  @db.VarChar(191)
+  provider          String  @db.VarChar(191)
+  providerAccountId String  @db.VarChar(191)
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String? @db.VarChar(191)
+  scope             String? @db.VarChar(191)
+  id_token          String? @db.Text
+  session_state     String? @db.VarChar(191)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @db.VarChar(191)
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String   @db.VarChar(191)
+  token      String   @unique @db.VarChar(191)
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Page {
+  id          String        @id @default(cuid())
+  slug        String        @unique @db.VarChar(191)
+  title       String        @db.VarChar(255)
+  seoTitle    String?       @db.VarChar(255)
+  seoDesc     String?       @db.Text
+  status      PageStatus    @default(DRAFT)
+  publishedAt DateTime?
+  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime      @default(now())
+  blocks      ContentBlock[]
+}
+
+model ContentBlock {
+  id        String    @id @default(cuid())
+  pageId    String
+  page      Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      BlockType
+  key       String    @db.VarChar(191)
+  sortOrder Int       @default(0)
+  content   Json
+  updatedAt DateTime  @updatedAt
+
+  @@unique([pageId, key])
+  @@index([pageId, sortOrder])
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  filename   String   @db.VarChar(255)
+  storedName String   @unique @db.VarChar(255)
+  filepath   String   @db.VarChar(1024)
+  url        String   @db.VarChar(1024)
+  mimeType   String   @db.VarChar(127)
+  sizeBytes  Int
+  width      Int?
+  height     Int?
+  alt        String?  @db.VarChar(512)
+  uploadedBy String?  @db.VarChar(191)
+  createdAt  DateTime @default(now())
+}
+
+model Announcement {
+  id        String    @id @default(cuid())
+  title     String    @db.VarChar(255)
+  body      String    @db.Text
+  href      String?   @db.VarChar(2048)
+  isActive  Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(255)
+  email     String   @db.VarChar(255)
+  company   String?  @db.VarChar(255)
+  message   String   @db.Text
+  source    String?  @db.VarChar(512)
+  createdAt DateTime @default(now())
+  isRead    Boolean  @default(false)
+}

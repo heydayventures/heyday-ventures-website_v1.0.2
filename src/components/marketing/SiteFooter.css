@@ -1,0 +1,100 @@
+/*
+  Footer — dark soft-UI.
+  Neumorphism only reads correctly when the element and its background share
+  one solid surface, so every neu element here sits on --ft-surface with a
+  single top-left light source: dark shadow bottom-right, faint lift top-left.
+*/
+.site-footer {
+  --ft-surface: #16161b;
+  --ft-raised:
+    6px 6px 14px rgba(0, 0, 0, 0.55),
+    -5px -5px 12px rgba(255, 255, 255, 0.035);
+  --ft-raised-hover:
+    8px 8px 18px rgba(0, 0, 0, 0.6),
+    -6px -6px 14px rgba(255, 255, 255, 0.045);
+  --ft-inset:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.55),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.03);
+  --ft-hairline: rgba(255, 255, 255, 0.06);
+
+  background-color: var(--ft-surface);
+}
+
+.site-footer__rule {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c8102e 18%,
+    #e11d3a 50%,
+    #c8102e 82%,
+    transparent
+  );
+  opacity: 0.85;
+}
+
+.footer-neu-inset {
+  background: var(--ft-surface);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: var(--ft-inset);
+}
+
+/* Interactive raised control: lifts on hover, presses in on active */
+.footer-neu-btn {
+  background: var(--ft-surface);
+  border: 1px solid var(--ft-hairline);
+  box-shadow: var(--ft-raised);
+  transition:
+    color 200ms ease,
+    box-shadow 200ms ease,
+    transform 160ms ease;
+}
+
+.footer-neu-btn:hover {
+  box-shadow: var(--ft-raised-hover);
+}
+
+.footer-neu-btn:active {
+  box-shadow: var(--ft-inset);
+  transform: scale(0.97);
+}
+
+.footer-neu-btn:focus-visible {
+  outline: 2px solid #e11d3a;
+  outline-offset: 3px;
+}
+
+.footer-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 180ms ease;
+}
+
+.footer-link::before {
+  content: "";
+  width: 0;
+  height: 1px;
+  margin-right: 0;
+  background: #e11d3a;
+  transition:
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-link:hover {
+  color: #fff;
+}
+
+.footer-link:hover::before {
+  width: 0.75rem;
+  margin-right: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-link::before {
+    transition: none;
+  }
+}

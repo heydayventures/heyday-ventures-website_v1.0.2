@@ -1,26 +1,329 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Class-based dark mode only (theme toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-bg: #eef0f4;
+  --color-surface: #eef0f4;
+  --color-accent: #c8102e;
+  --color-accent-muted: color-mix(in oklab, #c8102e 16%, transparent);
+  --color-text: #141414;
+  --color-text-muted: #5a5754;
+  --color-border: #d8dbe3;
+  --color-header-scrolled: #eef0f4;
+  --color-neu-light: #f7f8fb;
+  --color-neu-dark: #b8bec9;
+
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --background-image-brand-glow: radial-gradient(
+      1100px 520px at 85% -8%,
+      color-mix(in oklab, #c8102e 12%, #eef0f4) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      800px 400px at 8% 20%,
+      color-mix(in oklab, #c8102e 5%, #eef0f4) 0%,
+      #eef0f4 60%
+    );
+
+  /* Soft-UI — whisper elevation + faint highlight (not heavy neo) */
+  --shadow-neu:
+    0 1px 2px rgba(40, 48, 64, 0.04),
+    0 4px 12px rgba(40, 48, 64, 0.06);
+  --shadow-neu-sm:
+    0 1px 2px rgba(40, 48, 64, 0.04),
+    0 2px 8px rgba(40, 48, 64, 0.05);
+  --shadow-neu-inset:
+    inset 0 1px 2px rgba(40, 48, 64, 0.06),
+    inset 0 2px 6px rgba(40, 48, 64, 0.04);
+  /* Chrome (header) — single top-left light source, distance ≈ blur / 2 */
+  --shadow-header:
+    6px 10px 24px rgba(40, 48, 64, 0.14),
+    -4px -4px 12px rgba(255, 255, 255, 0.5);
+  --shadow-chrome-sm:
+    3px 4px 10px rgba(40, 48, 64, 0.12),
+    -3px -3px 8px rgba(255, 255, 255, 0.55);
+  --shadow-rail-card:
+    0 1px 2px rgba(40, 48, 64, 0.04),
+    0 3px 10px rgba(40, 48, 64, 0.05);
+  --shadow-rail-card-hover:
+    0 2px 6px rgba(40, 48, 64, 0.06),
+    0 10px 22px rgba(40, 48, 64, 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html.dark {
+    color-scheme: dark;
+    --color-bg: #151518;
+    --color-surface: #151518;
+    --color-accent: #e11d3a;
+    --color-accent-muted: color-mix(in oklab, #e11d3a 22%, transparent);
+    --color-text: #f5f3f1;
+    --color-text-muted: #b0aba6;
+    --color-border: #2a2a30;
+    --color-header-scrolled: #151518;
+    --color-neu-light: #1f1f24;
+    --color-neu-dark: #0a0a0c;
+    --background-image-brand-glow: radial-gradient(
+        1100px 520px at 85% -8%,
+        color-mix(in oklab, #e11d3a 18%, transparent) 0%,
+        transparent 52%
+      ),
+      radial-gradient(
+        800px 400px at 8% 20%,
+        color-mix(in oklab, #e11d3a 8%, transparent) 0%,
+        #151518 60%
+      );
+    --shadow-neu:
+      0 1px 2px rgba(0, 0, 0, 0.28),
+      0 4px 14px rgba(0, 0, 0, 0.22);
+    --shadow-neu-sm:
+      0 1px 2px rgba(0, 0, 0, 0.24),
+      0 2px 8px rgba(0, 0, 0, 0.18);
+    --shadow-neu-inset:
+      inset 0 1px 2px rgba(0, 0, 0, 0.35),
+      inset 0 2px 6px rgba(0, 0, 0, 0.2);
+    --shadow-header:
+      8px 10px 24px rgba(0, 0, 0, 0.5),
+      -4px -4px 12px rgba(48, 48, 56, 0.28);
+    --shadow-chrome-sm:
+      4px 5px 12px rgba(0, 0, 0, 0.45),
+      -3px -3px 8px rgba(48, 48, 56, 0.25);
+    --shadow-rail-card:
+      0 1px 2px rgba(0, 0, 0, 0.22),
+      0 3px 10px rgba(0, 0, 0, 0.2);
+    --shadow-rail-card-hover:
+      0 2px 6px rgba(0, 0, 0, 0.28),
+      0 10px 22px rgba(0, 0, 0, 0.28);
+  }
+
+  body {
+    @apply min-h-dvh bg-bg bg-brand-glow font-body text-text antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, #c8102e 28%, transparent);
+    color: inherit;
+  }
+
+  /* Thin scrollbars site-wide */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-text) 28%, transparent)
+      transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-text) 28%, transparent);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--color-text) 42%, transparent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .neu {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-neu);
+    border: 1px solid color-mix(in oklab, var(--color-border) 75%, transparent);
+  }
+
+  .neu-rail-card {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-rail-card);
+    border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+  }
+
+  .neu-rail-card-hover {
+    box-shadow: var(--shadow-rail-card-hover);
+    border-color: color-mix(in oklab, var(--color-border) 50%, transparent);
+  }
+
+  .neu-sm {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-neu-sm);
+    border: 1px solid color-mix(in oklab, var(--color-border) 75%, transparent);
+  }
+
+  /* Floating header capsule (light surface) */
+  .neu-bar {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-header);
+    border: 1px solid color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  /*
+    Header capsule while over dark photography (home hero).
+    No white outer highlight — on a dark photo it reads as a dirty halo.
+    Depth comes from a low drop shadow plus a 1px top bevel instead.
+  */
+  .neu-bar-dark {
+    background: rgba(14, 14, 18, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .neu-raised {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-neu-sm);
+    border: 1px solid color-mix(in oklab, var(--color-border) 75%, transparent);
+  }
+
+  /* Header controls (search, theme, menu) on the light capsule */
+  .neu-chrome {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-chrome-sm);
+    border: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
+  }
+
+  .neu-raised-dark {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .neu-inset {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-neu-inset);
+    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+  }
+
+  .neu-inset-dark {
+    background: rgba(0, 0, 0, 0.28);
+    box-shadow:
+      inset 2px 2px 6px rgba(0, 0, 0, 0.45),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .neu-panel {
+    background-color: var(--color-surface);
+    border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+    box-shadow: 0 4px 18px rgba(20, 24, 32, 0.08);
+  }
+
+  .dark .neu-panel {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+  }
+
+  .neu-pressable {
+    transition:
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .neu-pressable:active {
+    box-shadow: var(--shadow-neu-inset);
+    transform: scale(0.98);
+  }
+
+  .thin-scroll {
+    scrollbar-width: thin;
+  }
+
+  .thin-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+}
+
+/* Motion — CSS-only so SSR content paints before hydration */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes route-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes route-loading-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+
+@keyframes route-loading-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Waits briefly before showing, so fast navigations never flash a skeleton */
+.route-loading {
+  min-height: 100dvh;
+  animation: route-loading-in 200ms ease 140ms backwards;
+}
+
+.route-loading__bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left center;
+  animation: route-loading-bar 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.route-loading__block {
+  border-radius: 0.6rem;
+  background: color-mix(in oklab, var(--color-text) 7%, var(--color-surface));
+  animation: route-loading-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* `backwards` fill: no transform lingers after the entrance (keeps fixed/sticky children sane) */
+  .page-enter {
+    animation: page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear backwards;
+      animation-timeline: view();
+      animation-range: entry var(--reveal-shift, 0%)
+        entry calc(40% + var(--reveal-shift, 0%));
+    }
+  }
 }

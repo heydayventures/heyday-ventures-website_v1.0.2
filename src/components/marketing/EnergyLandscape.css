@@ -1,0 +1,875 @@
+/* ---------- theme tokens ---------- */
+.ef {
+  --ef-accent: var(--color-accent);
+  --ef-sky-a: #f8f9fb;
+  --ef-sky-b: #eceff4;
+  --ef-dot: rgb(20 20 20 / 0.07);
+  --ef-halo: color-mix(in oklab, var(--color-accent) 8%, transparent);
+  --ef-struct: #ffffff;
+  --ef-edge: #a9afbc;
+  --ef-line: #788090;
+  --ef-rib: #d9dde4;
+  --ef-panel-a: #3b4762;
+  --ef-panel-b: #283149;
+  --ef-cell: #56648a;
+  --ef-blade: #ffffff;
+  --ef-blade-edge: #b3b9c5;
+  --ef-wire: #a4aab6;
+  --ef-ground: #e3e6ec;
+  --ef-horizon: #cdd1da;
+  --ef-bus: #d2d6de;
+  --ef-node-fill: #f3f4f7;
+  --ef-window: #e1e4ea;
+  --ef-screen: #15161b;
+  --ef-water: #3d8fd6;
+  --ef-data: #5b6474;
+  --ef-data-line: rgb(60 66 80 / 0.28);
+  --ef-cloud: #ffffff;
+  --ef-cloud-edge: #d3d7df;
+  --ef-caption: var(--color-text);
+  --ef-muted: var(--color-text-muted);
+  --ef-dim: 0.4;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-neu);
+  color: var(--color-text);
+}
+
+:where(.dark) .ef {
+  --ef-sky-a: #0e0e12;
+  --ef-sky-b: #17171d;
+  --ef-dot: rgb(255 255 255 / 0.05);
+  --ef-halo: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  --ef-struct: #23242c;
+  --ef-edge: #3d3f4b;
+  --ef-line: #5b5e6d;
+  --ef-rib: #2f313b;
+  --ef-panel-a: #2a2f40;
+  --ef-panel-b: #1b1e2a;
+  --ef-cell: #3c4560;
+  --ef-blade: #c9ccd6;
+  --ef-blade-edge: transparent;
+  --ef-wire: #4a4d5a;
+  --ef-ground: #16161b;
+  --ef-horizon: #2e3038;
+  --ef-bus: #2a2b33;
+  --ef-node-fill: #111115;
+  --ef-window: #2b2d36;
+  --ef-screen: #0b0b0e;
+  --ef-water: #5aa9e6;
+  --ef-data: #ffffff;
+  --ef-data-line: rgb(255 255 255 / 0.18);
+  --ef-cloud: #2a2b33;
+  --ef-cloud-edge: #383a45;
+  --ef-dim: 0.3;
+}
+
+/* ---------- scene frame ---------- */
+.ef__scroll {
+  overflow: hidden;
+}
+.ef__stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.ef__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.ef-stop-sky-a {
+  stop-color: var(--ef-sky-a);
+}
+.ef-stop-sky-b {
+  stop-color: var(--ef-sky-b);
+}
+.ef-stop-halo {
+  stop-color: var(--ef-halo);
+}
+.ef-stop-halo-end {
+  stop-color: var(--ef-halo);
+  stop-opacity: 0;
+}
+.ef-stop-panel-a {
+  stop-color: var(--ef-panel-a);
+}
+.ef-stop-panel-b {
+  stop-color: var(--ef-panel-b);
+}
+.ef-dot {
+  fill: var(--ef-dot);
+}
+.ef-stop-sunglow {
+  stop-color: var(--ef-accent);
+  stop-opacity: 0.22;
+}
+.ef-stop-sunglow-end {
+  stop-color: var(--ef-accent);
+  stop-opacity: 0;
+}
+.ef-stop-beam {
+  stop-color: var(--ef-accent);
+  stop-opacity: 0.28;
+}
+.ef-stop-beam-end {
+  stop-color: var(--ef-accent);
+  stop-opacity: 0;
+}
+
+/* ---------- structures ---------- */
+.ef-struct {
+  fill: var(--ef-struct);
+  stroke: var(--ef-edge);
+  stroke-width: 1.2;
+}
+.ef-struct-line {
+  stroke: var(--ef-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  fill: none;
+}
+.ef-rib {
+  stroke: var(--ef-rib);
+  stroke-width: 1;
+}
+.ef-cable {
+  fill: none;
+  stroke: var(--ef-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.ef-accent-fill {
+  fill: var(--ef-accent);
+}
+.ef-blades {
+  fill: var(--ef-blade);
+  stroke: var(--ef-blade-edge);
+  stroke-width: 0.8;
+}
+.ef-hub {
+  fill: var(--ef-accent);
+  stroke: none;
+}
+.ef-cells line {
+  stroke: var(--ef-cell);
+  stroke-width: 1;
+}
+.ef-sky {
+  pointer-events: none;
+}
+.ef-sun {
+  fill: color-mix(in oklab, var(--ef-accent) 22%, var(--ef-sky-a));
+  stroke: var(--ef-accent);
+  stroke-width: 1.8;
+  filter: url(#ef-glow);
+}
+.ef-ray {
+  stroke: var(--ef-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.ef-sunglow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ef-glow-pulse 4.5s ease-in-out infinite;
+}
+.ef-cloud__shape {
+  fill: var(--ef-cloud);
+  stroke: var(--ef-cloud-edge);
+  stroke-width: 1;
+  opacity: 0.92;
+}
+.ef-glass {
+  fill: color-mix(in oklab, var(--ef-water) 30%, var(--ef-struct));
+  stroke: var(--ef-edge);
+  stroke-width: 1;
+}
+.ef-glint {
+  fill: #ffffff;
+  opacity: 0.85;
+}
+.ef-drop {
+  stroke: var(--ef-water);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: ef-drop 1.35s ease-in infinite;
+}
+.ef-unit {
+  fill: var(--ef-window);
+  stroke: var(--ef-edge);
+  stroke-width: 1;
+}
+.ef-fan {
+  fill: var(--ef-screen);
+  stroke: var(--ef-edge);
+  stroke-width: 1;
+}
+.ef-fan__blades {
+  stroke: var(--ef-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  transform-origin: 0 0;
+  animation: ef-rotate 0.9s linear infinite;
+}
+.ef-beam {
+  animation: ef-beam 3.2s ease-in-out infinite;
+}
+.ef-mini-sun {
+  fill: none;
+  stroke: var(--ef-accent);
+  stroke-width: 1.4;
+}
+.ef-mini-cloud {
+  fill: #e9ebf0;
+}
+.ef-forecast {
+  fill: none;
+  stroke: var(--ef-accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 3 3;
+  animation: ef-dash 1.2s linear infinite;
+}
+.ef-sat {
+  animation: ef-sat 6s ease-in-out infinite;
+}
+.ef-tower {
+  fill: none;
+  stroke: var(--ef-line);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ef-wire {
+  fill: none;
+  stroke: var(--ef-wire);
+  stroke-width: 1.1;
+}
+.ef-battery {
+  fill: var(--ef-screen);
+  stroke: var(--ef-edge);
+}
+.ef-screen {
+  fill: var(--ef-screen);
+  stroke: color-mix(in oklab, var(--ef-accent) 45%, transparent);
+}
+.ef-window {
+  fill: var(--ef-window);
+}
+.ef-window--lit {
+  fill: color-mix(in oklab, var(--ef-accent) 55%, var(--ef-window));
+}
+.ef-door {
+  fill: var(--ef-window);
+  stroke: var(--ef-edge);
+}
+.ef-water-fill {
+  fill: color-mix(in oklab, var(--ef-water) 55%, transparent);
+}
+.ef-lamp {
+  fill: var(--ef-accent);
+  filter: url(#ef-glow);
+}
+.ef-status {
+  fill: var(--ef-muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- flows ---------- */
+.ef-ground {
+  fill: var(--ef-ground);
+}
+.ef-horizon {
+  stroke: var(--ef-horizon);
+  stroke-width: 1;
+}
+.ef-bus {
+  stroke: var(--ef-bus);
+  stroke-width: 4;
+  stroke-linecap: round;
+  fill: none;
+}
+.ef-flow {
+  stroke: var(--ef-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 6 14;
+  fill: none;
+  opacity: 0.8;
+  animation: ef-dash 1.1s linear infinite;
+}
+.ef[data-store="discharge"] .ef-flow--store {
+  animation-direction: reverse;
+}
+.ef-node {
+  fill: var(--ef-node-fill);
+  stroke: var(--ef-accent);
+  stroke-width: 1.4;
+}
+.ef-packet {
+  fill: var(--ef-accent);
+  filter: url(#ef-glow);
+}
+.ef-data__line {
+  fill: none;
+  stroke: var(--ef-data-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+}
+.ef-data__packet {
+  fill: var(--ef-data);
+  opacity: 0.85;
+}
+.ef-cmd__packet {
+  fill: var(--ef-node-fill);
+  stroke: var(--ef-accent);
+  stroke-width: 1.6;
+}
+.ef-water {
+  fill: none;
+  stroke: var(--ef-water);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 4 8;
+  animation: ef-dash 0.9s linear infinite;
+}
+.ef-pulse {
+  fill: none;
+  stroke: var(--ef-accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 120 60;
+  animation: ef-pulse 2.4s linear infinite;
+}
+.ef-charge {
+  fill: var(--ef-accent);
+  opacity: 0.15;
+  animation: ef-charge 2.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+.ef[data-store="discharge"] .ef-charge {
+  animation-delay: calc((3 - var(--i)) * 0.35s);
+  animation-direction: reverse;
+}
+.ef-blink {
+  fill: var(--ef-accent);
+  animation: ef-blink 1.6s ease-in-out infinite;
+}
+.ef-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+/* ---------- motion ---------- */
+.ef-spin,
+.ef-anemo,
+.ef-vane,
+.ef-rays,
+.ef-sat {
+  transform-origin: 0 0;
+}
+.ef-rays {
+  animation: ef-rotate 28s linear infinite;
+}
+.ef-cloud {
+  animation: ef-cloud linear infinite;
+}
+.ef-cloud--a {
+  animation-duration: 48s;
+  animation-delay: -12s;
+}
+.ef-cloud--b {
+  animation-duration: 68s;
+  animation-delay: -40s;
+}
+.ef-cloud--c {
+  animation-duration: 86s;
+  animation-delay: -22s;
+}
+.ef-spin--a {
+  animation: ef-rotate 5.5s linear infinite;
+}
+.ef-spin--b {
+  animation: ef-rotate 4.2s linear infinite;
+  animation-delay: -1.3s;
+}
+.ef-anemo {
+  animation: ef-rotate 1.1s linear infinite;
+}
+.ef-vane {
+  animation: ef-vane 4s ease-in-out infinite;
+}
+
+@keyframes ef-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ef-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes ef-pulse {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+@keyframes ef-vane {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes ef-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes ef-cloud {
+  0% {
+    transform: translateX(-140px);
+    opacity: 0;
+  }
+  5%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(1920px);
+    opacity: 0;
+  }
+}
+@keyframes ef-glow-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes ef-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes ef-beam {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes ef-sat {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate(10px, 3px) rotate(4deg);
+  }
+}
+@keyframes ef-charge {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  35%,
+  75% {
+    opacity: 1;
+  }
+}
+
+.ef[data-paused="true"] .ef__svg * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- spotlight the active stage ---------- */
+.ef-scene,
+.ef-layer,
+.ef-caption {
+  transition: opacity 320ms ease;
+}
+.ef .ef-scene:not([data-on]),
+.ef .ef-caption:not([data-on]) {
+  opacity: var(--ef-dim);
+}
+.ef .ef-layer:not([data-on]) {
+  opacity: 0.6;
+}
+
+/* ---------- captions ---------- */
+.ef__captions {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.ef-caption {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 0.82cqi, 0.76rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ef-caption);
+}
+.ef-caption--sub {
+  font-family: var(--font-body);
+  font-size: clamp(0.45rem, 0.66cqi, 0.64rem);
+  font-weight: 500;
+  color: var(--ef-muted);
+}
+@container (max-width: 56rem) {
+  .ef-caption--sub {
+    display: none;
+  }
+}
+.ef-caption__mark {
+  position: relative;
+  width: 0.75em;
+  height: 0.75em;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.ef-caption__mark::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 1px;
+  background: var(--ef-accent);
+  transform: scale(0);
+  transition: transform 220ms ease;
+}
+.ef-caption[data-on] .ef-caption__mark::after {
+  transform: scale(1);
+}
+
+/* ---------- legend ---------- */
+.ef__legend {
+  position: absolute;
+  right: 1rem;
+  top: 0.9rem;
+  display: flex;
+  gap: 1rem;
+  font-size: clamp(0.55rem, 0.75cqi, 0.7rem);
+  color: var(--ef-muted);
+}
+.ef__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ef__legend i {
+  display: inline-block;
+}
+.ef__legend .ef__legend-energy {
+  width: 1.4rem;
+  border-top: 2px solid var(--ef-accent);
+}
+.ef__legend .ef__legend-data {
+  width: 1.4rem;
+  border-top: 2px dotted var(--ef-data);
+  opacity: 0.7;
+}
+.ef__legend .ef__legend-cmd {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 1.6px solid var(--ef-accent);
+}
+
+/* ---------- stage tabs ---------- */
+.ef__chain {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 48rem) {
+  .ef__chain {
+    display: grid;
+    grid-template-columns: var(--ef-cols);
+  }
+}
+
+.ef-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  text-align: left;
+  color: var(--ef-muted);
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+.ef-tab + .ef-tab {
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 48rem) {
+  .ef-tab {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+    min-width: 0;
+    padding: 0.8rem 0.7rem 0.9rem;
+  }
+  .ef-tab + .ef-tab {
+    border-top: 0;
+    border-left: 1px solid var(--color-border);
+  }
+  .ef-tab:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -0.33rem;
+    top: 50%;
+    z-index: 1;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-top: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface);
+    transform: translateY(-50%) rotate(45deg);
+  }
+}
+.ef-tab:hover {
+  color: var(--color-text);
+}
+.ef-tab:focus-visible {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: -2px;
+}
+.ef-tab[aria-selected="true"] {
+  color: var(--color-text);
+  background: color-mix(in oklab, var(--ef-accent) 5%, transparent);
+}
+
+.ef-tab__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  overflow: hidden;
+  background: transparent;
+}
+.ef-tab[aria-selected="true"] .ef-tab__bar {
+  background: var(--ef-accent);
+}
+@media (min-width: 48rem) {
+  .ef-tab__bar {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: 2px;
+  }
+}
+.ef-tab__progress {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--color-surface) 65%, transparent);
+  transform-origin: bottom;
+  animation: ef-progress-y linear forwards;
+}
+@media (min-width: 48rem) {
+  .ef-tab__progress {
+    transform-origin: right;
+    animation-name: ef-progress-x;
+  }
+}
+@keyframes ef-progress-y {
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes ef-progress-x {
+  to {
+    transform: scaleX(0);
+  }
+}
+.ef-tab__label {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.ef-tab__tagline {
+  font-size: 0.75rem;
+}
+@media (min-width: 48rem) {
+  .ef-tab__label {
+    font-size: 0.85rem;
+  }
+  .ef-tab__tagline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .ef-tab__tagline {
+    display: none;
+  }
+}
+@media (min-width: 80rem) {
+  .ef-tab {
+    padding-inline: 1.1rem;
+  }
+  .ef-tab__label {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- detail panel ---------- */
+.ef__panel {
+  border-top: 1px solid var(--color-border);
+  background: color-mix(in oklab, var(--color-text) 2%, var(--color-surface));
+}
+.ef__panel-inner {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem;
+  animation: ef-swap 320ms ease;
+}
+@media (min-width: 48rem) {
+  .ef__panel-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2.5rem;
+    padding: 1.75rem 2rem;
+  }
+}
+@keyframes ef-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ef__panel-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ef-accent);
+}
+.ef__panel-title {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ef__panel-body {
+  margin-top: 0.5rem;
+  max-width: 34rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.ef__panel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+@media (min-width: 48rem) {
+  .ef__panel-side {
+    align-items: flex-end;
+  }
+}
+.ef__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .ef__chips {
+    justify-content: flex-end;
+  }
+}
+.ef-chip {
+  display: inline-flex;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-neu-sm);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-text);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+.ef-chip:hover,
+.ef-chip:focus-visible {
+  color: var(--ef-accent);
+  border-color: color-mix(in oklab, var(--ef-accent) 45%, var(--color-border));
+  transform: translateY(-1px);
+}
+.ef-chip:focus-visible {
+  outline: 2px solid var(--ef-accent);
+  outline-offset: 2px;
+}
+.ef__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: color 180ms ease;
+}
+.ef__cta:hover,
+.ef__cta:focus-visible {
+  color: var(--ef-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef *,
+  .ef *::before,
+  .ef *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

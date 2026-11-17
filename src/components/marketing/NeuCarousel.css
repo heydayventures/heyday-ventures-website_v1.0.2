@@ -1,0 +1,471 @@
+/*
+ * Prime/Netflix-style hover rail.
+ * Expansion waits --prime-delay (skimming across the rail doesn't fire) and
+ * collapses instantly. Origins and edge blocking come from NeuCarousel.tsx.
+ */
+
+.prime-rail {
+  --prime-gap: 0.85rem;
+  --prime-scale: 1.32;
+  --prime-delay: 360ms;
+  --prime-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --prime-duration: 320ms;
+  --prime-card-w: min(82vw, 18.5rem);
+  --prime-growth: calc(var(--prime-card-w) * (var(--prime-scale) - 1));
+
+  position: relative;
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .prime-rail {
+    --prime-card-w: 20rem;
+  }
+}
+
+/* A scroll container clips both axes, so padding reserves room for the zoom */
+.prime-rail__track {
+  position: relative;
+  display: flex;
+  gap: var(--prime-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  padding: 2.5rem 0.75rem 3rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.prime-rail__track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prime-rail__track {
+    cursor: grab;
+  }
+}
+
+.prime-rail[data-dragging="true"] .prime-rail__track {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+/* Edge fades only on the side that can still scroll */
+.prime-rail::before,
+.prime-rail::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  z-index: 35;
+  width: clamp(1.25rem, 3.5vw, 3rem);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.prime-rail::before {
+  left: 0;
+  background: linear-gradient(to right, var(--color-surface), transparent);
+}
+
+.prime-rail::after {
+  right: 0;
+  background: linear-gradient(to left, var(--color-surface), transparent);
+}
+
+.prime-rail[data-can-prev="true"]::before,
+.prime-rail[data-can-next="true"]::after {
+  opacity: 1;
+}
+
+.prime-rail:has(.prime-rail__card:hover)::before,
+.prime-rail:has(.prime-rail__card:hover)::after {
+  opacity: 0.35;
+}
+
+/* ── Card ─────────────────────────────────────────────── */
+
+.prime-rail__card {
+  --prime-shift: 0px;
+
+  position: relative;
+  z-index: 1;
+  flex: 0 0 var(--prime-card-w);
+  width: var(--prime-card-w);
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+  background-color: var(--color-surface);
+  border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+  box-shadow: var(--shadow-rail-card);
+  transform: translate3d(var(--prime-shift), 0, 0) scale(1);
+  transform-origin: center center;
+  -webkit-user-drag: none;
+  transition:
+    transform var(--prime-duration) var(--prime-ease),
+    box-shadow var(--prime-duration) var(--prime-ease),
+    border-color var(--prime-duration) ease;
+}
+
+.prime-rail__card:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.prime-rail__card[data-origin="left"] {
+  transform-origin: left center;
+}
+
+.prime-rail__card[data-origin="right"] {
+  transform-origin: right center;
+}
+
+.prime-rail__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.prime-rail__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--prime-ease);
+  -webkit-user-drag: none;
+}
+
+/* Dims the rest of the rail so the expanded card reads as the focus */
+.prime-rail__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 14, 0.4);
+  opacity: 0;
+  transition: opacity var(--prime-duration) ease;
+  pointer-events: none;
+}
+
+.prime-rail__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 14, 0.8) 0%,
+    rgba(10, 10, 14, 0.28) 44%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.prime-rail__badge {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 2;
+  border-radius: 0.375rem;
+  background: var(--color-accent);
+  color: #fff;
+  padding: 0.15rem 0.45rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.prime-rail__body {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-radius: 0 0 0.75rem 0.75rem;
+  transition: background-color var(--prime-duration) ease;
+}
+
+.prime-rail__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.prime-rail__eyebrow::before {
+  content: "";
+  width: 0.9rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0.45);
+  transform-origin: left center;
+  transition: transform var(--prime-duration) var(--prime-ease);
+}
+
+.prime-rail__title {
+  font-family: var(--font-display);
+  font-size: 0.925rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #f5f5f7;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.prime-rail__detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition:
+    grid-template-rows var(--prime-duration) var(--prime-ease),
+    opacity var(--prime-duration) ease,
+    transform var(--prime-duration) var(--prime-ease);
+}
+
+.prime-rail__detail > div {
+  overflow: hidden;
+}
+
+.prime-rail__meta {
+  margin-top: 0.35rem;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.7);
+}
+
+.prime-rail__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.prime-rail__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+}
+
+.prime-rail__plus {
+  display: inline-flex;
+  width: 1.85rem;
+  height: 1.85rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.prime-rail__blurb {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: rgba(245, 245, 247, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/*
+ * Engaged state. Hover only counts for precise pointers that aren't mid-drag
+ * or mid-scroll, so touch taps navigate straight through and scrolling never
+ * pops cards open as they pass under the cursor.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:not([data-edge-blocked="true"]):hover {
+    z-index: 30;
+    transform: translate3d(0, 0, 0) scale(var(--prime-scale));
+    box-shadow:
+      var(--shadow-rail-card-hover),
+      0 0 0 1px color-mix(in oklab, var(--color-accent) 28%, transparent);
+    border-color: transparent;
+    overflow: visible;
+    transition-delay: var(--prime-delay);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:not([data-edge-blocked="true"]):hover
+    .prime-rail__media
+    img {
+    transform: scale(1.06);
+    transition-delay: var(--prime-delay);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:not([data-edge-blocked="true"]):hover
+    .prime-rail__body {
+    background-color: rgba(12, 12, 16, 0.94);
+    transition-delay: var(--prime-delay);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:not([data-edge-blocked="true"]):hover
+    .prime-rail__eyebrow::before {
+    transform: scaleX(1);
+    transition-delay: var(--prime-delay);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:not([data-edge-blocked="true"]):hover
+    .prime-rail__detail {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: var(--prime-delay);
+  }
+
+  /* Neighbours slide clear of the expanded card instead of being overlapped */
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card[data-origin="center"]:not([data-edge-blocked="true"]):hover
+    ~ .prime-rail__card {
+    --prime-shift: calc(var(--prime-growth) / 2);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:has(
+      ~ .prime-rail__card[data-origin="center"]:not([data-edge-blocked="true"]):hover
+    ) {
+    --prime-shift: calc(var(--prime-growth) / -2);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card[data-origin="left"]:not([data-edge-blocked="true"]):hover
+    ~ .prime-rail__card {
+    --prime-shift: var(--prime-growth);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling])
+    .prime-rail__card:has(
+      ~ .prime-rail__card[data-origin="right"]:not([data-edge-blocked="true"]):hover
+    ) {
+    --prime-shift: calc(var(--prime-growth) * -1);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling]):has(
+      .prime-rail__card:not([data-edge-blocked="true"]):hover
+    )
+    .prime-rail__card:not(:hover) {
+    transition-delay: var(--prime-delay);
+  }
+
+  .prime-rail:not([data-dragging="true"])
+    .prime-rail__track:not([data-scrolling]):has(
+      .prime-rail__card:not([data-edge-blocked="true"]):hover
+    )
+    .prime-rail__card:not(:hover)
+    .prime-rail__media::after {
+    opacity: 1;
+    transition-delay: var(--prime-delay);
+  }
+}
+
+.prime-rail__card:not([data-edge-blocked="true"]):focus-visible {
+  z-index: 30;
+  transform: translate3d(0, 0, 0) scale(var(--prime-scale));
+  box-shadow:
+    var(--shadow-rail-card-hover),
+    0 0 0 2px var(--color-accent);
+  overflow: visible;
+}
+
+.prime-rail__card:not([data-edge-blocked="true"]):focus-visible .prime-rail__body {
+  background-color: rgba(12, 12, 16, 0.94);
+}
+
+.prime-rail__card:not([data-edge-blocked="true"]):focus-visible .prime-rail__eyebrow::before {
+  transform: scaleX(1);
+}
+
+.prime-rail__card:not([data-edge-blocked="true"]):focus-visible .prime-rail__detail {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ── Nav ──────────────────────────────────────────────── */
+
+.prime-rail__nav {
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+}
+
+.prime-rail__nav--prev {
+  left: 0;
+}
+
+.prime-rail__nav--next {
+  right: 0;
+}
+
+.prime-rail__nav-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-text);
+  transition: opacity 180ms ease;
+}
+
+.prime-rail__nav-btn[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prime-rail__track {
+    scroll-behavior: auto;
+  }
+
+  .prime-rail__card,
+  .prime-rail__media img,
+  .prime-rail__detail {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}

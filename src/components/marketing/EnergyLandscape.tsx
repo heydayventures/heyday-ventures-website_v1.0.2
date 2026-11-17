@@ -1,0 +1,793 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import "./EnergyLandscape.css";
+
+type StageId = "measure" | "generate" | "transmit" | "store" | "control" | "consume";
+
+type Stage = {
+  id: StageId;
+  label: string;
+  tagline: string;
+  x0: number;
+  x1: number;
+  body: string;
+  links: { label: string; href: string }[];
+  cta: { label: string; href: string };
+};
+
+const VIEW_W = 1850;
+const VIEW_H = 400;
+const TOUR_MS = 5200;
+const STORE_CYCLE_MS = 6000;
+const HOLD_AFTER_SELECT_MS = 15000;
+const HOLD_AFTER_HOVER_MS = 3000;
+
+/** Everything from the substation rightwards is drawn in its original space and shifted by this much. */
+const GRID_DX = 250;
+/** Solar and wind are drawn in their original space and shifted by this much. */
+const GEN_DX = 250;
+
+const STAGES: Stage[] = [
+  {
+    id: "measure",
+    label: "Measure",
+    tagline: "Sense the site",
+    x0: 0,
+    x1: 250,
+    body: "A weather station and Heyday datalogger capture the site conditions that every forecast and KPI depends on.",
+    links: [
+      { label: "Weather Sensors", href: "/products/weather-sensors" },
+      { label: "Dataloggers", href: "/products/dataloggers" },
+    ],
+    cta: { label: "Field hardware", href: "/products/weather-sensors" },
+  },
+  {
+    id: "generate",
+    label: "Generate",
+    tagline: "Convert & analyse",
+    x0: 250,
+    x1: 870,
+    body: "Inverters convert plant output, and solar and wind performance is analysed against an expected baseline so every lost kWh has a cause.",
+    links: [
+      { label: "PV Analyzer", href: "/products/pv-analyzer" },
+      { label: "Sky Forecast", href: "/products/sky-insight" },
+    ],
+    cta: { label: "Advance Analytics", href: "/solutions/unified-renewable-solution#advance-analytics" },
+  },
+  {
+    id: "transmit",
+    label: "Transmit",
+    tagline: "Export to the grid",
+    x0: 870,
+    x1: 1110,
+    body: "Grid-code compliant export, with plant control at the point of connection and engineered panels in between.",
+    links: [
+      { label: "Power Plant Controller", href: "/solutions/unified-renewable-solution#ppc" },
+      { label: "Electrical Panels", href: "/solutions/electrical-panels" },
+    ],
+    cta: { label: "Unified Renewable Solution", href: "/solutions/unified-renewable-solution" },
+  },
+  {
+    id: "store",
+    label: "Store",
+    tagline: "Charge & dispatch",
+    x0: 1110,
+    x1: 1310,
+    body: "Battery systems charge on surplus and dispatch on demand, coordinated with generation and load.",
+    links: [
+      { label: "BESS", href: "/products/bess" },
+      { label: "Energy Management System", href: "/products/energy-management-system" },
+    ],
+    cta: { label: "EMS-BESS", href: "/solutions/unified-renewable-solution#ems-bess" },
+  },
+  {
+    id: "control",
+    label: "Control",
+    tagline: "Monitor & command",
+    x0: 1310,
+    x1: 1510,
+    body: "Field data flows up into one SCADA and fleet view; setpoints and commands flow back down to the plant.",
+    links: [
+      { label: "SUN-SCADA", href: "/products/sun-scada" },
+      { label: "Central Monitoring System", href: "/products/central-monitoring-system" },
+      { label: "Mobile Apps", href: "/products/mobile-apps" },
+    ],
+    cta: { label: "Unified Renewable Solution", href: "/solutions/unified-renewable-solution" },
+  },
+  {
+    id: "consume",
+    label: "Consume",
+    tagline: "Power the load",
+    x0: 1510,
+    x1: 1850,
+    body: "Industry, water systems, farms and towns: metered, monitored and kept running.",
+    links: [
+      { label: "PM KUSUM", href: "/solutions/pm-kusum" },
+      { label: "Water Solutions", href: "/solutions/water-solutions" },
+      { label: "Industrial IoT", href: "/solutions/industrial-iot" },
+      { label: "Infrastructure", href: "/solutions/infrastructure-solutions" },
+    ],
+    cta: { label: "All solutions", href: "/solutions" },
+  },
+];
+
+type Caption = { stage: StageId; x: number; y: number; text: string; sub?: boolean };
+
+const CAPTIONS: Caption[] = [
+  { stage: "measure", x: 78, y: 118, text: "Weather station" },
+  { stage: "measure", x: 188, y: 268, text: "Datalogger" },
+  { stage: "generate", x: 330, y: 268, text: "Inverter / ICR" },
+  { stage: "generate", x: 610, y: 282, text: "Solar PV" },
+  { stage: "generate", x: 716, y: 236, text: "Wind" },
+  { stage: "transmit", x: 1030, y: 114, text: "Substation & grid" },
+  { stage: "store", x: 1208, y: 286, text: "Battery storage" },
+  { stage: "control", x: 1410, y: 274, text: "Command centre" },
+  { stage: "consume", x: 1588, y: 248, text: "Industry" },
+  { stage: "consume", x: 1695, y: 248, text: "Water & agri" },
+  { stage: "consume", x: 1795, y: 248, text: "Town & EV" },
+];
+
+// Original-space paths, drawn inside the GRID_DX group.
+const WIRE_SUB_TOP = "M640 316 Q690 230 744 178";
+const WIRE_SUB_LOW = "M660 316 Q706 252 752 216";
+const WIRE_OUT_TOP = "M816 178 Q1050 230 1290 200";
+const WIRE_OUT_LOW = "M808 216 Q1050 255 1290 214";
+
+// Scene-space paths.
+const BUS = "M188 384 H1790";
+const DATA_LOGGER = "M188 282 Q780 -60 1360 272";
+const DATA_SOLAR = "M610 290 Q980 150 1360 272";
+const DATA_STORE = "M1208 312 Q1280 250 1360 272";
+const DATA_LOAD = "M1695 262 Q1520 200 1360 272";
+
+const FEEDERS: { x: number; dir: "down" | "up" | "store" }[] = [
+  { x: 188, dir: "down" },
+  { x: 330, dir: "down" },
+  { x: 610, dir: "down" },
+  { x: 760, dir: "down" },
+  { x: 900, dir: "up" },
+  { x: 1166, dir: "store" },
+  { x: 1252, dir: "store" },
+  { x: 1410, dir: "up" },
+  { x: 1588, dir: "up" },
+  { x: 1695, dir: "up" },
+  { x: 1790, dir: "up" },
+];
+
+const CLOUD = "M0 26 a16 16 0 0 1 30 -8 a20 20 0 0 1 36 6 a13 13 0 0 1 2 26 h-64 a12 12 0 0 1 -4 -24 z";
+
+function Blade() {
+  return <path d="M-3 -4 C-6 -30 -3 -60 0 -80 C2 -60 4 -30 3 -4 Z" />;
+}
+
+function Rotor() {
+  return (
+    <g className="ef-blades">
+      <Blade />
+      <g transform="rotate(120)">
+        <Blade />
+      </g>
+      <g transform="rotate(240)">
+        <Blade />
+      </g>
+      <circle r="5" className="ef-hub" />
+    </g>
+  );
+}
+
+/** Heyday mark: red tile with the interlocking white diamonds. Drawn in an 18×18 box. */
+function HeydayMark({ x, y, size = 18 }: { x: number; y: number; size?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size / 18})`}>
+      <path d="M3.5 0 H18 V12 Q18 18 12 18 H0 V3.5 Q0 0 3.5 0 Z" fill="url(#ef-brand)" />
+      <polygon points="6.4,5.4 10,9 6.4,12.6 2.8,9" fill="#ffffff" />
+      <polygon points="11.6,5.4 15.2,9 11.6,12.6 8,9" fill="#ffffff" />
+      <polygon points="9,7.2 10.8,9 9,10.8 7.2,9" fill="#d3121f" />
+    </g>
+  );
+}
+
+function Packets({
+  path,
+  count,
+  dur,
+  r = 3,
+  className = "ef-packet",
+  reverse = false,
+}: {
+  path: string;
+  count: number;
+  dur: number;
+  r?: number;
+  className?: string;
+  reverse?: boolean;
+}) {
+  return (
+    <>
+      {Array.from({ length: count }, (_, i) => (
+        <circle key={i} r={r} className={className}>
+          <animateMotion
+            dur={`${dur}s`}
+            begin={`${-(dur / count) * i}s`}
+            repeatCount="indefinite"
+            path={path}
+            {...(reverse ? { keyPoints: "1;0", keyTimes: "0;1", calcMode: "linear" } : {})}
+          />
+        </circle>
+      ))}
+    </>
+  );
+}
+
+export function EnergyLandscape() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const holdUntil = useRef(0);
+  const hovering = useRef(false);
+
+  const [active, setActive] = useState<StageId>("measure");
+  const [running, setRunning] = useState(false);
+  const [touring, setTouring] = useState(true);
+  const [storeMode, setStoreMode] = useState<"charge" | "discharge">("charge");
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const svg = svgRef.current;
+    if (!root || !svg) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const sync = () => {
+      const run = visible && !reduce.matches && !document.hidden;
+      root.dataset.paused = run ? "false" : "true";
+      if (run) svg.unpauseAnimations();
+      else svg.pauseAnimations();
+      setRunning(run);
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(root);
+    reduce.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+
+    return () => {
+      io.disconnect();
+      reduce.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      setStoreMode((m) => (m === "charge" ? "discharge" : "charge"));
+    }, STORE_CYCLE_MS);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      const held = hovering.current || Date.now() < holdUntil.current;
+      setTouring(!held);
+      if (held) return;
+      setActive((cur) => STAGES[(STAGES.findIndex((s) => s.id === cur) + 1) % STAGES.length].id);
+    }, TOUR_MS);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  const revealZone = useCallback((stage: Stage) => {
+    const el = scrollRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    const scale = el.scrollWidth / VIEW_W;
+    const center = ((stage.x0 + stage.x1) / 2) * scale;
+    el.scrollTo({ left: center - el.clientWidth / 2, behavior: "smooth" });
+  }, []);
+
+  const select = useCallback(
+    (id: StageId, from: "tab" | "scene") => {
+      holdUntil.current = Date.now() + HOLD_AFTER_SELECT_MS;
+      setTouring(false);
+      setActive(id);
+      if (from === "tab") {
+        const stage = STAGES.find((s) => s.id === id);
+        if (stage) revealZone(stage);
+      }
+    },
+    [revealZone],
+  );
+
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!delta) return;
+    e.preventDefault();
+    const next = (index + delta + STAGES.length) % STAGES.length;
+    tabRefs.current[next]?.focus();
+    select(STAGES[next].id, "tab");
+  };
+
+  const on = (id: StageId) => ({ "data-stage": id, "data-on": active === id ? "true" : undefined });
+  const current = STAGES.find((s) => s.id === active) ?? STAGES[0];
+
+  return (
+    <div
+      ref={rootRef}
+      className="ef"
+      data-paused="true"
+      data-store={storeMode}
+      style={{ ["--ef-cols" as string]: STAGES.map((s) => `${s.x1 - s.x0}fr`).join(" ") }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") hovering.current = true;
+      }}
+      onPointerLeave={() => {
+        hovering.current = false;
+        holdUntil.current = Math.max(holdUntil.current, Date.now() + HOLD_AFTER_HOVER_MS);
+      }}
+    >
+      <div ref={scrollRef} className="ef__scroll thin-scroll">
+        <div className="ef__stage">
+          <svg
+            ref={svgRef}
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+            className="ef__svg"
+            role="img"
+            aria-label="Energy value chain: weather station and datalogger, inverter room, solar and wind generation, grid transmission, battery storage, a SCADA command centre and the loads it powers, linked by energy flow and two-way data"
+          >
+            <defs>
+              <linearGradient id="ef-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" className="ef-stop-sky-a" />
+                <stop offset="1" className="ef-stop-sky-b" />
+              </linearGradient>
+              <radialGradient id="ef-halo" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" className="ef-stop-halo" />
+                <stop offset="1" className="ef-stop-halo-end" />
+              </radialGradient>
+              <radialGradient id="ef-sunglow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" className="ef-stop-sunglow" />
+                <stop offset="1" className="ef-stop-sunglow-end" />
+              </radialGradient>
+              <linearGradient id="ef-panel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" className="ef-stop-panel-a" />
+                <stop offset="1" className="ef-stop-panel-b" />
+              </linearGradient>
+              <linearGradient id="ef-brand" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#c00d1a" />
+                <stop offset="1" stopColor="#ff3b45" />
+              </linearGradient>
+              <linearGradient id="ef-beam" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" className="ef-stop-beam" />
+                <stop offset="1" className="ef-stop-beam-end" />
+              </linearGradient>
+              <pattern id="ef-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" className="ef-dot" />
+              </pattern>
+              <filter id="ef-glow" x="-200%" y="-200%" width="500%" height="500%">
+                <feGaussianBlur stdDeviation="2.2" result="b" />
+                <feMerge>
+                  <feMergeNode in="b" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <clipPath id="ef-tank-clip">
+                <rect x={1425 + GRID_DX} y="276" width="36" height="28" rx="5" />
+              </clipPath>
+            </defs>
+
+            <rect width={VIEW_W} height={VIEW_H} fill="url(#ef-sky)" />
+            <rect width={VIEW_W} height="360" fill="url(#ef-dots)" />
+            <ellipse cx="1410" cy="300" rx="230" ry="150" fill="url(#ef-halo)" />
+
+            {/* Sky layer: sun rays and drifting clouds stay visible regardless of stage */}
+            <g className="ef-sky" aria-hidden>
+              <circle cx="620" cy="86" r="72" fill="url(#ef-sunglow)" className="ef-sunglow" />
+              <g transform="translate(620 86)">
+                <g className="ef-rays">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <line
+                      key={i}
+                      x1="0"
+                      y1="-26"
+                      x2="0"
+                      y2={i % 2 ? -38 : -50}
+                      transform={`rotate(${i * 22.5})`}
+                      className="ef-ray"
+                    />
+                  ))}
+                </g>
+                <circle r="22" className="ef-sun" />
+              </g>
+              <g className="ef-clouds">
+                <g className="ef-cloud ef-cloud--a">
+                  <path d={CLOUD} transform="translate(0 48)" className="ef-cloud__shape" />
+                </g>
+                <g className="ef-cloud ef-cloud--b">
+                  <path d={CLOUD} transform="translate(0 112) scale(0.72)" className="ef-cloud__shape" />
+                </g>
+                <g className="ef-cloud ef-cloud--c">
+                  <path d={CLOUD} transform="translate(0 28) scale(0.55)" className="ef-cloud__shape" />
+                </g>
+              </g>
+            </g>
+
+            {/* Two-way data: field telemetry up, setpoints back down */}
+            <g className="ef-layer" data-stage="control" data-on={active === "control" ? "true" : undefined}>
+              {[DATA_LOGGER, DATA_SOLAR, DATA_STORE, DATA_LOAD].map((d) => (
+                <path key={d} d={d} className="ef-data__line" />
+              ))}
+              <Packets path={DATA_LOGGER} count={3} dur={7} r={2.2} className="ef-data__packet" />
+              <Packets path={DATA_SOLAR} count={2} dur={4.6} r={2.2} className="ef-data__packet" />
+              <Packets path={DATA_STORE} count={1} dur={1.8} r={2} className="ef-data__packet" />
+              <Packets path={DATA_LOAD} count={2} dur={2.6} r={2} className="ef-data__packet" />
+              <Packets path={DATA_SOLAR} count={1} dur={4.6} r={3} className="ef-cmd__packet" reverse />
+              <Packets path={DATA_STORE} count={1} dur={2.4} r={3} className="ef-cmd__packet" reverse />
+              <Packets path={DATA_LOAD} count={1} dur={3.2} r={3} className="ef-cmd__packet" reverse />
+            </g>
+
+            {/* Measure: weather station + datalogger */}
+            <g className="ef-scene" {...on("measure")}>
+              <line x1="78" y1="360" x2="78" y2="140" className="ef-struct-line" strokeWidth="3" />
+              <line x1="48" y1="160" x2="112" y2="160" className="ef-struct-line" strokeWidth="2" />
+              <line x1="53" y1="160" x2="53" y2="150" className="ef-struct-line" strokeWidth="2" />
+              <line x1="106" y1="160" x2="106" y2="150" className="ef-struct-line" strokeWidth="2" />
+              <g transform="translate(53 148)">
+                <g className="ef-anemo">
+                  {[0, 120, 240].map((a) => (
+                    <g key={a} transform={`rotate(${a})`}>
+                      <line x1="0" y1="0" x2="12" y2="0" className="ef-struct-line" strokeWidth="1.5" />
+                      <circle cx="13" cy="0" r="3.5" className="ef-accent-fill" />
+                    </g>
+                  ))}
+                </g>
+              </g>
+              <g transform="translate(106 148)">
+                <g className="ef-vane">
+                  <path d="M-12 0 L10 0 M6 -5 L12 0 L6 5 M-12 0 L-16 -6 L-16 6 Z" className="ef-struct-line" strokeWidth="1.6" />
+                </g>
+              </g>
+              <circle cx="78" cy="136" r="3" className="ef-blink" />
+              <line x1="78" y1="200" x2="122" y2="200" className="ef-struct-line" strokeWidth="2" />
+              <rect x="112" y="194" width="18" height="4" rx="1" className="ef-struct" />
+              <path d="M115 194 a6 6 0 0 1 12 0 Z" className="ef-glass" />
+              <circle cx="121" cy="191" r="1.4" className="ef-glint" />
+              <rect x="62" y="236" width="32" height="18" rx="1.5" transform="rotate(-18 78 245)" fill="url(#ef-panel)" className="ef-struct" />
+              <rect x="67" y="292" width="22" height="28" rx="2" className="ef-struct" />
+
+              <path d="M89 310 H168" className="ef-cable" />
+
+              <rect x="168" y="298" width="40" height="62" rx="2.5" className="ef-struct" />
+              <HeydayMark x={179} y={308} size={20} />
+              {[178, 188, 198].map((x, i) => (
+                <circle key={x} cx={x} cy="340" r="1.6" className="ef-blink" style={{ animationDelay: `${i * 0.3}s` }} />
+              ))}
+              <line x1="176" y1="348" x2="200" y2="348" className="ef-rib" />
+              <line x1="176" y1="354" x2="200" y2="354" className="ef-rib" />
+              <line x1="188" y1="298" x2="188" y2="284" className="ef-struct-line" strokeWidth="1.5" />
+              <circle cx="188" cy="282" r="2.2" className="ef-blink" />
+            </g>
+
+            {/* Generate: ICR, solar and wind */}
+            <g className="ef-scene" {...on("generate")}>
+              <path d="M208 330 H270" className="ef-cable" />
+              <rect x="270" y="286" width="118" height="7" rx="1.5" className="ef-struct" />
+              <rect x="274" y="292" width="110" height="68" rx="2" className="ef-struct" />
+              {[302, 308, 314, 320].map((y) => (
+                <line key={y} x1="284" y1={y} x2="310" y2={y} className="ef-rib" strokeWidth="1.6" />
+              ))}
+              <rect x="286" y="330" width="18" height="30" rx="1" className="ef-door" />
+              {[320, 350].map((x, i) => (
+                <g key={x}>
+                  <rect x={x} y="302" width="24" height="40" rx="2" className="ef-unit" />
+                  <rect x={x + 5} y="308" width="14" height="3" rx="1" className="ef-accent-fill" />
+                  <circle cx={x + 12} cy="326" r="6" className="ef-fan" />
+                  <g transform={`translate(${x + 12} 326)`}>
+                    <g className="ef-fan__blades" style={{ animationDelay: `${i * -0.2}s` }}>
+                      <line x1="-4.5" y1="0" x2="4.5" y2="0" />
+                      <line x1="0" y1="-4.5" x2="0" y2="4.5" />
+                    </g>
+                  </g>
+                </g>
+              ))}
+
+              <g transform={`translate(${GEN_DX} 0)`}>
+                <polygon points="254,292 480,292 492,312 240,312" fill="url(#ef-panel)" className="ef-struct" />
+                <polygon points="240,322 492,322 510,350 222,350" fill="url(#ef-panel)" className="ef-struct" />
+                <g className="ef-cells">
+                  {Array.from({ length: 7 }, (_, i) => {
+                    const t = (i + 1) / 8;
+                    return (
+                      <g key={i}>
+                        <line x1={254 + 226 * t} y1="292" x2={240 + 252 * t} y2="312" />
+                        <line x1={240 + 252 * t} y1="322" x2={222 + 288 * t} y2="350" />
+                      </g>
+                    );
+                  })}
+                  <line x1="247" y1="302" x2="486" y2="302" />
+                  <line x1="231" y1="336" x2="501" y2="336" />
+                </g>
+                {[270, 370, 460].map((x) => (
+                  <g key={x}>
+                    <line x1={x} y1="312" x2={x} y2="322" className="ef-struct-line" />
+                    <line x1={x} y1="350" x2={x} y2="360" className="ef-struct-line" />
+                  </g>
+                ))}
+                <polygon points="513,360 527,360 522,108 518,108" className="ef-struct" />
+                <rect x="513" y="99" width="24" height="12" rx="4" className="ef-struct" />
+                <g transform="translate(516 105)">
+                  <g className="ef-spin ef-spin--a">
+                    <Rotor />
+                  </g>
+                </g>
+                <polygon points="605,360 615,360 612,218 608,218" className="ef-struct" />
+                <rect x="605" y="211" width="15" height="8" rx="3" className="ef-struct" />
+                <g transform="translate(607 215) scale(0.56)">
+                  <g className="ef-spin ef-spin--b">
+                    <Rotor />
+                  </g>
+                </g>
+              </g>
+            </g>
+
+            {/* Transmit */}
+            <g className="ef-scene" {...on("transmit")}>
+              <g transform={`translate(${GRID_DX} 0)`}>
+                <rect x="628" y="318" width="44" height="42" rx="2" className="ef-struct" />
+                {[634, 642, 650, 658, 666].map((x) => (
+                  <line key={x} x1={x} y1="324" x2={x} y2="354" className="ef-rib" />
+                ))}
+                <line x1="640" y1="318" x2="640" y2="310" className="ef-struct-line" strokeWidth="2" />
+                <line x1="660" y1="318" x2="660" y2="310" className="ef-struct-line" strokeWidth="2" />
+                <g className="ef-tower">
+                  <polyline points="752,360 773,150 780,132 787,150 808,360" />
+                  <polyline points="752,360 804,320 760,280 796,240 768,200 788,160" />
+                  <polyline points="808,360 756,320 800,280 764,240 792,200 772,160" />
+                  <line x1="742" y1="172" x2="818" y2="172" />
+                  <line x1="750" y1="210" x2="810" y2="210" />
+                  <line x1="744" y1="172" x2="744" y2="178" />
+                  <line x1="816" y1="172" x2="816" y2="178" />
+                  <line x1="752" y1="210" x2="752" y2="216" />
+                  <line x1="808" y1="210" x2="808" y2="216" />
+                </g>
+                <line x1="1290" y1="360" x2="1290" y2="192" className="ef-struct-line" strokeWidth="3" />
+                <line x1="1278" y1="200" x2="1302" y2="200" className="ef-struct-line" strokeWidth="2" />
+                <line x1="1280" y1="214" x2="1300" y2="214" className="ef-struct-line" strokeWidth="2" />
+                {[WIRE_SUB_TOP, WIRE_SUB_LOW, WIRE_OUT_TOP, WIRE_OUT_LOW].map((d) => (
+                  <path key={d} d={d} className="ef-wire" />
+                ))}
+                <Packets path={WIRE_SUB_TOP} count={1} dur={1.4} />
+                <Packets path={WIRE_SUB_LOW} count={1} dur={1.6} />
+                <Packets path={WIRE_OUT_TOP} count={3} dur={3.4} />
+                <Packets path={WIRE_OUT_LOW} count={3} dur={3.8} />
+              </g>
+            </g>
+
+            {/* Store */}
+            <g className="ef-scene" {...on("store")}>
+              <g transform={`translate(${GRID_DX} 0)`}>
+                {[880, 966].map((x) => (
+                  <g key={x}>
+                    <rect x={x} y="312" width="72" height="48" rx="2" className="ef-struct" />
+                    {Array.from({ length: 8 }, (_, i) => (
+                      <line key={i} x1={x + 6 + i * 8.5} y1="316" x2={x + 6 + i * 8.5} y2="356" className="ef-rib" />
+                    ))}
+                    <rect x={x + 20} y="322" width="32" height="16" rx="2" className="ef-battery" />
+                    <rect x={x + 52} y="327" width="3" height="6" rx="1" className="ef-accent-fill" />
+                    {Array.from({ length: 4 }, (_, i) => (
+                      <rect
+                        key={i}
+                        x={x + 23 + i * 7.2}
+                        y="325"
+                        width="5.4"
+                        height="10"
+                        rx="0.8"
+                        className="ef-charge"
+                        style={{ ["--i" as string]: i }}
+                      />
+                    ))}
+                  </g>
+                ))}
+                <text x="958" y="304" textAnchor="middle" className="ef-status">
+                  {storeMode === "charge" ? "▲ Charging" : "▼ Discharging"}
+                </text>
+              </g>
+            </g>
+
+            {/* Control */}
+            <g className="ef-scene" {...on("control")}>
+              <g transform={`translate(${GRID_DX} 0)`}>
+                <rect x="1078" y="286" width="164" height="6" rx="1.5" className="ef-struct" />
+                <rect x="1084" y="290" width="152" height="70" rx="2" className="ef-struct" />
+                <rect x="1094" y="298" width="132" height="26" rx="2" className="ef-screen" />
+                <path
+                  d="M1100 314 L1122 314 L1128 304 L1136 320 L1144 300 L1152 314 L1176 314 L1182 308 L1188 314 L1220 314"
+                  className="ef-pulse"
+                />
+                {Array.from({ length: 6 }, (_, c) => (
+                  <rect
+                    key={c}
+                    x={1096 + c * 22}
+                    y="334"
+                    width="12"
+                    height="10"
+                    rx="1"
+                    className={c === 1 || c === 4 ? "ef-window ef-window--lit" : "ef-window"}
+                  />
+                ))}
+                <rect x="1152" y="346" width="16" height="14" rx="1" className="ef-door" />
+                <line x1="1110" y1="286" x2="1110" y2="279" className="ef-struct-line" strokeWidth="2" />
+                <path d="M1100 279 Q1110 267 1120 279 Z" className="ef-struct" />
+                <circle cx="1110" cy="273" r="2.4" className="ef-blink" />
+              </g>
+            </g>
+
+            {/* Consume — kept inside the viewBox so nothing clips */}
+            <g className="ef-scene" {...on("consume")}>
+              <g transform={`translate(${GRID_DX} 0)`}>
+                {/* Industry */}
+                <rect x="1328" y="262" width="8" height="34" className="ef-struct" />
+                <path d="M1300 296 L1300 276 L1322 296 L1322 276 L1344 296 L1344 276 L1366 296 L1366 276 L1388 296 Z" className="ef-struct" />
+                <rect x="1300" y="296" width="88" height="64" rx="1.5" className="ef-struct" />
+                {[1308, 1328, 1348].map((x, i) => (
+                  <rect key={x} x={x} y="312" width="13" height="10" rx="1" className={i === 1 ? "ef-window ef-window--lit" : "ef-window"} />
+                ))}
+                <rect x="1365" y="338" width="16" height="22" rx="1" className="ef-door" />
+                <circle cx="1332" cy="258" r="2.2" className="ef-blink" />
+
+                {/* Water & agri */}
+                <rect x="1425" y="276" width="36" height="28" rx="5" className="ef-struct" />
+                <g clipPath="url(#ef-tank-clip)">
+                  <rect x="1425" y="288" width="36" height="18" className="ef-water-fill" />
+                </g>
+                <line x1="1429" y1="304" x2="1429" y2="360" className="ef-struct-line" strokeWidth="2" />
+                <line x1="1457" y1="304" x2="1457" y2="360" className="ef-struct-line" strokeWidth="2" />
+                <line x1="1429" y1="330" x2="1457" y2="330" className="ef-struct-line" />
+                <rect x="1464" y="298" width="22" height="12" rx="1.2" transform="rotate(-18 1475 304)" fill="url(#ef-panel)" className="ef-struct" />
+                <line x1="1475" y1="312" x2="1475" y2="336" className="ef-struct-line" strokeWidth="2" />
+                <rect x="1467" y="336" width="16" height="24" rx="2" className="ef-struct" />
+                <path d="M1467 352 H1450 V304" className="ef-water" />
+
+                {/* Town & EV */}
+                <path d="M1520 360 V322 L1534 310 L1548 322 V360 Z" className="ef-struct" />
+                <rect x="1529" y="330" width="10" height="9" rx="1" className="ef-window ef-window--lit" />
+                <path d="M1554 360 V330 L1566 320 L1578 330 V360 Z" className="ef-struct" />
+                <rect x="1562" y="338" width="9" height="8" rx="1" className="ef-window" />
+                <rect x="1588" y="324" width="14" height="36" rx="2" className="ef-struct" />
+                <rect x="1591" y="329" width="8" height="6" rx="1" className="ef-screen" />
+                <circle cx="1595" cy="344" r="2" className="ef-blink" />
+                <line x1="1618" y1="360" x2="1618" y2="300" className="ef-struct-line" strokeWidth="2" />
+                <path d="M1618 300 H1608" className="ef-struct-line" strokeWidth="2" />
+                <circle cx="1608" cy="303" r="3" className="ef-lamp" />
+              </g>
+            </g>
+
+            {/* Ground + energy bus */}
+            <rect x="0" y="360" width={VIEW_W} height={VIEW_H - 360} className="ef-ground" />
+            <line x1="0" y1="360" x2={VIEW_W} y2="360" className="ef-horizon" />
+            <path d={BUS} className="ef-bus" />
+            <path d={BUS} className="ef-flow" />
+            {FEEDERS.map(({ x, dir }) => (
+              <g key={x}>
+                <line x1={x} y1={dir === "down" ? 360 : 384} x2={x} y2={dir === "down" ? 384 : 360} className="ef-bus" />
+                <line
+                  x1={x}
+                  y1={dir === "down" ? 360 : 384}
+                  x2={x}
+                  y2={dir === "down" ? 384 : 360}
+                  className={dir === "store" ? "ef-flow ef-flow--store" : "ef-flow"}
+                />
+                <circle cx={x} cy="384" r="3" className="ef-node" />
+              </g>
+            ))}
+            <Packets path={BUS} count={7} dur={10} r={2.8} />
+
+            {STAGES.map((s) => (
+              <rect
+                key={s.id}
+                x={s.x0}
+                y="0"
+                width={s.x1 - s.x0}
+                height="360"
+                className="ef-hit"
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") select(s.id, "scene");
+                }}
+                onClick={() => select(s.id, "scene")}
+              />
+            ))}
+          </svg>
+
+          <ul className="ef__captions" aria-hidden>
+            {CAPTIONS.map((c) => (
+              <li
+                key={c.text}
+                className={c.sub ? "ef-caption ef-caption--sub" : "ef-caption"}
+                data-stage={c.stage}
+                data-on={active === c.stage ? "true" : undefined}
+                style={{ left: `${(c.x / VIEW_W) * 100}%`, top: `${(c.y / VIEW_H) * 100}%` }}
+              >
+                {c.sub ? null : <span className="ef-caption__mark" />}
+                {c.text}
+              </li>
+            ))}
+          </ul>
+
+          <div className="ef__legend" aria-hidden>
+            <span>
+              <i className="ef__legend-energy" /> Energy
+            </span>
+            <span>
+              <i className="ef__legend-data" /> Telemetry
+            </span>
+            <span>
+              <i className="ef__legend-cmd" /> Commands
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="ef__chain" role="tablist" aria-label="Energy value chain stages">
+        {STAGES.map((s, i) => (
+          <button
+            key={s.id}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`ef-tab-${s.id}`}
+            aria-selected={active === s.id}
+            aria-controls="ef-panel"
+            tabIndex={active === s.id ? 0 : -1}
+            className="ef-tab"
+            onClick={() => select(s.id, "tab")}
+            onKeyDown={(e) => onTabKey(e, i)}
+          >
+            <span className="ef-tab__bar">
+              {active === s.id && touring && running ? (
+                <span key={s.id} className="ef-tab__progress" style={{ animationDuration: `${TOUR_MS}ms` }} />
+              ) : null}
+            </span>
+            <span className="ef-tab__label">{s.label}</span>
+            <span className="ef-tab__tagline">{s.tagline}</span>
+          </button>
+        ))}
+      </div>
+
+      <div id="ef-panel" role="tabpanel" aria-labelledby={`ef-tab-${current.id}`} className="ef__panel">
+        <div key={current.id} className="ef__panel-inner">
+          <div>
+            <p className="ef__panel-eyebrow">{current.tagline}</p>
+            <h3 className="ef__panel-title">{current.label}</h3>
+            <p className="ef__panel-body">{current.body}</p>
+          </div>
+          <div className="ef__panel-side">
+            <ul className="ef__chips">
+              {current.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="ef-chip">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href={current.cta.href} className="ef__cta">
+              <span>{current.cta.label}</span>
+              <ArrowUpRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

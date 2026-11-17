@@ -1,0 +1,494 @@
+.explore-marquee {
+  --em-gap: 1rem;
+  --em-scale: 1.22;
+  --em-delay: 320ms;
+  --em-duration: 340ms;
+  --em-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --em-card-w: min(86vw, 21.5rem);
+  --em-growth: calc(var(--em-card-w) * (var(--em-scale) - 1));
+
+  position: relative;
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .explore-marquee {
+    --em-card-w: 22.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .explore-marquee {
+    --em-card-w: 24rem;
+  }
+}
+
+/*
+ * Autoplay clips the x-axis only: `clip` (unlike `hidden`) doesn't force the
+ * y-axis to clip too, so zoomed cards can overlap the neighbouring row while
+ * the duplicated track never spills past the page edges.
+ */
+.explore-marquee__viewport {
+  position: relative;
+  padding-block: 1.35rem 1.5rem;
+  padding-inline: 0.5rem;
+  overflow-x: clip;
+  overflow-y: visible;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.explore-marquee__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.explore-marquee__viewport::before,
+.explore-marquee__viewport::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  width: clamp(1.5rem, 4vw, 3.5rem);
+  z-index: 25;
+  transition: opacity 240ms ease;
+}
+
+.explore-marquee__viewport::before {
+  left: 0;
+  background: linear-gradient(to right, var(--color-surface), transparent);
+}
+
+.explore-marquee__viewport::after {
+  right: 0;
+  background: linear-gradient(to left, var(--color-surface), transparent);
+}
+
+/* Fades would veil a card nudged against the edge */
+.explore-marquee__viewport:has(.explore-marquee__card:hover)::before,
+.explore-marquee__viewport:has(.explore-marquee__card:hover)::after,
+.explore-marquee__viewport:has(.explore-marquee__card:focus-visible)::before,
+.explore-marquee__viewport:has(.explore-marquee__card:focus-visible)::after {
+  opacity: 0.35;
+}
+
+.explore-marquee__stack {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.explore-marquee__stack > .explore-marquee:first-child .explore-marquee__viewport {
+  padding-top: 2.25rem;
+}
+
+.explore-marquee__stack > .explore-marquee:last-child .explore-marquee__viewport {
+  padding-bottom: 2.75rem;
+}
+
+/* The row being explored paints above the other one */
+.explore-marquee:has(.explore-marquee__card:hover),
+.explore-marquee:has(.explore-marquee__card:focus-visible) {
+  z-index: 40;
+}
+
+.explore-marquee__rail {
+  --em-nudge: 0px;
+  transform: translate3d(var(--em-nudge), 0, 0);
+  transition: transform 300ms var(--em-ease);
+}
+
+.explore-marquee__track {
+  position: relative;
+  display: flex;
+  width: max-content;
+  gap: var(--em-gap);
+}
+
+.explore-marquee--ltr:not(.explore-marquee--paused) .explore-marquee__track {
+  animation: explore-marquee-ltr var(--em-loop-duration, 55s) linear infinite;
+  will-change: transform;
+}
+
+.explore-marquee--rtl:not(.explore-marquee--paused) .explore-marquee__track {
+  animation: explore-marquee-rtl var(--em-loop-duration, 55s) linear infinite;
+  will-change: transform;
+}
+
+.explore-marquee__viewport:hover .explore-marquee__track,
+.explore-marquee__viewport:focus-within .explore-marquee__track,
+.explore-marquee__stack[data-offscreen="true"] .explore-marquee__track {
+  animation-play-state: paused;
+}
+
+.explore-marquee__stack[data-offscreen="true"] .explore-marquee__track {
+  will-change: auto;
+}
+
+/* Manual mode: native scroll, so the viewport must become a scroll container */
+.explore-marquee--paused .explore-marquee__rail {
+  transform: none;
+}
+
+.explore-marquee--paused .explore-marquee__track {
+  animation: none;
+}
+
+.explore-marquee--paused .explore-marquee__viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  cursor: grab;
+}
+
+.explore-marquee--paused .explore-marquee__viewport:active {
+  cursor: grabbing;
+}
+
+@keyframes explore-marquee-ltr {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-50% - var(--em-gap) / 2), 0, 0);
+  }
+}
+
+@keyframes explore-marquee-rtl {
+  from {
+    transform: translate3d(calc(-50% - var(--em-gap) / 2), 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ── Card ─────────────────────────────────────────────── */
+
+.explore-marquee__card {
+  --em-shift: 0px;
+
+  position: relative;
+  z-index: 1;
+  flex: 0 0 var(--em-card-w);
+  width: var(--em-card-w);
+  aspect-ratio: 16 / 9;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in oklab, var(--color-border) 65%, transparent);
+  box-shadow: var(--shadow-rail-card);
+  transform: translate3d(var(--em-shift), 0, 0) scale(1);
+  transform-origin: center center;
+  transition:
+    transform var(--em-duration) var(--em-ease),
+    box-shadow var(--em-duration) var(--em-ease),
+    border-color var(--em-duration) ease;
+}
+
+.explore-marquee__card:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.explore-marquee__card[data-origin="left"] {
+  transform-origin: left center;
+}
+
+.explore-marquee__card[data-origin="right"] {
+  transform-origin: right center;
+}
+
+.explore-marquee__media {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.explore-marquee__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--em-ease);
+}
+
+/* Dims the rest of the row so the zoomed card reads as the focus */
+.explore-marquee__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 14, 0.42);
+  opacity: 0;
+  transition: opacity var(--em-duration) ease;
+  pointer-events: none;
+}
+
+.explore-marquee__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 14, 0.8) 0%,
+    rgba(10, 10, 14, 0.28) 44%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.explore-marquee__body {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 1rem;
+  border-radius: 0 0 0.85rem 0.85rem;
+  transition:
+    background-color var(--em-duration) ease,
+    padding var(--em-duration) var(--em-ease);
+}
+
+.explore-marquee__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.explore-marquee__eyebrow::before {
+  content: "";
+  width: 0.9rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0.45);
+  transform-origin: left center;
+  transition: transform var(--em-duration) var(--em-ease);
+}
+
+.explore-marquee__title {
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #f5f5f7;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+.explore-marquee__detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition:
+    grid-template-rows var(--em-duration) var(--em-ease),
+    opacity var(--em-duration) ease,
+    transform var(--em-duration) var(--em-ease);
+}
+
+.explore-marquee__detail > div {
+  overflow: hidden;
+}
+
+.explore-marquee__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.explore-marquee__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+}
+
+.explore-marquee__plus {
+  display: inline-flex;
+  width: 1.85rem;
+  height: 1.85rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-weight: 600;
+}
+
+.explore-marquee__blurb {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(245, 245, 247, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/*
+ * Engaged state. Hover only counts for precise pointers, so taps on touch
+ * screens navigate straight through instead of leaving a card stuck zoomed.
+ * Entering waits --em-delay (skims across the row don't fire); leaving is
+ * immediate.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .explore-marquee__card:not([data-edge-blocked="true"]):hover {
+    z-index: 50;
+    transform: translate3d(0, 0, 0) scale(var(--em-scale));
+    box-shadow:
+      var(--shadow-rail-card-hover),
+      0 0 0 1px color-mix(in oklab, var(--color-accent) 28%, transparent);
+    border-color: transparent;
+    overflow: visible;
+    transition-delay: var(--em-delay);
+  }
+
+  .explore-marquee__card:not([data-edge-blocked="true"]):hover .explore-marquee__media img {
+    transform: scale(1.06);
+    transition-delay: var(--em-delay);
+  }
+
+  .explore-marquee__card:not([data-edge-blocked="true"]):hover .explore-marquee__body {
+    background-color: rgba(12, 12, 16, 0.94);
+    transition-delay: var(--em-delay);
+  }
+
+  .explore-marquee__card:not([data-edge-blocked="true"]):hover .explore-marquee__eyebrow::before {
+    transform: scaleX(1);
+    transition-delay: var(--em-delay);
+  }
+
+  .explore-marquee__card:not([data-edge-blocked="true"]):hover .explore-marquee__detail {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition-delay: var(--em-delay);
+  }
+
+  /* Neighbours slide clear of the zoomed card instead of being overlapped */
+  .explore-marquee__card[data-origin="center"]:not([data-edge-blocked="true"]):hover
+    ~ .explore-marquee__card {
+    --em-shift: calc(var(--em-growth) / 2);
+  }
+
+  .explore-marquee__card:has(
+      ~ .explore-marquee__card[data-origin="center"]:not([data-edge-blocked="true"]):hover
+    ) {
+    --em-shift: calc(var(--em-growth) / -2);
+  }
+
+  .explore-marquee__card[data-origin="left"]:not([data-edge-blocked="true"]):hover
+    ~ .explore-marquee__card {
+    --em-shift: var(--em-growth);
+  }
+
+  .explore-marquee__card:has(
+      ~ .explore-marquee__card[data-origin="right"]:not([data-edge-blocked="true"]):hover
+    ) {
+    --em-shift: calc(var(--em-growth) * -1);
+  }
+
+  .explore-marquee__track:has(.explore-marquee__card:not([data-edge-blocked="true"]):hover)
+    .explore-marquee__card:not(:hover) {
+    transition-delay: var(--em-delay);
+  }
+
+  .explore-marquee__track:has(.explore-marquee__card:not([data-edge-blocked="true"]):hover)
+    .explore-marquee__card:not(:hover)
+    .explore-marquee__media::after {
+    opacity: 1;
+    transition-delay: var(--em-delay);
+  }
+}
+
+.explore-marquee__card:not([data-edge-blocked="true"]):focus-visible {
+  z-index: 50;
+  transform: translate3d(0, 0, 0) scale(var(--em-scale));
+  box-shadow:
+    var(--shadow-rail-card-hover),
+    0 0 0 2px var(--color-accent);
+  overflow: visible;
+}
+
+.explore-marquee__card:not([data-edge-blocked="true"]):focus-visible .explore-marquee__body {
+  background-color: rgba(12, 12, 16, 0.94);
+}
+
+.explore-marquee__card:not([data-edge-blocked="true"]):focus-visible .explore-marquee__eyebrow::before {
+  transform: scaleX(1);
+}
+
+.explore-marquee__card:not([data-edge-blocked="true"]):focus-visible .explore-marquee__detail {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ── Manual-mode nav ──────────────────────────────────── */
+
+.explore-marquee__nav {
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.explore-marquee--paused .explore-marquee__nav {
+  opacity: 1;
+}
+
+.explore-marquee__nav--prev {
+  left: 0.15rem;
+}
+
+.explore-marquee__nav--next {
+  right: 0.15rem;
+}
+
+.explore-marquee__nav-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-text);
+}
+
+.explore-marquee__nav-btn[disabled] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-marquee__track {
+    animation: none !important;
+  }
+
+  .explore-marquee__card,
+  .explore-marquee__rail,
+  .explore-marquee__media img,
+  .explore-marquee__detail {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
