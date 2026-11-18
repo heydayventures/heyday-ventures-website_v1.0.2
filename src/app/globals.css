@@ -62,47 +62,55 @@
 
   html.dark {
     color-scheme: dark;
-    --color-bg: #151518;
-    --color-surface: #151518;
+    /* Lifted slightly off true black so convex/concave highlights can read. */
+    --color-bg: #1b1b21;
+    --color-surface: #1b1b21;
     --color-accent: #e11d3a;
     --color-accent-muted: color-mix(in oklab, #e11d3a 22%, transparent);
-    --color-text: #f5f3f1;
-    --color-text-muted: #b0aba6;
-    --color-border: #2a2a30;
-    --color-header-scrolled: #151518;
-    --color-neu-light: #1f1f24;
-    --color-neu-dark: #0a0a0c;
+    --color-text: #f3f1ef;
+    --color-text-muted: #a8a39e;
+    --color-border: #30303a;
+    --color-header-scrolled: #1b1b21;
+    --color-neu-light: #2a2a33;
+    --color-neu-dark: #101014;
     --background-image-brand-glow: radial-gradient(
         1100px 520px at 85% -8%,
-        color-mix(in oklab, #e11d3a 18%, transparent) 0%,
+        color-mix(in oklab, #e11d3a 14%, transparent) 0%,
         transparent 52%
       ),
       radial-gradient(
         800px 400px at 8% 20%,
-        color-mix(in oklab, #e11d3a 8%, transparent) 0%,
-        #151518 60%
+        color-mix(in oklab, #e11d3a 6%, transparent) 0%,
+        #1b1b21 60%
       );
+    /* Dual-source soft-UI: light from top-left, depth bottom-right, 1px bevel. */
     --shadow-neu:
-      0 1px 2px rgba(0, 0, 0, 0.28),
-      0 4px 14px rgba(0, 0, 0, 0.22);
+      5px 8px 18px rgba(0, 0, 0, 0.42),
+      -3px -4px 10px rgba(255, 255, 255, 0.055),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
     --shadow-neu-sm:
-      0 1px 2px rgba(0, 0, 0, 0.24),
-      0 2px 8px rgba(0, 0, 0, 0.18);
+      3px 4px 10px rgba(0, 0, 0, 0.36),
+      -2px -2px 6px rgba(255, 255, 255, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --shadow-neu-inset:
-      inset 0 1px 2px rgba(0, 0, 0, 0.35),
-      inset 0 2px 6px rgba(0, 0, 0, 0.2);
+      inset 3px 4px 8px rgba(0, 0, 0, 0.5),
+      inset -2px -3px 6px rgba(255, 255, 255, 0.04);
     --shadow-header:
-      8px 10px 24px rgba(0, 0, 0, 0.5),
-      -4px -4px 12px rgba(48, 48, 56, 0.28);
+      6px 10px 22px rgba(0, 0, 0, 0.48),
+      -4px -5px 12px rgba(255, 255, 255, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
     --shadow-chrome-sm:
-      4px 5px 12px rgba(0, 0, 0, 0.45),
-      -3px -3px 8px rgba(48, 48, 56, 0.25);
+      3px 4px 10px rgba(0, 0, 0, 0.4),
+      -2px -3px 7px rgba(255, 255, 255, 0.055),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
     --shadow-rail-card:
-      0 1px 2px rgba(0, 0, 0, 0.22),
-      0 3px 10px rgba(0, 0, 0, 0.2);
+      4px 6px 14px rgba(0, 0, 0, 0.38),
+      -2px -3px 8px rgba(255, 255, 255, 0.045),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --shadow-rail-card-hover:
-      0 2px 6px rgba(0, 0, 0, 0.28),
-      0 10px 22px rgba(0, 0, 0, 0.28);
+      6px 10px 22px rgba(0, 0, 0, 0.46),
+      -3px -4px 10px rgba(255, 255, 255, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   body {
@@ -231,7 +239,18 @@
   }
 
   .dark .neu-panel {
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-neu);
+  }
+
+  html.dark .neu,
+  html.dark .neu-sm,
+  html.dark .neu-raised,
+  html.dark .neu-rail-card,
+  html.dark .neu-bar,
+  html.dark .neu-chrome,
+  html.dark .neu-inset,
+  html.dark .neu-panel {
+    border-color: rgba(255, 255, 255, 0.07);
   }
 
   .neu-pressable {

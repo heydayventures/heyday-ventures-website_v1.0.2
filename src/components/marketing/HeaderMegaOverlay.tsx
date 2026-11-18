@@ -1,15 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, X, type LucideIcon } from "lucide-react";
 import {
-  COMPANY_MENU,
+  COMPANY_NAV_SECTIONS,
   INDUSTRIES,
   PRODUCT_MENU,
-  SOLUTIONS,
+  SOLUTION_MENU,
+  type ProductMenuSection,
 } from "@/lib/site-nav";
+import {
+  COMPANY_GROUP_ICONS,
+  COMPANY_ITEM_ICONS,
+  INDUSTRY_ICONS,
+  PRODUCT_GROUP_ICONS,
+  PRODUCT_ITEM_ICONS,
+  QUICK_LINK_ICONS,
+  SOLUTION_ICONS,
+  SOLUTION_ITEM_ICONS,
+  navIcon,
+} from "@/lib/nav-icons";
 import "./HeaderMegaOverlay.css";
 
 export type HeaderMenuId = "products" | "solutions" | "industries" | "company";
@@ -29,7 +41,7 @@ const MENU_COPY: Record<
   },
   solutions: {
     title: "Solutions",
-    lede: "Engineered stacks for renewable plants, rural energy, water and industrial sites — delivered end to end.",
+    lede: "Engineered stacks for renewable plants, rural energy and industrial sites — delivered end to end.",
     links: [
       { href: "/solutions", label: "All solutions" },
       { href: "/contact", label: "Plan your stack" },
@@ -54,49 +66,37 @@ const MENU_COPY: Record<
   },
 };
 
-function CompanyPane({ onNavigate }: { onNavigate: () => void }) {
+function MenuGlyph({
+  icon: Icon,
+  size = "md",
+}: {
+  icon: LucideIcon;
+  size?: "sm" | "md";
+}) {
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="hm-company-about">
-        <p id="hm-company-about" className="hm-eyebrow">
-          About us
-        </p>
-        <p className="hm-statement mt-4">{COMPANY_MENU.statement}</p>
-        <Link href="/about" onClick={onNavigate} className="hm-quick mt-5">
-          Read our story
-        </Link>
-      </section>
-
-      <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
-        {COMPANY_MENU.pillars.map((pillar) => (
-          <li key={pillar.id} className="hm-pillar">
-            <p className="hm-pillar__title">{pillar.title}</p>
-            <p className="hm-leaf__hint mt-2">{pillar.body}</p>
-          </li>
-        ))}
-      </ul>
-
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {COMPANY_MENU.links.map((link) => (
-          <li key={link.id}>
-            <Link href={link.href} onClick={onNavigate} className="hm-sol-item group">
-              <span className="flex items-center gap-1.5">
-                <span className="hm-leaf__label">{link.label}</span>
-                <ArrowUpRight size={15} aria-hidden className="hm-arrow" />
-              </span>
-              <span className="hm-leaf__hint">{link.hint}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <span
+      className={size === "sm" ? "hm-icon hm-icon--sm" : "hm-icon"}
+      aria-hidden
+    >
+      <Icon size={size === "sm" ? 14 : 18} strokeWidth={1.75} />
+    </span>
   );
 }
 
-function ProductsPane({ onNavigate }: { onNavigate: () => void }) {
+function LinkGridPane({
+  sections,
+  groupIcons,
+  itemIcons,
+  onNavigate,
+}: {
+  sections: readonly ProductMenuSection[];
+  groupIcons: Record<string, LucideIcon>;
+  itemIcons: Record<string, LucideIcon>;
+  onNavigate: () => void;
+}) {
   return (
     <div className="space-y-10">
-      {PRODUCT_MENU.map((section) => (
+      {sections.map((section) => (
         <section key={section.id} aria-labelledby={`hm-${section.id}`}>
           <p id={`hm-${section.id}`} className="hm-eyebrow">
             {section.eyebrow}
@@ -109,6 +109,7 @@ function ProductsPane({ onNavigate }: { onNavigate: () => void }) {
                   onClick={onNavigate}
                   className="hm-group-title group"
                 >
+                  <MenuGlyph icon={navIcon(groupIcons, group.id)} />
                   {group.title}
                   <ArrowUpRight size={16} aria-hidden className="hm-arrow" />
                 </Link>
@@ -120,10 +121,18 @@ function ProductsPane({ onNavigate }: { onNavigate: () => void }) {
                         onClick={onNavigate}
                         className="hm-leaf"
                       >
-                        <span className="hm-leaf__label">{item.label}</span>
-                        {item.hint ? (
-                          <span className="hm-leaf__hint">{item.hint}</span>
-                        ) : null}
+                        <span className="hm-item-row">
+                          <MenuGlyph
+                            size="sm"
+                            icon={navIcon(itemIcons, item.id)}
+                          />
+                          <span>
+                            <span className="hm-leaf__label">{item.label}</span>
+                            {item.hint ? (
+                              <span className="hm-leaf__hint">{item.hint}</span>
+                            ) : null}
+                          </span>
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -137,74 +146,36 @@ function ProductsPane({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function SolutionsPane({ onNavigate }: { onNavigate: () => void }) {
-  const [activeSlug, setActiveSlug] = useState(SOLUTIONS[0]!.slug);
-  const active = SOLUTIONS.find((s) => s.slug === activeSlug) ?? SOLUTIONS[0]!;
-
+function ProductsPane({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <div className="grid gap-5 md:grid-cols-[minmax(15rem,0.9fr)_1.3fr]">
-      <ul className="hm-sol-list" role="tablist" aria-orientation="vertical">
-        {SOLUTIONS.map((solution) => {
-          const selected = solution.slug === active.slug;
-          return (
-            <li key={solution.slug} role="presentation">
-              <button
-                type="button"
-                role="tab"
-                id={`hm-tab-${solution.slug}`}
-                aria-selected={selected}
-                aria-controls="hm-sol-panel"
-                onClick={() => setActiveSlug(solution.slug)}
-                onMouseEnter={() => setActiveSlug(solution.slug)}
-                onFocus={() => setActiveSlug(solution.slug)}
-                className="hm-sol-tab"
-              >
-                <span className="min-w-0">
-                  <span className="hm-sol-tab__label">{solution.label}</span>
-                  <span className="hm-sol-tab__summary">{solution.summary}</span>
-                </span>
-                <ChevronRight size={17} aria-hidden className="shrink-0" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+    <LinkGridPane
+      sections={PRODUCT_MENU}
+      groupIcons={PRODUCT_GROUP_ICONS}
+      itemIcons={PRODUCT_ITEM_ICONS}
+      onNavigate={onNavigate}
+    />
+  );
+}
 
-      <div
-        id="hm-sol-panel"
-        role="tabpanel"
-        aria-labelledby={`hm-tab-${active.slug}`}
-        className="hm-sol-panel"
-      >
-        <div key={active.slug} className="hm-sol-panel__inner">
-          <Link
-            href={`/solutions/${active.slug}`}
-            onClick={onNavigate}
-            className="hm-group-title group"
-          >
-            {active.label}
-            <ArrowUpRight size={16} aria-hidden className="hm-arrow" />
-          </Link>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted">
-            {active.description}
-          </p>
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-            {active.items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={`/solutions/${active.slug}#${item.id}`}
-                  onClick={onNavigate}
-                  className="hm-sol-item"
-                >
-                  <span className="hm-leaf__label">{item.label}</span>
-                  <span className="hm-leaf__hint">{item.body}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
+function SolutionsPane({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <LinkGridPane
+      sections={SOLUTION_MENU}
+      groupIcons={SOLUTION_ICONS}
+      itemIcons={SOLUTION_ITEM_ICONS}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
+function CompanyPane({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <LinkGridPane
+      sections={COMPANY_NAV_SECTIONS}
+      groupIcons={COMPANY_GROUP_ICONS}
+      itemIcons={COMPANY_ITEM_ICONS}
+      onNavigate={onNavigate}
+    />
   );
 }
 
@@ -223,6 +194,7 @@ function IndustriesPane({ onNavigate }: { onNavigate: () => void }) {
               <img src={industry.image} alt="" loading="lazy" decoding="async" />
             </span>
             <span className="hm-industry__title">
+              <MenuGlyph icon={navIcon(INDUSTRY_ICONS, industry.slug)} />
               {industry.label}
               <ArrowUpRight size={16} aria-hidden className="hm-arrow" />
             </span>
@@ -307,7 +279,11 @@ export function HeaderMegaOverlay({
                         onClick={onClose}
                         className="hm-quick"
                       >
-                        {link.label}
+                        <MenuGlyph
+                          size="sm"
+                          icon={navIcon(QUICK_LINK_ICONS, link.label)}
+                        />
+                        <span>{link.label}</span>
                       </Link>
                     </li>
                   ))}

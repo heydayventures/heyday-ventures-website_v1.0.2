@@ -203,6 +203,16 @@ function makeFallbackTexture(gl) {
   return new Texture(gl, { image: data, width: size, height: size, generateMipmaps: false });
 }
 
+/** A video is safe to upload to WebGL only when it has a decoded frame. */
+function videoHasFrame(el) {
+  return (
+    el instanceof HTMLVideoElement &&
+    !el.seeking &&
+    el.readyState >= 2 &&
+    el.videoWidth > 1
+  );
+}
+
 function hexToRgb(hex) {
   let h = (hex || '#000000').replace('#', '');
   if (h.length === 3) {
@@ -224,6 +234,7 @@ class MorphEngine {
     this.reducedMotion = reducedMotion;
 
     this.current = startIndex;
+    this.nextIndex = startIndex;
     this.animating = false;
     this.dragging = false;
     this.dragDir = 0;
@@ -301,6 +312,19 @@ class MorphEngine {
     return 'image';
   }
 
+  bindSlide(index) {
+    const texture = this.textures[index];
+    const size = this.sizes[index];
+    if (index === this.current) {
+      this.program.uniforms.tCurrent.value = texture;
+      this.program.uniforms.uCurrentSize.value = size;
+    }
+    if (index === this.nextIndex) {
+      this.program.uniforms.tNext.value = texture;
+      this.program.uniforms.uNextSize.value = size;
+    }
+  }
+
   applyTexture(index, source, width, height, animated) {
     if (this.destroyed) return;
     const texture = new Texture(this.gl, { generateMipmaps: false });
@@ -309,23 +333,35 @@ class MorphEngine {
     this.sizes[index] = [width || 1, height || 1];
     this.media[index] = source;
     this.animated[index] = animated;
-    if (index === this.current) {
-      this.program.uniforms.tCurrent.value = texture;
-      this.program.uniforms.uCurrentSize.value = this.sizes[index];
+    this.bindSlide(index);
+    if (index === this.current || index === this.nextIndex) {
       this.renderer.render({ scene: this.mesh });
       this.syncMediaPlayback();
     }
   }
 
+  /** Play a clip for display. Looping slides resume in place — never seek (blank WebGL frame). */
+  primeVideo(el, { restart = false } = {}) {
+    if (!(el instanceof HTMLVideoElement) || !this.active) return;
+    if (restart && !el.loop && (el.ended || el.currentTime > 0.04)) {
+      try {
+        el.currentTime = 0;
+      } catch {
+        /* seek can throw while the element is not ready */
+      }
+    }
+    el.play().catch(() => {});
+  }
+
   syncMediaPlayback() {
+    const liveNext = (this.animating || this.dragging) && this.nextIndex !== this.current;
     this.media.forEach((el, i) => {
       if (!(el instanceof HTMLVideoElement)) return;
       if (i === this.current) {
-        // Play once and hold the last frame — never restart mid-slide.
-        if (this.active && !el.ended) el.play().catch(() => {});
-      } else if (i === this.wrap(this.current + 1) || i === this.wrap(this.current - 1)) {
-        el.pause();
-        if (el.currentTime !== 0) el.currentTime = 0;
+        // Play once and hold the last frame — looping clips just keep running.
+        if (this.active && (el.loop || !el.ended)) this.primeVideo(el);
+      } else if (liveNext && i === this.nextIndex) {
+        this.primeVideo(el, { restart: !el.loop });
       } else {
         el.pause();
       }
@@ -361,21 +397,29 @@ class MorphEngine {
         video.preload = 'auto';
         video.setAttribute('playsinline', '');
         video.setAttribute('webkit-playsinline', '');
-        const onReady = () => {
-          if (this.destroyed) return;
-          this.applyTexture(
-            index,
-            video,
-            video.videoWidth || 1600,
-            video.videoHeight || 900,
-            true
-          );
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
           next();
         };
-        video.addEventListener('loadeddata', onReady, { once: true });
-        video.addEventListener('error', next, { once: true });
+        const onReady = () => {
+          if (settled || this.destroyed) return;
+          if (video.videoWidth < 2 || video.readyState < 2) return;
+          settled = true;
+          video.removeEventListener('loadeddata', onReady);
+          video.removeEventListener('canplay', onReady);
+          video.removeEventListener('playing', onReady);
+          this.applyTexture(index, video, video.videoWidth, video.videoHeight, true);
+          next();
+        };
+        video.addEventListener('loadeddata', onReady);
+        video.addEventListener('canplay', onReady);
+        video.addEventListener('playing', onReady);
+        video.addEventListener('error', finish, { once: true });
         video.src = src;
         video.load();
+        if (index === this.current) video.play().catch(() => {});
         return;
       }
 
@@ -452,9 +496,15 @@ class MorphEngine {
     this.lastFrame = t;
     this.program.uniforms.uTime.value = t * 0.001;
     if (!busy) this.syncOptions();
-    // Re-upload animated sources so WebGL sees the current gif/video frame.
-    this.textures.forEach((tex, i) => {
-      if (this.animated[i] && tex) tex.needsUpdate = true;
+    // Only re-upload slides that are on-screen. Paused/seeking videos yield a blank
+    // WebGL frame — that is what made slide 1 vanish on wrap-around.
+    const live = [this.current];
+    if (busy && this.nextIndex !== this.current) live.push(this.nextIndex);
+    live.forEach(i => {
+      if (!this.animated[i] || !this.textures[i]) return;
+      const el = this.media[i];
+      if (el instanceof HTMLVideoElement && !videoHasFrame(el)) return;
+      this.textures[i].needsUpdate = true;
     });
     this.renderer.render({ scene: this.mesh });
   }
@@ -466,15 +516,13 @@ class MorphEngine {
 
   prepareNext(dir) {
     const target = this.wrap(this.current + dir);
-    this.program.uniforms.tCurrent.value = this.textures[this.current];
-    this.program.uniforms.uCurrentSize.value = this.sizes[this.current];
-    this.program.uniforms.tNext.value = this.textures[target];
-    this.program.uniforms.uNextSize.value = this.sizes[target];
+    this.nextIndex = target;
+    this.bindSlide(this.current);
+    this.bindSlide(target);
     this.program.uniforms.uDir.value = dir;
     const nextMedia = this.media[target];
-    if (nextMedia instanceof HTMLVideoElement && this.active) {
-      try { nextMedia.currentTime = 0; } catch {}
-      nextMedia.play().catch(() => {});
+    if (nextMedia instanceof HTMLVideoElement) {
+      this.primeVideo(nextMedia, { restart: !nextMedia.loop });
     }
     return target;
   }
@@ -511,8 +559,8 @@ class MorphEngine {
 
   commit(target) {
     this.current = target;
-    this.program.uniforms.tCurrent.value = this.textures[target];
-    this.program.uniforms.uCurrentSize.value = this.sizes[target];
+    this.nextIndex = target;
+    this.bindSlide(target);
     this.program.uniforms.uProgress.value = 0;
     this.animating = false;
     this.tween = null;
@@ -585,6 +633,8 @@ class MorphEngine {
         onComplete: () => {
           this.animating = false;
           this.tween = null;
+          this.nextIndex = this.current;
+          this.syncMediaPlayback();
         }
       });
     }

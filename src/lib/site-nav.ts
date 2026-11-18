@@ -176,6 +176,84 @@ export const COMPANY_MENU = {
   ],
 } as const;
 
+export const COMPANY_NAV_SECTIONS: readonly ProductMenuSection[] = [
+  {
+    id: "about",
+    eyebrow: "About us",
+    groups: [
+      {
+        id: "about",
+        title: "Who we are",
+        href: "/about",
+        items: [
+          {
+            id: "story",
+            label: "Our story",
+            hint: "Technology that helps operators monitor, analyse and forecast with confidence.",
+            href: "/about",
+          },
+        ],
+      },
+      {
+        id: "work",
+        title: "How we work",
+        href: "/about",
+        items: COMPANY_MENU.pillars.map((pillar) => ({
+          id: pillar.id,
+          label: pillar.title,
+          hint: pillar.body,
+          href: "/about",
+        })),
+      },
+    ],
+  },
+  {
+    id: "connect",
+    eyebrow: "Connect",
+    groups: [
+      {
+        id: "careers",
+        title: "Careers",
+        href: "/careers",
+        items: [
+          {
+            id: "careers",
+            label: "Join the team",
+            hint: "Open roles in engineering, delivery and support.",
+            href: "/careers",
+          },
+        ],
+      },
+      {
+        id: "downloads",
+        title: "Downloads",
+        href: "/downloads",
+        items: [
+          {
+            id: "downloads",
+            label: "Resource library",
+            hint: "Brochures, datasheets and reports.",
+            href: "/downloads",
+          },
+        ],
+      },
+      {
+        id: "contact",
+        title: "Contact",
+        href: "/contact",
+        items: [
+          {
+            id: "contact",
+            label: "Talk to us",
+            hint: "Noida HQ · 1800 890 8577",
+            href: "/contact",
+          },
+        ],
+      },
+    ],
+  },
+];
+
 export type Solution = {
   slug: string;
   label: string;
@@ -266,6 +344,46 @@ export const SOLUTIONS: readonly Solution[] = [
 export function getSolution(slug: string) {
   return SOLUTIONS.find((s) => s.slug === slug);
 }
+
+const MEGA_SOLUTION_SLUGS = [
+  "unified-renewable-solution",
+  "pm-kusum",
+  "industrial-iot",
+] as const;
+
+function solutionMenuGroup(slug: (typeof MEGA_SOLUTION_SLUGS)[number]): ProductMenuGroup {
+  const solution = getSolution(slug);
+  if (!solution) {
+    throw new Error(`Unknown solution slug: ${slug}`);
+  }
+  return {
+    id: solution.slug,
+    title: solution.label,
+    href: `/solutions/${solution.slug}`,
+    items: solution.items.map((item) => ({
+      id: item.id,
+      label: item.label,
+      hint: item.body,
+      href: `/solutions/${solution.slug}#${item.id}`,
+    })),
+  };
+}
+
+/** Mega-menu IA — a subset of SOLUTIONS, laid out like PRODUCT_MENU. */
+export const SOLUTION_MENU: readonly ProductMenuSection[] = [
+  {
+    id: "lines",
+    eyebrow: "Solution lines",
+    groups: [
+      {
+        ...solutionMenuGroup("unified-renewable-solution"),
+        title: "Unified Renewable Solution",
+      },
+      solutionMenuGroup("pm-kusum"),
+      solutionMenuGroup("industrial-iot"),
+    ],
+  },
+];
 
 export type Industry = {
   slug: string;

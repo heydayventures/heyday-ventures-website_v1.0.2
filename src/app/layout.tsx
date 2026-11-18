@@ -27,6 +27,11 @@ export const metadata: Metadata = {
   description:
     "Sun SCADA, weather sensors, PV Analyzer, and Sky Insight solar forecasting — our technology, your success.",
   applicationName: "Heyday Ventures",
+  icons: {
+    icon: [{ url: "/brand/heyday-favicon.png", type: "image/png" }],
+    shortcut: "/brand/heyday-favicon.png",
+    apple: [{ url: "/brand/heyday-favicon.png", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_US",

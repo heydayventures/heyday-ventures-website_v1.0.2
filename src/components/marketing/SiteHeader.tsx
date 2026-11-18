@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Mail, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAV, type ProductNavItem } from "@/lib/products";
 import { INDUSTRIES, SOLUTIONS } from "@/lib/site-nav";
@@ -265,11 +265,12 @@ export function SiteHeader({
             <Link
               href="/contact"
               className={cn(
-                "neu-pressable hidden items-center justify-center rounded-full bg-accent px-[clamp(1rem,1.6vw,1.25rem)] py-1.5 text-sm font-semibold text-white sm:inline-flex",
+                "neu-pressable hidden items-center justify-center gap-1.5 rounded-full bg-accent px-[clamp(1rem,1.6vw,1.25rem)] py-1.5 text-sm font-semibold text-white sm:inline-flex",
                 "shadow-[0_4px_14px_rgba(200,16,46,0.32)] transition-[box-shadow,background-color] duration-200 hover:bg-[#b00e28] hover:shadow-[0_6px_18px_rgba(200,16,46,0.4)]",
                 "dark:shadow-[0_4px_14px_rgba(0,0,0,0.45)]",
               )}
             >
+              <Mail size={15} strokeWidth={2.25} aria-hidden />
               Contact us
             </Link>
             <button
