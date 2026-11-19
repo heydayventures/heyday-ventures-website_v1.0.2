@@ -77,7 +77,7 @@ export function ContactForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-lg border border-border bg-surface p-6"
+      className="space-y-4 rounded-lg border border-hairline bg-surface p-6 shadow-[var(--shadow-rail-card)]"
     >
       <Field
         id="name"

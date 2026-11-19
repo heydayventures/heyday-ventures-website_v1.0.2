@@ -61,7 +61,7 @@ export function HomeResourcesRail({
   const filters: Filter[] = ["All", ...RESOURCE_CATEGORIES];
 
   return (
-    <section className={cn("border-t border-border bg-surface", className)}>
+    <section className={cn("border-t border-hairline bg-bg", className)}>
       <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

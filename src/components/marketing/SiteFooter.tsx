@@ -88,7 +88,7 @@ function FooterSocial({
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="footer-neu-btn inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:text-[#e11d3a]"
+      className="footer-neu-btn inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:text-[#e11d48]"
     >
       {children}
     </a>
@@ -135,7 +135,7 @@ export function SiteFooter() {
         <div className="grid gap-10 lg:grid-cols-[1.35fr_0.75fr_0.9fr_1.15fr] lg:gap-12">
           <div className="max-w-md">
             <BrandLogo onDark className="h-11 w-auto sm:h-12" />
-            <p className="mt-3 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d3a]">
+            <p className="mt-3 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d48]">
               Our technology. Your success.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-white/60">
@@ -176,11 +176,11 @@ export function SiteFooter() {
                   rel="noreferrer"
                   className="group flex gap-3.5 text-sm leading-relaxed text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d3a]">
+                  <span className="footer-neu-btn mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
                     <MapPin size={15} />
                   </span>
                   <span>
-                    <span className="mb-1 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e11d3a]">
+                    <span className="mb-1 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e11d48]">
                       Headquarters
                     </span>
                     {HQ_ADDRESS}
@@ -192,11 +192,11 @@ export function SiteFooter() {
                   href={TOLL_FREE_TEL}
                   className="group flex items-center gap-3.5 text-sm text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d3a]">
+                  <span className="footer-neu-btn inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
                     <Phone size={15} />
                   </span>
                   <span>
-                    <span className="mb-0.5 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e11d3a]">
+                    <span className="mb-0.5 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e11d48]">
                       Toll free
                     </span>
                     <span className="font-medium text-white/85">{TOLL_FREE}</span>
@@ -208,7 +208,7 @@ export function SiteFooter() {
                   href={`mailto:${SUPPORT_EMAIL}`}
                   className="group flex items-center gap-3.5 text-sm text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d3a]">
+                  <span className="footer-neu-btn inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
                     <Mail size={15} />
                   </span>
                   <span className="min-w-0 break-all">{SUPPORT_EMAIL}</span>

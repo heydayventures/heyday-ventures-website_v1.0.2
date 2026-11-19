@@ -301,17 +301,19 @@ export function EnergyLandscape() {
     el.scrollTo({ left: center - el.clientWidth / 2, behavior: "smooth" });
   }, []);
 
+  // Keep the active stage in view when the scene is horizontally scrollable (mobile).
+  useEffect(() => {
+    const stage = STAGES.find((s) => s.id === active);
+    if (stage) revealZone(stage);
+  }, [active, revealZone]);
+
   const select = useCallback(
-    (id: StageId, from: "tab" | "scene") => {
+    (id: StageId, _from: "tab" | "scene") => {
       holdUntil.current = Date.now() + HOLD_AFTER_SELECT_MS;
       setTouring(false);
       setActive(id);
-      if (from === "tab") {
-        const stage = STAGES.find((s) => s.id === id);
-        if (stage) revealZone(stage);
-      }
     },
-    [revealZone],
+    [],
   );
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {

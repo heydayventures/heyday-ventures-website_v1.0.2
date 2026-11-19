@@ -14,7 +14,7 @@ export function PageHero({
 }) {
   return (
     <BackgroundPaths
-      className="min-h-[min(70vh,560px)] items-stretch justify-end bg-surface text-accent"
+      className="min-h-[min(70vh,560px)] items-stretch justify-end bg-bg text-accent"
       count={36}
       spread={1.05}
       angle={-9}

@@ -30,12 +30,12 @@ function applyTheme(theme: Theme) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
+  const [theme, setThemeState] = useState<Theme>("dark");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    const next: Theme = stored === "dark" || stored === "light" ? stored : "light";
+    const next: Theme = stored === "light" ? "light" : "dark";
     setThemeState(next);
     applyTheme(next);
     setReady(true);

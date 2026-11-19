@@ -256,6 +256,7 @@ export function SiteHeader({
               blended={blended}
               activeMenu={menu}
               onMenuToggle={toggleMenu}
+              onNavigate={closeMenu}
             />
           </div>
 

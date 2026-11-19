@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   },
 };
 
-const themeBootScript = `(function(){try{var t=localStorage.getItem("heyday-theme");if(t==="dark"){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}else{document.documentElement.style.colorScheme="light";}}catch(e){}})();`;
+const themeBootScript = `(function(){try{var t=localStorage.getItem("heyday-theme");if(t==="light"){document.documentElement.style.colorScheme="light";}else{document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}}catch(e){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark";}})();`;
 
 export default function RootLayout({
   children,

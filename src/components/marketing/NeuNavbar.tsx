@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HeaderMenuId } from "@/components/marketing/HeaderMegaOverlay";
@@ -53,6 +53,7 @@ export function NeuNavbar({
   blended = false,
   activeMenu = null,
   onMenuToggle,
+  onNavigate,
   className,
 }: {
   items?: readonly NavItem[];
@@ -61,9 +62,12 @@ export function NeuNavbar({
   blended?: boolean;
   activeMenu?: HeaderMenuId | null;
   onMenuToggle?: (menu: HeaderMenuId) => void;
+  /** Close an open mega menu (e.g. Home while Products is expanded). */
+  onNavigate?: () => void;
   className?: string;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <nav
@@ -129,6 +133,14 @@ export function NeuNavbar({
             href={item.href}
             aria-current={onRoute ? "page" : undefined}
             className={base}
+            onClick={() => {
+              onNavigate?.();
+              // Closing the mega menu remounts the header in the same click;
+              // push so Home still navigates from Products / Solutions / etc.
+              if (pathname !== item.href) {
+                router.push(item.href);
+              }
+            }}
           >
             {item.label}
             {underline}

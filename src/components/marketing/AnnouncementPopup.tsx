@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronsLeft, Megaphone, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 export type AnnouncementPopupData = {
   id: string;
@@ -13,7 +15,7 @@ export type AnnouncementPopupData = {
 };
 
 function storageKey(id: string) {
-  return `heyday-announcement-dismissed:${id}`;
+  return `heyday-announcement-dismissed:v2:${id}`;
 }
 
 export function AnnouncementPopup({
@@ -21,9 +23,30 @@ export function AnnouncementPopup({
 }: {
   announcement: AnnouncementPopupData | null;
 }) {
+  const pathname = usePathname();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [onGlass, setOnGlass] = useState(pathname === "/");
+
+  useEffect(() => {
+    const measure = () => {
+      const overHero =
+        pathname === "/" && window.scrollY <= window.innerHeight - 88;
+      const footer = document.querySelector("footer");
+      const overFooter = footer
+        ? footer.getBoundingClientRect().top < window.innerHeight - 24
+        : false;
+      setOnGlass(overHero || overFooter);
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     setHydrated(true);
@@ -68,17 +91,20 @@ export function AnnouncementPopup({
   if (!announcement || !hydrated) return null;
 
   return (
-    <>
-      <AnimatePresence>
-        {open ? (
+    <AnimatePresence mode="wait">
+      {open ? (
           <motion.aside
+            key="announcement-card"
             role="dialog"
             aria-label={announcement.title}
             initial={reduce ? false : { opacity: 0, y: 28, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="neu-panel fixed bottom-4 right-4 z-[70] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl !shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+            className={cn(
+              "fixed bottom-4 right-4 z-[80] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl transition-[background-color,box-shadow,border-color,color] duration-500",
+              onGlass ? "neu-bar-dark text-white" : "neu-panel text-text",
+            )}
           >
             <div
               aria-hidden
@@ -89,23 +115,43 @@ export function AnnouncementPopup({
                 type="button"
                 onClick={dismiss}
                 aria-label="Dismiss announcement"
-                className="neu-sm neu-pressable absolute right-2.5 top-2.5 inline-flex size-8 items-center justify-center rounded-full text-text-muted hover:text-text"
+                className={cn(
+                  "neu-pressable absolute right-2.5 top-2.5 inline-flex size-8 items-center justify-center rounded-full",
+                  onGlass
+                    ? "neu-raised-dark text-white/80 hover:text-white"
+                    : "neu-sm text-text-muted hover:text-text",
+                )}
               >
                 <X size={16} />
               </button>
 
               <div className="flex items-start gap-3 pr-8">
-                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
+                <span
+                  className={cn(
+                    "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-accent",
+                    onGlass ? "bg-white/10" : "bg-accent/12",
+                  )}
+                >
                   <Megaphone size={16} />
                 </span>
                 <div>
                   <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
                     Announcement
                   </p>
-                  <h2 className="mt-1 font-display text-base font-semibold leading-snug text-text">
+                  <h2
+                    className={cn(
+                      "mt-1 font-display text-base font-semibold leading-snug",
+                      onGlass ? "text-white" : "text-text",
+                    )}
+                  >
                     {announcement.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                  <p
+                    className={cn(
+                      "mt-2 text-sm leading-relaxed",
+                      onGlass ? "text-white/70" : "text-text-muted",
+                    )}
+                  >
                     {announcement.body}
                   </p>
                   {announcement.href ? (
@@ -122,12 +168,9 @@ export function AnnouncementPopup({
               </div>
             </div>
           </motion.aside>
-        ) : null}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {!open ? (
+        ) : (
           <motion.button
+            key="announcement-tab"
             type="button"
             aria-label="Open announcement"
             title="Open announcement"
@@ -136,12 +179,17 @@ export function AnnouncementPopup({
             animate={{ opacity: 1, x: 0 }}
             exit={reduce ? undefined : { opacity: 0, x: 12 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="neu-pressable fixed bottom-8 right-0 z-[70] inline-flex h-11 items-center rounded-l-full border border-border/80 bg-surface px-3 text-text shadow-[0_8px_20px_rgba(0,0,0,0.25)] hover:text-accent"
+            className={cn(
+              "neu-pressable fixed bottom-8 right-0 z-[80] inline-flex h-11 items-center gap-1.5 rounded-l-full rounded-r-none border-r-0 pl-3.5 pr-2.5 transition-[background-color,box-shadow,border-color,color] duration-500",
+              onGlass
+                ? "neu-raised-dark text-white hover:text-white"
+                : "neu-sm text-text-muted hover:text-accent",
+            )}
           >
-            <ChevronsLeft size={18} strokeWidth={2.4} />
+            <ChevronsLeft size={18} strokeWidth={2.4} className="text-accent" />
+            <Megaphone size={16} strokeWidth={2.2} className="text-accent" />
           </motion.button>
-        ) : null}
-      </AnimatePresence>
-    </>
+        )}
+    </AnimatePresence>
   );
 }

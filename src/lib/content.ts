@@ -76,6 +76,20 @@ export async function getPageBySlug(slug: string) {
   }
 }
 
+const FALLBACK_ANNOUNCEMENTS = [
+  {
+    id: "fallback-explore-products",
+    title: "Explore our product line",
+    body: "Sun SCADA, Weather Sensors, PV Analyzer, and Sky Insight — built for solar operations that can’t afford guesswork.",
+    href: "/products",
+    isActive: true,
+    startsAt: null,
+    endsAt: null,
+    createdAt: new Date(0),
+    updatedAt: new Date(0),
+  },
+];
+
 async function fetchActiveAnnouncements() {
   return withDb(() =>
     prisma.announcement.findMany({
@@ -89,7 +103,10 @@ export async function getActiveAnnouncements() {
   const { isEnabled } = await draftMode();
 
   try {
-    if (isEnabled) return await fetchActiveAnnouncements();
+    if (isEnabled) {
+      const live = await fetchActiveAnnouncements();
+      return live.length > 0 ? live : FALLBACK_ANNOUNCEMENTS;
+    }
 
     const getCached = unstable_cache(
       async () => fetchActiveAnnouncements(),
@@ -97,8 +114,9 @@ export async function getActiveAnnouncements() {
       { tags: ["announcements"] },
     );
 
-    return await getCached();
+    const cached = await getCached();
+    return cached.length > 0 ? cached : FALLBACK_ANNOUNCEMENTS;
   } catch {
-    return [];
+    return FALLBACK_ANNOUNCEMENTS;
   }
 }

@@ -229,18 +229,20 @@ export default function BackgroundPaths({
     let last = 0;
     let raf = 0;
     let visible = true;
+    /** Cached root bounds — refreshed on resize/scroll, not every pointermove. */
+    let rootRect = root.getBoundingClientRect();
 
     const paint = () => drawLines(ctx, frame, shape, color);
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      frame.width = rect.width;
-      frame.height = rect.height;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      paint();
+    const syncColor = () => {
+      const next = getComputedStyle(canvas).color;
+      if (next === color) return;
+      color = next;
+      if (visible) paint();
+    };
+
+    const cacheRootRect = () => {
+      rootRect = root.getBoundingClientRect();
     };
 
     const loop = (now: number) => {
@@ -249,6 +251,7 @@ export default function BackgroundPaths({
         start = now;
         last = now;
       }
+      // Cap dt so a backgrounded tab / late intersection never jumps the ribbon.
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       frame.time += dt * speed;
@@ -278,10 +281,31 @@ export default function BackgroundPaths({
       }
     };
 
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      frame.width = rect.width;
+      frame.height = rect.height;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cacheRootRect();
+      // Coalesce into RAF when animating; sync paint only when the loop is off.
+      if (reduceMotion || !visible) {
+        paint();
+      } else {
+        play();
+      }
+    };
+
     resize();
+    // First paint after sizing (resize only schedules play; force one draw now
+    // for reduced-motion / before the first RAF tick).
+    paint();
     canvas.style.opacity = "1";
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
+    window.addEventListener("scroll", cacheRootRect, { passive: true });
     // A tab coming back must not wake a background that's scrolled away.
     let onScreen = true;
     const intersection = new IntersectionObserver(([entry]) => {
@@ -299,25 +323,27 @@ export default function BackgroundPaths({
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
-    // Follow theme changes, which only change the inherited text color.
-    const colorTimer = window.setInterval(() => {
-      if (!visible) {
-        return;
-      }
-      const next = getComputedStyle(canvas).color;
-      if (next !== color) {
-        color = next;
-        paint();
-      }
-    }, 500);
+
+    // Theme / color: read once, then only on html attribute or OS scheme changes.
+    const themeObserver = new MutationObserver(syncColor);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme"],
+    });
+    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const onScheme = () => syncColor();
+    if (typeof colorScheme.addEventListener === "function") {
+      colorScheme.addEventListener("change", onScheme);
+    } else {
+      colorScheme.addListener(onScheme);
+    }
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !shape.interactive) {
         return;
       }
-      const rect = canvas.getBoundingClientRect();
-      frame.pointer.x = event.clientX - rect.left;
-      frame.pointer.y = event.clientY - rect.top;
+      frame.pointer.x = event.clientX - rootRect.left;
+      frame.pointer.y = event.clientY - rootRect.top;
       frame.pointer.on = true;
       play();
     };
@@ -325,6 +351,7 @@ export default function BackgroundPaths({
       frame.pointer.on = false;
       play();
     };
+    // Listen on the root so z-10 headline/CTA hits still part the ribbon.
     root.addEventListener("pointermove", onMove);
     root.addEventListener("pointerleave", onLeave);
     play();
@@ -333,8 +360,14 @@ export default function BackgroundPaths({
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersection.disconnect();
+      themeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      window.clearInterval(colorTimer);
+      window.removeEventListener("scroll", cacheRootRect);
+      if (typeof colorScheme.removeEventListener === "function") {
+        colorScheme.removeEventListener("change", onScheme);
+      } else {
+        colorScheme.removeListener(onScheme);
+      }
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
     };
@@ -343,7 +376,7 @@ export default function BackgroundPaths({
   return (
     <div
       className={cn(
-        "relative flex min-h-[560px] w-full items-center justify-center overflow-hidden bg-surface text-accent",
+        "relative flex min-h-[560px] w-full items-center justify-center overflow-hidden bg-bg text-accent",
         className
       )}
       ref={rootRef}
@@ -360,7 +393,7 @@ export default function BackgroundPaths({
         }}
       >
         <canvas
-          className="h-full w-full opacity-0 transition-opacity duration-500 ease-out"
+          className="pointer-events-none h-full w-full opacity-0 transition-opacity duration-500 ease-out"
           ref={canvasRef}
         />
       </div>

@@ -8,23 +8,36 @@ import { ArrowUpRight } from "lucide-react";
 
 const MorphSlider = dynamic(() => import("@/components/MorphSlider"), {
   ssr: false,
-  loading: () => <div className="absolute inset-0 bg-surface" aria-hidden />,
+  loading: () => <div className="absolute inset-0 bg-bg" aria-hidden />,
 });
 
 type HeroSlide = {
   image: string;
+  poster?: string;
   title: string;
   description: string;
   ctaLabel: string;
   ctaHref: string;
 };
 
-/** Looping hero media — MorphSlider accepts .gif, .mp4, .webm (WebGL re-uploads each frame). */
+/** Looping hero media — MorphSlider accepts .gif, .mp4, .webm (WebGL uploads on real frames). */
 const SLIDE_MEDIA = [
-  "/hero/hero-weather.mp4?v=16",
-  "/hero/hero-solar-wind.mp4",
-  "/hero/hero-energy-management.mp4?v=7",
-  "/hero/hero-software.mp4?v=8",
+  {
+    image: "/hero/hero-weather.mp4?v=16",
+    poster: "/hero/hero-weather-poster.jpg",
+  },
+  {
+    image: "/hero/hero-solar-wind.mp4",
+    poster: "/hero/hero-solar-wind-poster.jpg",
+  },
+  {
+    image: "/hero/hero-energy-management.mp4?v=7",
+    poster: "/hero/hero-energy-management-poster.jpg",
+  },
+  {
+    image: "/hero/hero-software.mp4?v=8",
+    poster: "/hero/hero-software-poster.jpg",
+  },
 ] as const;
 
 export function HomeHero({
@@ -42,7 +55,8 @@ export function HomeHero({
   const slides = useMemo<HeroSlide[]>(
     () => [
       {
-        image: SLIDE_MEDIA[0],
+        image: SLIDE_MEDIA[0].image,
+        poster: SLIDE_MEDIA[0].poster,
         title: "Weather monitoring system",
         description:
           "Irradiance, wind, temperature and site sensors feeding a Heyday datalogger — the inputs every forecast depends on.",
@@ -50,7 +64,8 @@ export function HomeHero({
         ctaHref: ctaHref || "/products/weather-sensors",
       },
       {
-        image: SLIDE_MEDIA[1],
+        image: SLIDE_MEDIA[1].image,
+        poster: SLIDE_MEDIA[1].poster,
         title: "Solar + wind generation",
         description:
           "Hybrid plants monitored end to end — PV and turbine performance in one operational view.",
@@ -58,7 +73,8 @@ export function HomeHero({
         ctaHref: "/industries/solar",
       },
       {
-        image: SLIDE_MEDIA[2],
+        image: SLIDE_MEDIA[2].image,
+        poster: SLIDE_MEDIA[2].poster,
         title: "Energy management",
         description:
           "EMS and BESS that charge on surplus, dispatch on demand, and keep generation and load in step.",
@@ -66,7 +82,8 @@ export function HomeHero({
         ctaHref: "/products/energy-management-system",
       },
       {
-        image: SLIDE_MEDIA[3],
+        image: SLIDE_MEDIA[3].image,
+        poster: SLIDE_MEDIA[3].poster,
         title: "Monitor + control software",
         description:
           "SUN-SCADA, central monitoring and mobile apps — field data up, setpoints down, one language for the plant.",
@@ -78,14 +95,19 @@ export function HomeHero({
   );
 
   const morphItems = useMemo(
-    () => slides.map((s) => ({ image: s.image, caption: s.title })),
+    () =>
+      slides.map((s) => ({
+        image: s.image,
+        poster: s.poster,
+        caption: s.title,
+      })),
     [slides],
   );
 
   const active = slides[index] ?? slides[0];
 
   return (
-    <section className="relative min-h-[100dvh] overflow-hidden bg-surface">
+    <section className="relative min-h-[100dvh] overflow-hidden bg-bg">
       <div className="absolute inset-0">
         <MorphSlider
           items={morphItems}

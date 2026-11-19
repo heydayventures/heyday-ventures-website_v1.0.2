@@ -203,14 +203,11 @@ function makeFallbackTexture(gl) {
   return new Texture(gl, { image: data, width: size, height: size, generateMipmaps: false });
 }
 
-/** A video is safe to upload to WebGL only when it has a decoded frame. */
-function videoHasFrame(el) {
-  return (
-    el instanceof HTMLVideoElement &&
-    !el.seeking &&
-    el.readyState >= 2 &&
-    el.videoWidth > 1
-  );
+/** Derive `/hero/foo-poster.jpg` from `/hero/foo.mp4?v=…`. */
+function posterFromVideoSrc(src = '') {
+  const path = String(src).split('?')[0];
+  if (!/\.(mp4|webm|mov|m4v)$/i.test(path)) return null;
+  return path.replace(/\.(mp4|webm|mov|m4v)$/i, '-poster.jpg');
 }
 
 function hexToRgb(hex) {
@@ -266,6 +263,14 @@ class MorphEngine {
     this.media = this.items.map(() => null);
     /** True when the slide media must be re-uploaded each frame (gif / video). */
     this.animated = this.items.map(() => false);
+    /** Video produced a new decoded frame since the last GPU upload. */
+    this.frameDirty = this.items.map(() => false);
+    /** Last uploaded `HTMLVideoElement.currentTime` (fallback path). */
+    this.lastVideoTime = this.items.map(() => -1);
+    /** `requestVideoFrameCallback` handles for cancel on destroy. */
+    this.rvfcIds = this.items.map(() => null);
+    /** Poster still bound; wait for the first real video frame before swapping. */
+    this.videoPending = this.items.map(() => false);
 
     const opts = this.getOptions();
     this.program = new Program(this.gl, {
@@ -327,15 +332,72 @@ class MorphEngine {
 
   applyTexture(index, source, width, height, animated) {
     if (this.destroyed) return;
+    this.stopVideoFramePump(index);
     const texture = new Texture(this.gl, { generateMipmaps: false });
     texture.image = source;
     this.textures[index] = texture;
     this.sizes[index] = [width || 1, height || 1];
     this.media[index] = source;
     this.animated[index] = animated;
+    this.frameDirty[index] = false;
+    this.lastVideoTime[index] = -1;
+    this.videoPending[index] = false;
     this.bindSlide(index);
     if (index === this.current || index === this.nextIndex) {
       this.renderer.render({ scene: this.mesh });
+      this.syncMediaPlayback();
+    }
+  }
+
+  stopVideoFramePump(index, el = this.media[index]) {
+    const id = this.rvfcIds[index];
+    if (
+      id != null &&
+      el instanceof HTMLVideoElement &&
+      typeof el.cancelVideoFrameCallback === 'function'
+    ) {
+      try {
+        el.cancelVideoFrameCallback(id);
+      } catch {
+        /* ignore */
+      }
+    }
+    this.rvfcIds[index] = null;
+  }
+
+  /**
+   * Mark a slide dirty only when the decoder emits a real frame.
+   * Keeps the last good GPU texture intact across pause → play resume.
+   * Always cancels any prior handle first so slide cycles never stack pumps.
+   */
+  startVideoFramePump(index, video) {
+    this.stopVideoFramePump(index, video);
+    if (!(video instanceof HTMLVideoElement) || this.destroyed) return;
+    if (typeof video.requestVideoFrameCallback !== 'function') return;
+
+    const tick = () => {
+      if (this.destroyed || this.media[index] !== video) return;
+      this.frameDirty[index] = true;
+      this.rvfcIds[index] = video.requestVideoFrameCallback(tick);
+    };
+    this.rvfcIds[index] = video.requestVideoFrameCallback(tick);
+  }
+
+  /** Attach a ready video without uploading until the first decoded frame. */
+  attachVideo(index, video) {
+    if (this.destroyed) return;
+    this.stopVideoFramePump(index, video);
+    this.media[index] = video;
+    this.animated[index] = true;
+    this.videoPending[index] = true;
+    this.frameDirty[index] = false;
+    this.lastVideoTime[index] = -1;
+    if (video.videoWidth > 1 && video.videoHeight > 1) {
+      this.sizes[index] = [video.videoWidth, video.videoHeight];
+      this.bindSlide(index);
+    }
+    this.startVideoFramePump(index, video);
+    if (index === this.current || index === this.nextIndex) {
       this.syncMediaPlayback();
     }
   }
@@ -350,7 +412,13 @@ class MorphEngine {
         /* seek can throw while the element is not ready */
       }
     }
-    el.play().catch(() => {});
+    // Re-arm only when no pump is registered — never stack concurrent rVFC loops.
+    const index = this.media.indexOf(el);
+    if (index >= 0 && this.rvfcIds[index] == null) {
+      this.startVideoFramePump(index, el);
+    }
+    // Autoplay may be blocked (Safari Low Power, etc.) — stay on poster / last frame.
+    void el.play().catch(() => {});
   }
 
   syncMediaPlayback() {
@@ -368,6 +436,41 @@ class MorphEngine {
     });
   }
 
+  loadVideoSlide(index, src, done) {
+    const video = document.createElement('video');
+    video.crossOrigin = 'anonymous';
+    video.muted = true;
+    // Weather is a seamless GIF-style loop; other clips play once and hold.
+    video.loop = /hero-weather/i.test(String(src));
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      done();
+    };
+    const onReady = () => {
+      if (settled || this.destroyed) return;
+      if (video.videoWidth < 2 || video.readyState < 2) return;
+      settled = true;
+      video.removeEventListener('loadeddata', onReady);
+      video.removeEventListener('canplay', onReady);
+      video.removeEventListener('playing', onReady);
+      this.attachVideo(index, video);
+      done();
+    };
+    video.addEventListener('loadeddata', onReady);
+    video.addEventListener('canplay', onReady);
+    video.addEventListener('playing', onReady);
+    video.addEventListener('error', finish, { once: true });
+    video.src = src;
+    video.load();
+    if (index === this.current) video.play().catch(() => {});
+  }
+
   /** Load the visible slide first, then the rest once it has decoded. */
   loadTextures() {
     const order = [
@@ -377,7 +480,8 @@ class MorphEngine {
     const loadAt = cursor => {
       if (cursor >= order.length || this.destroyed) return;
       const index = order[cursor];
-      const src = this.items[index].image;
+      const item = this.items[index];
+      const src = item.image;
       const kind = this.mediaKind(src);
       const next = () => {
         if (cursor === 0 && 'requestIdleCallback' in window) {
@@ -388,38 +492,28 @@ class MorphEngine {
       };
 
       if (kind === 'video') {
-        const video = document.createElement('video');
-        video.crossOrigin = 'anonymous';
-        video.muted = true;
-        // Weather is a seamless GIF-style loop; other clips play once and hold.
-        video.loop = /hero-weather/i.test(String(src));
-        video.playsInline = true;
-        video.preload = 'auto';
-        video.setAttribute('playsinline', '');
-        video.setAttribute('webkit-playsinline', '');
-        let settled = false;
-        const finish = () => {
-          if (settled) return;
-          settled = true;
-          next();
+        const poster = item.poster || posterFromVideoSrc(src);
+        const startVideo = () => this.loadVideoSlide(index, src, next);
+        if (!poster) {
+          startVideo();
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+        img.onload = () => {
+          if (this.destroyed) return;
+          this.applyTexture(
+            index,
+            img,
+            img.naturalWidth || 1,
+            img.naturalHeight || 1,
+            false
+          );
+          startVideo();
         };
-        const onReady = () => {
-          if (settled || this.destroyed) return;
-          if (video.videoWidth < 2 || video.readyState < 2) return;
-          settled = true;
-          video.removeEventListener('loadeddata', onReady);
-          video.removeEventListener('canplay', onReady);
-          video.removeEventListener('playing', onReady);
-          this.applyTexture(index, video, video.videoWidth, video.videoHeight, true);
-          next();
-        };
-        video.addEventListener('loadeddata', onReady);
-        video.addEventListener('canplay', onReady);
-        video.addEventListener('playing', onReady);
-        video.addEventListener('error', finish, { once: true });
-        video.src = src;
-        video.load();
-        if (index === this.current) video.play().catch(() => {});
+        img.onerror = startVideo;
+        img.src = poster;
         return;
       }
 
@@ -491,19 +585,53 @@ class MorphEngine {
     const busy = this.animating || this.dragging;
     const hasAnimated = this.animated[this.current];
     // Idle drift is subtle — ~24fps is visually identical and halves GPU load.
-    // Animated gif/video slides keep ~30fps so frames keep updating.
+    // Animated slides still render at ~30fps; uploads are gated separately.
     if (!busy && t - this.lastFrame < (hasAnimated ? 33 : 42)) return;
     this.lastFrame = t;
     this.program.uniforms.uTime.value = t * 0.001;
     if (!busy) this.syncOptions();
-    // Only re-upload slides that are on-screen. Paused/seeking videos yield a blank
-    // WebGL frame — that is what made slide 1 vanish on wrap-around.
+
+    // Upload only when a slide is live AND a real decoded frame arrived.
+    // Pausing / resuming must not overwrite the last good GPU texture.
     const live = [this.current];
     if (busy && this.nextIndex !== this.current) live.push(this.nextIndex);
     live.forEach(i => {
       if (!this.animated[i] || !this.textures[i]) return;
       const el = this.media[i];
-      if (el instanceof HTMLVideoElement && !videoHasFrame(el)) return;
+
+      if (el instanceof HTMLVideoElement) {
+        const supportsRvfc = typeof el.requestVideoFrameCallback === 'function';
+        if (!supportsRvfc) {
+          if (
+            !el.paused &&
+            !el.seeking &&
+            el.readyState >= 2 &&
+            el.currentTime !== this.lastVideoTime[i]
+          ) {
+            this.frameDirty[i] = true;
+          }
+        }
+        if (!this.frameDirty[i]) return;
+
+        const tex = this.textures[i];
+        // Live video must never mipmap — NPOT frames go black under WebGL1 mips.
+        tex.generateMipmaps = false;
+        if (this.videoPending[i] || tex.image !== el) {
+          tex.image = el;
+          this.videoPending[i] = false;
+          if (el.videoWidth > 1 && el.videoHeight > 1) {
+            this.sizes[i] = [el.videoWidth, el.videoHeight];
+          }
+          this.bindSlide(i);
+        }
+        // Upload only after the poster→video swap so the first real frame sticks.
+        tex.needsUpdate = true;
+        this.frameDirty[i] = false;
+        this.lastVideoTime[i] = el.currentTime;
+        return;
+      }
+
+      // Animated GIF / image — still needs a per-tick upload.
       this.textures[i].needsUpdate = true;
     });
     this.renderer.render({ scene: this.mesh });
@@ -528,13 +656,24 @@ class MorphEngine {
   }
 
   goTo(dir) {
-    if (this.animating || this.dragging || this.items.length < 2) return;
+    if (this.dragging || this.items.length < 2) return;
+
+    // Never drop a user click mid-morph: snap the in-flight slide, then chain.
+    if (this.animating) {
+      if (this.tween) {
+        this.tween.kill();
+        this.tween = null;
+      }
+      this.commit(this.nextIndex);
+    }
+
     const opts = this.getOptions();
     if (!opts.loop) {
       const raw = this.current + dir;
       if (raw < 0 || raw > this.items.length - 1) return;
     }
     this.syncOptions();
+    // Poster-backed textures + rVFC: prepareNext must not wait on play()/readyState.
     const target = this.prepareNext(dir);
     this.animating = true;
     this.announce(target);
@@ -651,6 +790,7 @@ class MorphEngine {
     if (this.tween) this.tween.kill();
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener('webglcontextlost', this.boundContextLost);
+    this.media.forEach((_, i) => this.stopVideoFramePump(i));
     this.media.forEach(el => {
       if (el instanceof HTMLVideoElement) {
         el.pause();
@@ -659,6 +799,10 @@ class MorphEngine {
       }
     });
     this.media = [];
+    this.rvfcIds = [];
+    this.frameDirty = [];
+    this.lastVideoTime = [];
+    this.videoPending = [];
     this.textures.forEach(tex => {
       if (tex && tex.texture) this.gl.deleteTexture(tex.texture);
     });
@@ -701,6 +845,8 @@ export default function MorphSlider({
   const [hovering, setHovering] = useState(false);
   const [paused, setPaused] = useState(false);
   const [progressKey, setProgressKey] = useState(0);
+  /** Bumps on every manual nav so autoplay always restarts, even mid-morph. */
+  const [navTick, setNavTick] = useState(0);
   const [inView, setInView] = useState(true);
 
   const optsRef = useRef();
@@ -753,14 +899,17 @@ export default function MorphSlider({
 
   const handleNext = useCallback(() => {
     engineRef.current?.next();
+    setNavTick(t => t + 1);
     setProgressKey(k => k + 1);
   }, []);
   const handlePrev = useCallback(() => {
     engineRef.current?.prev();
+    setNavTick(t => t + 1);
     setProgressKey(k => k + 1);
   }, []);
   const togglePlay = useCallback(() => {
     setPaused(p => !p);
+    setNavTick(t => t + 1);
     setProgressKey(k => k + 1);
   }, []);
 
@@ -773,7 +922,7 @@ export default function MorphSlider({
       setProgressKey(k => k + 1);
     }, Math.max(autoplayDelay, 1) * 1000);
     return () => clearTimeout(id);
-  }, [autoplay, autoplayDelay, autoplayBlocked, index]);
+  }, [autoplay, autoplayDelay, autoplayBlocked, index, navTick]);
 
   useEffect(() => {
     setProgressKey(k => k + 1);
@@ -984,6 +1133,7 @@ export default function MorphSlider({
                   const engine = engineRef.current;
                   if (!engine || i === index) return;
                   engine.goTo(i > index ? 1 : -1);
+                  setNavTick(t => t + 1);
                   setProgressKey(k => k + 1);
                 }}
               >

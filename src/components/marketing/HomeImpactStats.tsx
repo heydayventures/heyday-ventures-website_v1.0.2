@@ -81,7 +81,7 @@ function StatCell({ stat }: { stat: ImpactStat }) {
         {stat.label}
       </p>
 
-      <p className="mt-5 flex items-baseline gap-1 font-display leading-none tracking-tight text-text">
+      <p className="impact-stat__metric mt-5 flex items-baseline gap-1 font-display leading-none tracking-tight">
         <span
           className="text-[clamp(2.25rem,4.2vw,3.25rem)] font-semibold tabular-nums"
           data-count-target={stat.target}
@@ -89,9 +89,7 @@ function StatCell({ stat }: { stat: ImpactStat }) {
         >
           {format(stat.target, stat.decimals)}
         </span>
-        <span className="text-lg font-semibold text-accent sm:text-xl">
-          {stat.unit}
-        </span>
+        <span className="text-lg font-semibold sm:text-xl">{stat.unit}</span>
       </p>
 
       <div className="impact-stat__gauge" aria-hidden>

@@ -55,7 +55,7 @@
 
 .explore-marquee__viewport::before {
   left: 0;
-  background: linear-gradient(to right, var(--color-surface), transparent);
+  background: linear-gradient(to right, var(--color-bg), transparent);
 }
 
 .explore-marquee__viewport::after {
@@ -178,7 +178,7 @@
   color: inherit;
   outline: none;
   background: var(--color-surface);
-  border: 1px solid color-mix(in oklab, var(--color-border) 65%, transparent);
+  border: 1px solid transparent;
   box-shadow: var(--shadow-rail-card);
   transform: translate3d(var(--em-shift), 0, 0) scale(1);
   transform-origin: center center;

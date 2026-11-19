@@ -45,7 +45,7 @@ export default async function HomePage() {
         ctaHref={hero.ctaHref}
       />
 
-      <section className="border-t border-border bg-surface">
+      <section className="border-t border-hairline bg-elevated">
         <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -76,7 +76,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-border bg-surface">
+      <section className="border-t border-hairline bg-bg">
         <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -115,7 +115,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="overflow-visible border-t border-border bg-surface">
+      <section className="overflow-visible border-t border-hairline bg-elevated">
         <div className="mx-auto w-full max-w-[min(100%,90rem)] overflow-visible px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">

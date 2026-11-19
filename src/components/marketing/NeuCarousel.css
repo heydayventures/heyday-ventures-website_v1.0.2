@@ -68,7 +68,7 @@
 
 .prime-rail::before {
   left: 0;
-  background: linear-gradient(to right, var(--color-surface), transparent);
+  background: linear-gradient(to right, var(--color-elevated), transparent);
 }
 
 .prime-rail::after {
@@ -102,7 +102,7 @@
   color: inherit;
   outline: none;
   background-color: var(--color-surface);
-  border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+  border: 1px solid transparent;
   box-shadow: var(--shadow-rail-card);
   transform: translate3d(var(--prime-shift), 0, 0) scale(1);
   transform-origin: center center;

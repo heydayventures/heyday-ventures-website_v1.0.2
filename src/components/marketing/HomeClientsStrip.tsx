@@ -55,7 +55,7 @@ function SectionHeading({
 /** Press & certifications, then clients logo marquee — above the footer. */
 export function HomeClientsStrip({ className }: { className?: string }) {
   return (
-    <section className={cn("border-t border-border bg-surface", className)}>
+    <section className={cn("border-t border-hairline bg-bg", className)}>
       <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
         <SectionHeading
           eyebrow="Press & certifications"
@@ -63,14 +63,11 @@ export function HomeClientsStrip({ className }: { className?: string }) {
           aside="Engineering and delivery aligned to the standards lenders and EPCs ask for."
         />
 
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-[1.25rem] border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="cert-grid mt-8">
           {HOME_CERTIFICATIONS.map((item) => {
             const Icon = CERT_ICONS[item.icon];
             return (
-              <li
-                key={item.id}
-                className="flex items-start gap-4 bg-surface p-5 sm:p-6"
-              >
+              <li key={item.id} className="cert-tile">
                 <span className="cert-seal" aria-hidden>
                   <Icon size={20} strokeWidth={1.9} />
                 </span>
