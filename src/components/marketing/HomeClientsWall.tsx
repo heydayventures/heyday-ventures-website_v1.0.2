@@ -1,52 +1,55 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useMemo } from "react";
+import LogoLoop, { type LogoItem } from "@/components/LogoLoop";
 import { HOME_CLIENTS } from "@/lib/home-impact";
 import { cn } from "@/lib/utils";
 
-/** Auto-scrolling client logo carousel — logos only, no labels or indexes. */
+/** Client logo loop — React Bits LogoLoop (Wave preset). */
 export function HomeClientsWall({ className }: { className?: string }) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const loop = [...HOME_CLIENTS, ...HOME_CLIENTS];
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        el.dataset.offscreen = entry?.isIntersecting ? "false" : "true";
-      },
-      { rootMargin: "100px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const logos = useMemo<LogoItem[]>(
+    () =>
+      HOME_CLIENTS.map((client) => ({
+        node: (
+          <span className="client-logo-loop__mark">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={client.logo} alt="" decoding="async" draggable={false} />
+          </span>
+        ),
+        title: client.name,
+        ariaLabel: client.name,
+      })),
+    [],
+  );
 
   return (
-    <div
-      ref={rootRef}
-      className={cn("client-marquee", className)}
-      data-offscreen="true"
-      aria-label="Clients"
-    >
-      <div className="client-marquee__track">
-        {loop.map((client, index) => (
-          <div
-            key={`${client.id}-${index}`}
-            className="client-cell-logo"
-            title={client.name}
-            aria-hidden={index >= HOME_CLIENTS.length || undefined}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={client.logo}
-              alt={index < HOME_CLIENTS.length ? client.name : ""}
-              loading="eager"
-              decoding="async"
-            />
-          </div>
-        ))}
-      </div>
+    <div className={cn("w-full py-2 text-text sm:py-3", className)}>
+      <LogoLoop
+        logos={logos}
+        speed={120}
+        direction="left"
+        layout="line"
+        labels="below"
+        logoHeight={52}
+        gap={56}
+        bend={0.1}
+        focus={0}
+        magnify={0.15}
+        muted={0}
+        tiltX={0}
+        tiltY={0}
+        fadeOut
+        fadeOutWidth={0.12}
+        scrollBoost={0.15}
+        intro
+        hoverSpeed={0}
+        pauseOnHover
+        scaleOnHover
+        draggable
+        step={false}
+        ariaLabel="Clients"
+        className="client-logo-loop"
+      />
     </div>
   );
 }

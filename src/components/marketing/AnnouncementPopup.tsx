@@ -135,7 +135,7 @@ export function AnnouncementPopup({
                   <Megaphone size={16} />
                 </span>
                 <div>
-                  <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                  <p className="type-kicker text-[11px] text-accent">
                     Announcement
                   </p>
                   <h2

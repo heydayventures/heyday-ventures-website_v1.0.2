@@ -61,11 +61,11 @@ export function HomeResourcesRail({
   const filters: Filter[] = ["All", ...RESOURCE_CATEGORIES];
 
   return (
-    <section className={cn("border-t border-hairline bg-bg", className)}>
-      <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
+    <section className={cn("w-full border-t border-hairline bg-bg", className)}>
+      <div className="site-shell py-14 sm:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+            <p className="type-kicker text-xs text-accent">
               Resources
             </p>
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
@@ -120,7 +120,7 @@ export function HomeResourcesRail({
         </div>
 
         <div className="mt-5 overflow-hidden rounded-[1.25rem] border border-border">
-          <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,1fr)_5rem_3rem] items-center gap-4 border-b border-border bg-[color-mix(in_oklab,var(--color-surface)_94%,var(--color-text)_3%)] px-5 py-3 font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted md:grid">
+          <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,1fr)_5rem_3rem] items-center gap-4 border-b border-border bg-[color-mix(in_oklab,var(--color-surface)_94%,var(--color-text)_3%)] px-5 py-3 type-kicker text-[10px] text-text-muted md:grid">
             <span>Document</span>
             <span>Product</span>
             <span>Category</span>

@@ -35,7 +35,7 @@ export default async function IndustryDetailPage({
       <PageHero title={industry.label} description={industry.description}>
         <MarketingCta href="/contact" label="Talk to an engineer" />
       </PageHero>
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+      <div className="site-shell grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <Reveal>
           <span className="block aspect-[16/10] overflow-hidden rounded-2xl shadow-[var(--shadow-rail-card)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,7 +43,7 @@ export default async function IndustryDetailPage({
           </span>
         </Reveal>
         <Reveal delay={0.05}>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+          <p className="type-kicker text-xs text-accent">
             Products used
           </p>
           <ul className="mt-4 divide-y divide-border border-y border-border">

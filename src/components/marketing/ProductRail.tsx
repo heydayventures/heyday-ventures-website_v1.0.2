@@ -18,7 +18,7 @@ export function ProductRail({ products }: { products: Product[] }) {
               className="pointer-events-none absolute inset-y-0 left-0 w-0 bg-accent/[0.04] transition-[width] duration-500 group-hover:w-full"
             />
             <div className="relative grid gap-3 sm:grid-cols-[5rem_1fr_auto] sm:items-baseline sm:gap-8">
-              <span className="font-display text-sm font-semibold tracking-[0.2em] text-accent">
+              <span className="type-kicker text-sm text-accent">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div>

@@ -50,7 +50,7 @@ export function BlockEditor({
     <div className="rounded-lg border border-border bg-surface/70 p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.14em] text-accent">
+          <p className="type-kicker text-xs text-accent">
             {block.type}
           </p>
           <p className="font-medium text-text">{block.key}</p>

@@ -33,7 +33,7 @@ export default async function DownloadsPage() {
         title={title}
         description="Datasheets, brochures, and technical resources."
       />
-      <div className="mx-auto max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-10 sm:py-12">
+      <div className="site-shell py-10 sm:py-12">
         <Reveal>
           <p className="max-w-3xl text-base leading-relaxed text-text-muted sm:text-lg">
             {body}
@@ -41,7 +41,7 @@ export default async function DownloadsPage() {
         </Reveal>
       </div>
       <HomeResourcesRail showLibraryLink={false} />
-      <div className="mx-auto max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] pb-16">
+      <div className="site-shell pb-16">
         <Reveal>
           <div className="mt-2 border-t border-border pt-10">
             <p className="max-w-xl text-text-muted">

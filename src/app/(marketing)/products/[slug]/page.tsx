@@ -34,9 +34,9 @@ export default async function ProductDetailPage({
       <PageHero title={product.title} description={product.description}>
         <MarketingCta href="/contact" label="Discuss this product" />
       </PageHero>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="site-shell py-16 sm:py-20">
         <Reveal>
-          <p className="max-w-3xl font-display text-2xl font-medium leading-snug tracking-tight text-text sm:text-3xl">
+          <p className="max-w-3xl font-display text-2xl font-semibold leading-snug tracking-tight text-text sm:text-3xl">
             {product.body}
           </p>
         </Reveal>
@@ -47,7 +47,7 @@ export default async function ProductDetailPage({
               className="grid gap-3 py-7 sm:grid-cols-[5rem_1fr] sm:items-baseline sm:gap-8"
             >
               <Reveal delay={i * 0.05}>
-                <span className="font-display text-sm font-semibold tracking-[0.2em] text-accent">
+                <span className="type-kicker text-sm text-accent">
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </Reveal>

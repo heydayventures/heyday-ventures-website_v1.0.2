@@ -1,31 +1,24 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { BrandLogo } from "@/components/marketing/BrandLogo";
+import { FooterBrandMark } from "@/components/marketing/FooterBrandMark";
 import "./SiteFooter.css";
 
 const COMPANY_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/solutions", label: "Solutions" },
   { href: "/about", label: "About Us" },
   { href: "/industries", label: "Industries" },
   { href: "/careers", label: "Careers" },
-  { href: "/contact", label: "Contact Us" },
 ] as const;
 
 const SOLUTION_LINKS = [
-  { href: "/products/sun-scada", label: "SUN-SCADA" },
+  {
+    href: "/solutions/unified-renewable-solution",
+    label: "Unified Renewable Solution",
+  },
   { href: "/products/weather-sensors", label: "Weather Sensors" },
   { href: "/products/sky-insight", label: "Sky Forecast" },
   { href: "/products/pv-analyzer", label: "PV Analyzer" },
-  { href: "/products/bess", label: "BESS" },
-  { href: "/products/energy-management-system", label: "Energy Management" },
-] as const;
-
-const LEGAL_LINKS = [
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms & Conditions" },
-  { href: "/cookies", label: "Cookies" },
 ] as const;
 
 const HQ_ADDRESS =
@@ -104,10 +97,8 @@ function FooterColumn({
 }) {
   return (
     <nav aria-label={title}>
-      <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">
-        {title}
-      </h2>
-      <ul className="mt-5 space-y-3">
+      <h2 className="footer-heading">{title}</h2>
+      <ul className="mt-3 space-y-2">
         {links.map((link) => (
           <li key={link.href}>
             <Link href={link.href} className="footer-link">
@@ -124,28 +115,32 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="site-footer relative mt-auto overflow-hidden text-white">
+    <footer className="site-footer relative mt-auto w-full overflow-hidden text-white">
       <div className="site-footer__rule" aria-hidden />
       <div
         aria-hidden
         className="pointer-events-none absolute -left-40 -top-40 size-[32rem] rounded-full bg-[radial-gradient(circle,rgba(200,16,46,0.12),transparent_65%)]"
       />
 
-      <div className="relative mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] pt-12 pb-8 sm:pt-14 sm:pb-10">
-        <div className="grid gap-10 lg:grid-cols-[1.35fr_0.75fr_0.9fr_1.15fr] lg:gap-12">
-          <div className="max-w-md">
-            <BrandLogo onDark className="h-11 w-auto sm:h-12" />
-            <p className="mt-3 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e11d48]">
+      <div className="site-shell relative pt-8 pb-6 sm:pt-10 sm:pb-8">
+        {/*
+          4 sections: motto · company · solutions · get in touch.
+          md: motto + contact on top (wider feel), link cols below.
+          lg: motto & contact share larger tracks than company/solutions.
+        */}
+        <div className="grid gap-7 md:grid-cols-2 md:gap-x-8 md:gap-y-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)_minmax(0,0.65fr)_minmax(0,1.7fr)] lg:gap-8">
+          <div className="min-w-0 md:max-w-none">
+            <p className="type-kicker text-[11px] text-[#e11d48]">
               Our technology. Your success.
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-white/60">
+            <p className="mt-3 text-sm leading-relaxed text-white/60 lg:text-[0.9375rem]">
               At Heyday Ventures, our mission is simple — provide the most
               bankable technology &amp; products for the success of your solar
               business, whether power generation, conversion, or accurate
               measurement.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <FooterSocial
                 href="https://www.instagram.com/heyday_ventures_heysol_energy/"
                 label="Heyday Ventures on Instagram"
@@ -161,83 +156,76 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <FooterColumn title="Company" links={COMPANY_LINKS} />
-          <FooterColumn title="Solutions" links={SOLUTION_LINKS} />
+          <div className="min-w-0 md:order-3 lg:order-none">
+            <FooterColumn title="Company" links={COMPANY_LINKS} />
+          </div>
+          <div className="min-w-0 md:order-4 lg:order-none">
+            <FooterColumn title="Solutions" links={SOLUTION_LINKS} />
+          </div>
 
-          <div>
-            <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">
-              Get in touch
-            </h2>
-            <ul className="mt-5 space-y-5">
+          <div className="min-w-0 md:order-2 lg:order-none">
+            <h2 className="footer-heading">Get in touch</h2>
+            <ul className="mt-3 space-y-3.5">
               <li>
                 <a
                   href={HQ_MAPS_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex gap-3.5 text-sm leading-relaxed text-white/65 transition-colors hover:text-white"
+                  className="group flex gap-3 text-sm leading-relaxed text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
-                    <MapPin size={15} />
+                  <span className="footer-neu-btn mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
+                    <MapPin size={14} />
                   </span>
                   <span>
-                    <span className="mb-1 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e11d48]">
+                    <span className="mb-0.5 block type-kicker text-[10px] text-[#e11d48]">
                       Headquarters
                     </span>
                     {HQ_ADDRESS}
                   </span>
                 </a>
               </li>
-              <li>
+              <li className="flex flex-col gap-3.5 lg:flex-row lg:items-start lg:gap-x-4">
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="group flex min-w-0 items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
+                >
+                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
+                    <Mail size={14} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="mb-0.5 block type-kicker text-[10px] text-[#e11d48]">
+                      Email
+                    </span>
+                    <span className="break-all font-medium text-white/85">
+                      {SUPPORT_EMAIL}
+                    </span>
+                  </span>
+                </a>
+                <span
+                  aria-hidden
+                  className="hidden h-8 w-px shrink-0 self-center bg-white/15 lg:block"
+                />
                 <a
                   href={TOLL_FREE_TEL}
-                  className="group flex items-center gap-3.5 text-sm text-white/65 transition-colors hover:text-white"
+                  className="group flex items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
-                    <Phone size={15} />
+                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
+                    <Phone size={14} />
                   </span>
                   <span>
-                    <span className="mb-0.5 block font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e11d48]">
+                    <span className="mb-0.5 block type-kicker text-[10px] text-[#e11d48]">
                       Toll free
                     </span>
                     <span className="font-medium text-white/85">{TOLL_FREE}</span>
                   </span>
                 </a>
               </li>
-              <li>
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  className="group flex items-center gap-3.5 text-sm text-white/65 transition-colors hover:text-white"
-                >
-                  <span className="footer-neu-btn inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
-                    <Mail size={15} />
-                  </span>
-                  <span className="min-w-0 break-all">{SUPPORT_EMAIL}</span>
-                </a>
-              </li>
             </ul>
           </div>
         </div>
-
-        <div className="mt-12 flex flex-col gap-4 border-t border-white/[0.06] pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-xs text-white/45">
-            © {year} Heyday Ventures. All rights reserved.
-          </p>
-          <nav aria-label="Legal">
-            <ul className="footer-neu-inset flex flex-wrap items-center gap-1 rounded-full p-1 text-xs">
-              {LEGAL_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="block rounded-full px-3 py-1.5 text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
       </div>
+
+      <FooterBrandMark year={year} />
     </footer>
   );
 }

@@ -21,7 +21,8 @@ export function LegalDoc({
   return (
     <>
       <PageHero title={title} description={description} />
-      <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-16">
+      <div className="site-shell py-14 sm:py-16">
+        <div className="mx-auto max-w-3xl">
         <p className="text-sm text-text-muted">Last updated: {updated}</p>
         <div className="mt-10 space-y-10">
           {sections.map((section, i) => (
@@ -47,6 +48,7 @@ export function LegalDoc({
           </a>
           .
         </p>
+        </div>
       </div>
     </>
   );

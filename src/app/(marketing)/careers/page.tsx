@@ -37,9 +37,9 @@ export default async function CareersPage() {
         title={title}
         description="Build with a team focused on technology that drives customer success."
       />
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="site-shell py-16 sm:py-20">
         <Reveal>
-          <p className="max-w-3xl font-display text-2xl font-medium leading-snug tracking-tight text-text sm:text-3xl">
+          <p className="max-w-3xl font-display text-2xl font-semibold leading-snug tracking-tight text-text sm:text-3xl">
             {body}
           </p>
         </Reveal>

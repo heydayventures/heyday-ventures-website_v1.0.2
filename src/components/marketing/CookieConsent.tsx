@@ -166,11 +166,11 @@ export function CookieConsentBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? undefined : { opacity: 0, y: 24 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-[clamp(0.75rem,2vw,1.5rem)] pb-[clamp(0.75rem,2vw,1.25rem)]"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] px-[clamp(1rem,2.5vw,2.25rem)] pb-[clamp(0.75rem,2vw,1.25rem)]"
         >
           <div
             className={cn(
-              "pointer-events-auto mx-auto w-full max-w-[min(100%,90rem)] overflow-hidden rounded-[1.75rem] transition-[background-color,box-shadow,border-color,color] duration-500",
+              "pointer-events-auto mx-auto w-full max-w-[120rem] overflow-hidden rounded-[1.75rem] transition-[background-color,box-shadow,border-color,color] duration-500",
               chrome,
             )}
           >
@@ -190,7 +190,7 @@ export function CookieConsentBanner() {
                     <Cookie size={18} strokeWidth={2.1} />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                    <p className="type-kicker text-[11px] text-accent">
                       Cookie notice
                     </p>
                     <h2

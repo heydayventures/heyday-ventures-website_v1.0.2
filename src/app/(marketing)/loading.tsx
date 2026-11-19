@@ -7,7 +7,7 @@ export default function MarketingLoading() {
     <div role="status" aria-live="polite" className="route-loading">
       <span className="sr-only">Loading page</span>
       <div className="route-loading__bar" aria-hidden />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-32 sm:px-6">
+      <div className="site-shell pb-16 pt-32">
         <div className="route-loading__block h-3 w-28" />
         <div className="route-loading__block mt-5 h-10 w-[min(36rem,80%)]" />
         <div className="route-loading__block mt-4 h-4 w-[min(28rem,65%)]" />

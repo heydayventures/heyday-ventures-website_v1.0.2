@@ -38,7 +38,7 @@ function SectionHeading({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+        <p className="type-kicker text-xs text-accent">
           {eyebrow}
         </p>
         <Heading className="mt-2 font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
@@ -55,8 +55,8 @@ function SectionHeading({
 /** Press & certifications, then clients logo marquee — above the footer. */
 export function HomeClientsStrip({ className }: { className?: string }) {
   return (
-    <section className={cn("border-t border-hairline bg-bg", className)}>
-      <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
+    <section className={cn("w-full border-t border-hairline bg-bg", className)}>
+      <div className="site-shell py-14 sm:py-16">
         <SectionHeading
           eyebrow="Press & certifications"
           title="Standards, bankability & partners"
@@ -72,7 +72,7 @@ export function HomeClientsStrip({ className }: { className?: string }) {
                   <Icon size={20} strokeWidth={1.9} />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-mono text-[11px] font-semibold tracking-[0.12em] text-accent">
+                  <p className="type-kicker text-[11px] text-accent">
                     {item.code}
                   </p>
                   <p className="mt-1 font-display text-base font-semibold tracking-tight text-text">
@@ -94,7 +94,8 @@ export function HomeClientsStrip({ className }: { className?: string }) {
             title="Trusted across leading energy operators"
             aside="IPPs, EPCs, utilities and developers running Heyday systems in the field."
           />
-          <HomeClientsWall className="mt-8" />
+          {/* Match Product line / Continue exploring heading→content gap. */}
+          <HomeClientsWall className="mt-8 sm:mt-10" />
         </div>
       </div>
     </section>

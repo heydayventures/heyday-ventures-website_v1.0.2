@@ -17,7 +17,7 @@ export default function ProductsPage() {
         title="Products"
         description="Purpose-built platforms for solar monitoring, sensing, analysis, and forecasting."
       />
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="site-shell py-16 sm:py-20">
         <Reveal>
           <p className="mb-10 max-w-2xl text-text-muted">
             Each product stands alone — and together they form a closed loop from

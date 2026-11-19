@@ -27,7 +27,7 @@ export default async function AdminLoginPage({
     <div className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4 py-16">
       <RecaptchaScript siteKey={siteKey || undefined} />
 
-      <p className="text-sm font-medium uppercase tracking-[0.18em] text-accent">
+      <p className="type-kicker text-sm text-accent">
         Heyday Ventures
       </p>
       <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight">

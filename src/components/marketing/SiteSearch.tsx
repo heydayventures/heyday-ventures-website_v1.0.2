@@ -258,7 +258,7 @@ function ResultRow({
             {hit.group} · {hit.description}
           </p>
         </div>
-        <span className="mt-0.5 shrink-0 rounded-md border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+        <span className="mt-0.5 shrink-0 rounded-md border border-border px-2 py-0.5 type-kicker text-[10px] text-text-muted">
           {hit.tag}
         </span>
       </Link>

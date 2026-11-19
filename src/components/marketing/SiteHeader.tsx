@@ -198,12 +198,14 @@ export function SiteHeader({
   const blendPage = isBlendRoute(pathname);
   const blended = blendPage && !solid;
   /**
-   * Over dark surfaces (home MorphSlider, the footer) the header switches to a
-   * dark-glass capsule so light-surface neu highlights never sit on dark pixels.
-   * An open full-page menu is a light surface, so it always wins.
+   * Over dark surfaces (home MorphSlider / footer) keep light logo/icons.
+   * Glass capsule only on scrolled mid-page — never over the footer (announcement
+   * keeps its own glass). Open mega menu is a light surface, so it always wins.
    */
   const onDark =
     !open && menu === null && ((pathname === "/" && !pastHero) || overFooter);
+  // No glass over footer; keep glass if a menu is open. Padding/height stay via `solid`.
+  const glassChrome = solid && (!overFooter || open || menu !== null);
 
   return (
     <>
@@ -212,7 +214,7 @@ export function SiteHeader({
       className={cn(
         "pointer-events-none fixed inset-x-0 z-50 flex justify-center transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
         solid
-          ? "px-[clamp(0.75rem,2vw,1.5rem)]"
+          ? "px-[clamp(1rem,2.5vw,2.25rem)]"
           : "px-0",
         previewOffset
           ? "pt-10"
@@ -223,25 +225,32 @@ export function SiteHeader({
     >
       <header
         className={cn(
-          "pointer-events-auto w-full max-w-[min(100%,90rem)] transition-[border-radius,background-color,box-shadow,border-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          !solid
-            ? "rounded-none border-0 bg-transparent shadow-none"
-            : onDark
+          "pointer-events-auto w-full max-w-[120rem] transition-[border-radius,background-color,box-shadow,border-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          glassChrome
+            ? onDark
               ? "neu-bar-dark rounded-full"
-              : "neu-bar rounded-full",
+              : "neu-bar rounded-full"
+            : cn(
+                "border-0 bg-transparent shadow-none",
+                // Preserve capsule height over footer; flat only at page top.
+                solid ? "rounded-full" : "rounded-none",
+              ),
         )}
       >
         <div
           className={cn(
-            "flex items-center justify-between gap-[clamp(0.75rem,2vw,1.5rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-            // Scrolled: capsule hugs its contents — children keep their size,
-            // only the vertical padding shrinks.
-            solid ? "py-1" : "py-[clamp(0.45rem,0.9vw,0.65rem)]",
+            "flex items-center justify-between gap-[clamp(0.75rem,2vw,1.5rem)] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            // Transparent top: match page shell padding. Capsule: tighter inset.
+            // Over-footer keeps the same solid padding so height does not change.
+            solid
+              ? // Extra left inset clears the pill radius now that the mark is cropped tight.
+                "pl-[clamp(1.65rem,3.2vw,2.35rem)] pr-[clamp(1.1rem,2.2vw,1.65rem)] py-[0.55rem]"
+              : "px-[clamp(1rem,2.5vw,2.25rem)] py-[clamp(0.45rem,0.9vw,0.65rem)]",
           )}
         >
           <Link
             href="/"
-            className="relative flex min-w-0 shrink-0 items-center"
+            className="relative flex min-w-0 shrink-0 items-center leading-none"
             onClick={() => {
               setOpen(false);
               setMenu(null);
@@ -301,7 +310,7 @@ export function SiteHeader({
               onClick={() => setProductsOpen((v) => !v)}
               className="flex w-full items-center justify-between py-2 text-left"
             >
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+              <span className="type-kicker text-xs text-accent">
                 Products
               </span>
               <ChevronDown
@@ -350,7 +359,7 @@ export function SiteHeader({
                     }
                     className="flex w-full items-center justify-between py-2 text-left"
                   >
-                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                    <span className="type-kicker text-xs text-accent">
                       {section.label}
                     </span>
                     <ChevronDown

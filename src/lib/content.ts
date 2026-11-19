@@ -6,12 +6,16 @@ import { parsePageBlocks } from "@/lib/validators/blocks";
 /**
  * Marketing pages must render even when MySQL is slow or offline (local setup,
  * shared hosting hiccups). Every CMS read is bounded by a timeout, and after a
- * failure we skip the DB for a short cool-down so each request doesn't pay the
- * full connect timeout again.
+ * failure we skip the DB for a cool-down so each request doesn't pay the
+ * connect timeout again.
  */
-const DB_TIMEOUT_MS = 2500;
-const DB_COOLDOWN_MS = 30_000;
+const DB_TIMEOUT_MS = 1500;
+const DB_COOLDOWN_MS = 60_000;
 let dbUnavailableUntil = 0;
+
+function markDbUnavailable() {
+  dbUnavailableUntil = Date.now() + DB_COOLDOWN_MS;
+}
 
 async function withDb<T>(query: () => Promise<T>): Promise<T> {
   if (Date.now() < dbUnavailableUntil) {
@@ -29,8 +33,8 @@ async function withDb<T>(query: () => Promise<T>): Promise<T> {
   try {
     return await Promise.race([query(), timeout]);
   } catch (error) {
-    dbUnavailableUntil = Date.now() + DB_COOLDOWN_MS;
-    throw error;
+    markDbUnavailable();
+    throw error instanceof Error ? error : new Error("CMS database unavailable");
   } finally {
     clearTimeout(timer);
   }
@@ -55,9 +59,9 @@ async function fetchPageBySlug(slug: string, allowDraft: boolean) {
 }
 
 export async function getPageBySlug(slug: string) {
-  const { isEnabled } = await draftMode();
-
   try {
+    const { isEnabled } = await draftMode();
+
     if (isEnabled) {
       // Bypass cache — authenticated preview may see DRAFT.
       return await fetchPageBySlug(slug, true);
@@ -66,12 +70,12 @@ export async function getPageBySlug(slug: string) {
     const getCached = unstable_cache(
       async () => fetchPageBySlug(slug, false),
       [`page:${slug}`],
-      { tags: [`page:${slug}`, "pages"] },
+      { tags: [`page:${slug}`, "pages"], revalidate: 300 },
     );
 
     return await getCached();
   } catch {
-    // Fall back to the static copy baked into each page.
+    // Static marketing copy on each page is the source of truth when CMS is down.
     return null;
   }
 }
@@ -100,9 +104,9 @@ async function fetchActiveAnnouncements() {
 }
 
 export async function getActiveAnnouncements() {
-  const { isEnabled } = await draftMode();
-
   try {
+    const { isEnabled } = await draftMode();
+
     if (isEnabled) {
       const live = await fetchActiveAnnouncements();
       return live.length > 0 ? live : FALLBACK_ANNOUNCEMENTS;
@@ -111,7 +115,7 @@ export async function getActiveAnnouncements() {
     const getCached = unstable_cache(
       async () => fetchActiveAnnouncements(),
       ["announcements"],
-      { tags: ["announcements"] },
+      { tags: ["announcements"], revalidate: 300 },
     );
 
     const cached = await getCached();

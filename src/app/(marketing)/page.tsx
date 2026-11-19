@@ -45,12 +45,12 @@ export default async function HomePage() {
         ctaHref={hero.ctaHref}
       />
 
-      <section className="border-t border-hairline bg-elevated">
-        <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
+      <section className="w-full border-t border-hairline bg-elevated">
+        <div className="site-shell py-14 sm:py-16">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+                <p className="type-kicker text-xs text-accent">
                   Across the energy value chain
                 </p>
                 <h2 className="mt-3 max-w-3xl font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
@@ -76,12 +76,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-hairline bg-bg">
-        <div className="mx-auto w-full max-w-[min(100%,90rem)] px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
+      <section className="w-full border-t border-hairline bg-bg">
+        <div className="site-shell py-14 sm:py-16">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+                <p className="type-kicker text-xs text-accent">
                   Product line
                 </p>
                 <h2 className="mt-3 max-w-3xl font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
@@ -115,12 +115,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="overflow-visible border-t border-hairline bg-elevated">
-        <div className="mx-auto w-full max-w-[min(100%,90rem)] overflow-visible px-[clamp(0.85rem,2.5vw,1.75rem)] py-14 sm:py-16">
+      <section className="w-full overflow-visible border-t border-hairline bg-elevated">
+        <div className="site-shell overflow-visible py-14 sm:py-16">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+                <p className="type-kicker text-xs text-accent">
                   Exhibitions
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">

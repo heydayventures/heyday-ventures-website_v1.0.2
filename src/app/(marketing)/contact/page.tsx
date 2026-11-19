@@ -23,7 +23,7 @@ export default function ContactPage() {
         title="Contact Us"
         description="Tell us about your site, product interest, or partnership — we’ll route you to the right team."
       />
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="site-shell grid gap-12 py-16 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]">
         <Reveal>
           <h2 className="font-display text-xl font-semibold text-text sm:text-2xl">
             What helps us respond faster
@@ -34,7 +34,7 @@ export default function ContactPage() {
                 key={tip}
                 className="grid grid-cols-[3.5rem_1fr] items-baseline gap-4 py-5 text-sm text-text-muted sm:text-base"
               >
-                <span className="font-display text-xs font-semibold tracking-[0.18em] text-accent">
+                <span className="type-kicker text-xs text-accent">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span>{tip}</span>

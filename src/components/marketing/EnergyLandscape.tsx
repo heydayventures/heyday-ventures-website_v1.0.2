@@ -20,6 +20,8 @@ type Stage = {
 
 const VIEW_W = 1850;
 const VIEW_H = 400;
+/** Bus ends at the last feeder node (Town & EV) — no stub past the turn-up. */
+const SCENE_RIGHT = 1768;
 const TOUR_MS = 5200;
 const STORE_CYCLE_MS = 6000;
 const HOLD_AFTER_SELECT_MS = 15000;
@@ -123,13 +125,14 @@ const CAPTIONS: Caption[] = [
   { stage: "generate", x: 400, y: 196, text: "Sky Forecast" },
   { stage: "generate", x: 552, y: 282, text: "Solar PV" },
   { stage: "generate", x: 728, y: 300, text: "PV Analyzer" },
-  { stage: "generate", x: 710, y: 96, text: "Wind" },
+  /* Small turbine at (604+GEN_DX, 226) — label sits above the rotor with clearance. */
+  { stage: "generate", x: 604 + GEN_DX, y: 168, text: "Wind" },
   { stage: "transmit", x: 1030, y: 114, text: "Substation & grid" },
   { stage: "store", x: 1208, y: 286, text: "Battery storage" },
   { stage: "control", x: 1410, y: 274, text: "Command centre" },
   { stage: "consume", x: 1556, y: 196, text: "Industry" },
   { stage: "consume", x: 1656, y: 232, text: "Water & agri" },
-  { stage: "consume", x: 1788, y: 286, text: "Town & EV" },
+  { stage: "consume", x: 1768, y: 286, text: "Town & EV" },
 ];
 
 // Original-space paths, drawn inside the GRID_DX group.
@@ -139,7 +142,7 @@ const WIRE_OUT_TOP = "M816 178 Q1050 230 1290 200";
 const WIRE_OUT_LOW = "M808 216 Q1050 255 1290 214";
 
 // Scene-space paths.
-const BUS = "M188 384 H1788";
+const BUS = `M188 384 H${SCENE_RIGHT}`;
 const DATA_LOGGER = "M188 282 Q780 -60 1360 272";
 const DATA_SKY = "M400 228 C 408 168, 412 92, 400 50";
 const DATA_SOLAR = "M552 290 Q980 150 1360 272";
@@ -159,7 +162,7 @@ const FEEDERS: { x: number; dir: "down" | "up" | "store" }[] = [
   { x: 1410, dir: "up" },
   { x: 1556, dir: "up" },
   { x: 1656, dir: "up" },
-  { x: 1788, dir: "up" },
+  { x: 1768, dir: "up" },
 ];
 
 const CLOUD = "M0 26 a16 16 0 0 1 30 -8 a20 20 0 0 1 36 6 a13 13 0 0 1 2 26 h-64 a12 12 0 0 1 -4 -24 z";
@@ -307,14 +310,11 @@ export function EnergyLandscape() {
     if (stage) revealZone(stage);
   }, [active, revealZone]);
 
-  const select = useCallback(
-    (id: StageId, _from: "tab" | "scene") => {
-      holdUntil.current = Date.now() + HOLD_AFTER_SELECT_MS;
-      setTouring(false);
-      setActive(id);
-    },
-    [],
-  );
+  const select = useCallback((id: StageId) => {
+    holdUntil.current = Date.now() + HOLD_AFTER_SELECT_MS;
+    setTouring(false);
+    setActive(id);
+  }, []);
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
@@ -322,7 +322,7 @@ export function EnergyLandscape() {
     e.preventDefault();
     const next = (index + delta + STAGES.length) % STAGES.length;
     tabRefs.current[next]?.focus();
-    select(STAGES[next].id, "tab");
+    select(STAGES[next].id);
   };
 
   const on = (id: StageId) => ({ "data-stage": id, "data-on": active === id ? "true" : undefined });
@@ -677,7 +677,7 @@ export function EnergyLandscape() {
               </g>
             </g>
 
-            {/* Consume — shifted slightly left so Town & EV stays inside the viewBox */}
+            {/* Consume — kept inset so Town & EV label/art never clip */}
             <g className="ef-scene" {...on("consume")}>
               <g transform={`translate(${GRID_DX - 38} 0)`}>
                 {/* Industry */}
@@ -717,9 +717,8 @@ export function EnergyLandscape() {
               </g>
             </g>
 
-            {/* Ground + energy bus */}
+            {/* Ground + energy bus (no separate horizon — it read as a duplicate energy stroke) */}
             <rect x="0" y="360" width={VIEW_W} height={VIEW_H - 360} className="ef-ground" />
-            <line x1="0" y1="360" x2={VIEW_W} y2="360" className="ef-horizon" />
             <path d={BUS} className="ef-bus" />
             <path d={BUS} className="ef-flow" />
             {FEEDERS.map(({ x, dir }) => (
@@ -742,9 +741,9 @@ export function EnergyLandscape() {
                 height="360"
                 className="ef-hit"
                 onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") select(s.id, "scene");
+                  if (e.pointerType === "mouse") select(s.id);
                 }}
-                onClick={() => select(s.id, "scene")}
+                onClick={() => select(s.id)}
               />
             ))}
           </svg>
@@ -792,7 +791,7 @@ export function EnergyLandscape() {
             aria-controls="ef-panel"
             tabIndex={active === s.id ? 0 : -1}
             className="ef-tab"
-            onClick={() => select(s.id, "tab")}
+            onClick={() => select(s.id)}
             onKeyDown={(e) => onTabKey(e, i)}
           >
             <span className="ef-tab__bar">

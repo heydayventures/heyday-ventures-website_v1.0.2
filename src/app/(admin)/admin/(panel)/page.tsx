@@ -53,7 +53,7 @@ export default async function AdminDashboardPage() {
             href={card.href}
             className="rounded-lg border border-border bg-surface/70 p-4 transition-colors hover:border-accent/40"
           >
-            <p className="text-xs uppercase tracking-[0.14em] text-text-muted">
+            <p className="type-kicker text-xs text-text-muted">
               {card.label}
             </p>
             <p className="mt-2 font-display text-3xl font-semibold text-text">

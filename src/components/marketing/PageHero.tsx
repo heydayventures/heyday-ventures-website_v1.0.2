@@ -21,8 +21,8 @@ export function PageHero({
       speed={0.7}
       interactive
     >
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-14 pt-28 sm:px-6 sm:pb-16 sm:pt-32">
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+      <div className="site-shell relative z-10 pb-14 pt-28 sm:pb-16 sm:pt-32">
+        <p className="type-kicker text-xs text-accent">
           Heyday Ventures
         </p>
         <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.1rem,5vw,3.75rem)] font-semibold leading-[0.98] tracking-tight text-text">

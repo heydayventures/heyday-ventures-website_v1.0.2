@@ -34,7 +34,7 @@ export default async function SolutionDetailPage({
       <PageHero title={solution.label} description={solution.description}>
         <MarketingCta href="/contact" label="Discuss this solution" />
       </PageHero>
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <div className="site-shell py-16 sm:py-20">
         <ul className="divide-y divide-border border-y border-border">
           {solution.items.map((item, i) => (
             <li

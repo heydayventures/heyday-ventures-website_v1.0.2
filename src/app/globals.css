@@ -1,3 +1,5 @@
+/* Must come before Tailwind — @import cannot follow other CSS rules. */
+@import url("https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
 /* Class-based dark mode only (theme toggle). */
@@ -19,8 +21,9 @@
   --color-neu-light: #f3f5f8;
   --color-neu-dark: #c4c4cc;
 
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bai Jamjuree", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --background-image-brand-glow: radial-gradient(
       1100px 520px at 85% -8%,
@@ -122,34 +125,48 @@
     @apply min-h-dvh bg-bg bg-brand-glow font-body text-text antialiased;
   }
 
+  /* Telemetry, eyebrows & KPI labels — JetBrains Mono */
+  .type-kicker {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /*
+    Fluid wide content shell — full-bleed sections keep their own backgrounds;
+    this only aligns inner content. Caps gently at 1920px (120rem) on ultrawide.
+  */
+  .site-shell {
+    width: 100%;
+    max-width: 120rem;
+    margin-inline: auto;
+    /* Tight on laptop; still fluid on wide — avoids large side gutters. */
+    padding-inline: clamp(1rem, 2.5vw, 2.25rem);
+  }
+
   ::selection {
     background: color-mix(in oklab, var(--color-accent) 22%, transparent);
     color: inherit;
   }
 
-  /* Thin scrollbars site-wide */
+  /* Scrollable, but no visible scrollbars (page + nested overflow). */
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
   * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--color-text) 28%, transparent)
-      transparent;
+    scrollbar-width: none;
   }
 
   *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  *::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--color-text) 28%, transparent);
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--color-text) 42%, transparent);
+    width: 0;
+    height: 0;
+    display: none;
   }
 }
 

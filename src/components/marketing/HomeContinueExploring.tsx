@@ -354,7 +354,7 @@ export function HomeContinueExploring() {
     <div>
       <div className="mb-2 flex flex-wrap items-end justify-between gap-4 px-1">
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+          <p className="type-kicker text-xs text-accent">
             Continue exploring
           </p>
           <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">

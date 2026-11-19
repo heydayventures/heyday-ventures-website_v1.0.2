@@ -77,11 +77,11 @@ function useCountUpOnView(rootRef: RefObject<HTMLElement | null>) {
 function StatCell({ stat }: { stat: ImpactStat }) {
   return (
     <li className="impact-stat">
-      <p className="font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
+      <p className="type-kicker text-[11px] text-text-muted">
         {stat.label}
       </p>
 
-      <p className="impact-stat__metric mt-5 flex items-baseline gap-1 font-display leading-none tracking-tight">
+      <p className="impact-stat__metric mt-5 flex items-baseline gap-1 font-mono leading-none tracking-tight">
         <span
           className="text-[clamp(2.25rem,4.2vw,3.25rem)] font-semibold tabular-nums"
           data-count-target={stat.target}
@@ -111,7 +111,7 @@ export function HomeImpactStats({ className }: { className?: string }) {
     <div className={cn(className)}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+          <p className="type-kicker text-xs text-accent">
             At a glance
           </p>
           <h2 className="mt-2 max-w-2xl font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">

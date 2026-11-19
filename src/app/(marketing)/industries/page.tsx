@@ -23,7 +23,7 @@ export default function IndustriesPage() {
       />
 
       <section className="border-t border-hairline bg-bg">
-        <div className="mx-auto grid w-full max-w-6xl gap-x-6 gap-y-10 px-4 py-14 sm:grid-cols-2 sm:px-6 sm:py-16 lg:grid-cols-3">
+        <div className="site-shell grid gap-x-6 gap-y-10 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-3">
           {INDUSTRIES.map((industry) => (
             <Reveal key={industry.slug}>
               <Link href={`/industries/${industry.slug}`} className="group block">
@@ -49,7 +49,7 @@ export default function IndustriesPage() {
       </section>
 
       <section className="border-t border-hairline bg-elevated">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-6">
+        <div className="site-shell flex flex-col items-start justify-between gap-6 py-14 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
               Talk through your sites

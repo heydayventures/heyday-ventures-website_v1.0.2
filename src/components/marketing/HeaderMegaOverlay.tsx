@@ -254,7 +254,7 @@ export function HeaderMegaOverlay({
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto grid w-full max-w-[90rem] gap-8 px-[clamp(1rem,3vw,2.5rem)] pb-16 lg:grid-cols-[17rem_1fr] lg:gap-12"
+              className="site-shell grid gap-8 pb-16 lg:grid-cols-[17rem_1fr] lg:gap-12"
             >
               <aside className="hm-aside">
                 <div className="flex items-start justify-between gap-4">

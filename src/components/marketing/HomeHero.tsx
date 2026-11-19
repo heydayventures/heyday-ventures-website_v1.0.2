@@ -107,7 +107,7 @@ export function HomeHero({
   const active = slides[index] ?? slides[0];
 
   return (
-    <section className="relative min-h-[100dvh] overflow-hidden bg-bg">
+    <section className="relative w-full min-h-[100dvh] overflow-hidden bg-bg">
       <div className="absolute inset-0">
         <MorphSlider
           items={morphItems}
@@ -132,7 +132,7 @@ export function HomeHero({
         />
       </div>
 
-      <div className="pointer-events-none relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[90rem] items-end px-4 pb-[clamp(7.5rem,12vw,9.5rem)] pt-28 sm:px-6 lg:px-10">
+      <div className="site-shell pointer-events-none relative z-10 flex min-h-[100dvh] items-end pb-[clamp(7.5rem,12vw,9.5rem)] pt-28">
         <div className="w-full max-w-2xl">
           <AnimatePresence mode="wait">
             <motion.div

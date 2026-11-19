@@ -23,7 +23,7 @@ export default function SolutionsPage() {
       />
 
       <section className="border-t border-hairline bg-elevated">
-        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-14 sm:grid-cols-2 sm:px-6 sm:py-16 lg:grid-cols-3">
+        <div className="site-shell grid gap-6 py-14 sm:grid-cols-2 sm:py-16 lg:grid-cols-3">
           {SOLUTIONS.map((solution) => (
             <Reveal key={solution.slug}>
               <article className="neu-rail-card flex h-full flex-col rounded-2xl p-6">
@@ -56,7 +56,7 @@ export default function SolutionsPage() {
       </section>
 
       <section className="border-t border-hairline bg-bg">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-6">
+        <div className="site-shell flex flex-col items-start justify-between gap-6 py-14 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
               Need a tailored stack?
