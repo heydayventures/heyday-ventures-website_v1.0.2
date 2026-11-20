@@ -31,10 +31,10 @@ export function BrandLogo({
       alt="Heyday Ventures"
       width={width}
       height={height}
-      sizes="(max-width: 640px) 11rem, (max-width: 1024px) 13.5rem, 15.5rem"
+      sizes="(max-width: 640px) 8.5rem, (max-width: 1024px) 12rem, 15rem"
       className={cn(
-        // Height tracks the capsule chrome; width follows intrinsic lockup ratio.
-        "h-[clamp(2.45rem,calc(1.35rem+2.1vw),3.05rem)] w-auto max-h-[3.05rem] max-w-[min(100%,15.5rem)] object-contain object-left transition-[height,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        // Mobile stays compact so search/theme/menu keep their seats; desktop scales up.
+        "h-[clamp(1.7rem,2.4vw+1.1rem,2.85rem)] w-auto max-h-[2.85rem] max-w-[min(100%,8.75rem)] object-contain object-left sm:max-w-[min(100%,12.5rem)] lg:max-w-[min(100%,15rem)] transition-[height,max-width,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
         className,
       )}
       priority={priority}

@@ -194,6 +194,16 @@ export function SiteHeader({
     setMenu(null);
   }, [pathname]);
 
+  // Lock page scroll while the full-screen mobile menu is open.
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   const solid = scrolled || open || menu !== null;
   const blendPage = isBlendRoute(pathname);
   const blended = blendPage && !solid;
@@ -212,45 +222,56 @@ export function SiteHeader({
     <HeaderMegaOverlay menu={menu} onClose={closeMenu} />
     <div
       className={cn(
-        "pointer-events-none fixed inset-x-0 z-50 flex justify-center transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        solid
-          ? "px-[clamp(1rem,2.5vw,2.25rem)]"
-          : "px-0",
-        previewOffset
-          ? "pt-10"
-          : solid
-            ? "pt-[clamp(0.45rem,0.9vw,0.7rem)]"
-            : "pt-0",
+        "pointer-events-none fixed z-50 flex justify-center transition-[padding,inset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        open
+          ? "inset-0 px-0 pt-0"
+          : cn(
+              "inset-x-0 top-0",
+              solid ? "px-[clamp(1rem,2.5vw,2.25rem)]" : "px-0",
+              previewOffset
+                ? "pt-10"
+                : solid
+                  ? "pt-[clamp(0.45rem,0.9vw,0.7rem)]"
+                  : "pt-0",
+            ),
       )}
     >
       <header
         className={cn(
-          "pointer-events-auto w-full max-w-[120rem] transition-[border-radius,background-color,box-shadow,border-color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "pointer-events-auto w-full max-w-[120rem] transition-[border-radius,background-color,box-shadow,border-color,transform,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          open && "flex h-dvh max-h-dvh flex-col overflow-hidden rounded-none",
           glassChrome
             ? onDark
-              ? "neu-bar-dark rounded-full"
-              : "neu-bar rounded-full"
+              ? open
+                ? "neu-bar-dark rounded-none"
+                : "neu-bar-dark rounded-full"
+              : open
+                ? "neu-bar rounded-none"
+                : "neu-bar rounded-full"
             : cn(
                 "border-0 bg-transparent shadow-none",
                 // Preserve capsule height over footer; flat only at page top.
-                solid ? "rounded-full" : "rounded-none",
+                solid && !open ? "rounded-full" : "rounded-none",
               ),
+          open && !glassChrome && "bg-bg",
         )}
       >
         <div
           className={cn(
-            "flex items-center justify-between gap-[clamp(0.75rem,2vw,1.5rem)] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "flex items-center justify-between gap-2 sm:gap-[clamp(0.75rem,2vw,1.5rem)] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
             // Transparent top: match page shell padding. Capsule: tighter inset.
             // Over-footer keeps the same solid padding so height does not change.
-            solid
-              ? // Extra left inset clears the pill radius now that the mark is cropped tight.
-                "pl-[clamp(1.65rem,3.2vw,2.35rem)] pr-[clamp(1.1rem,2.2vw,1.65rem)] py-[0.55rem]"
-              : "px-[clamp(1rem,2.5vw,2.25rem)] py-[clamp(0.45rem,0.9vw,0.65rem)]",
+            open
+              ? "shrink-0 px-[clamp(1rem,4vw,1.5rem)] py-3"
+              : solid
+                ? // Extra left inset clears the pill radius now that the mark is cropped tight.
+                  "pl-[clamp(1.1rem,3.2vw,2.35rem)] pr-[clamp(0.85rem,2.2vw,1.65rem)] py-[0.55rem]"
+                : "px-[clamp(1rem,2.5vw,2.25rem)] py-[clamp(0.45rem,0.9vw,0.65rem)]",
           )}
         >
           <Link
             href="/"
-            className="relative flex min-w-0 shrink-0 items-center leading-none"
+            className="relative flex min-w-0 max-w-[48%] shrink items-center leading-none sm:max-w-none sm:shrink-0"
             onClick={() => {
               setOpen(false);
               setMenu(null);
@@ -269,7 +290,7 @@ export function SiteHeader({
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <SiteSearch glass={onDark} />
             <ThemeToggle glass={onDark} />
             <Link
@@ -303,12 +324,12 @@ export function SiteHeader({
         </div>
 
         {open ? (
-          <nav className="neu-sm mx-2 mb-2 rounded-3xl border-0 px-4 py-4 lg:hidden">
+          <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-[clamp(1rem,4vw,1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
             <button
               type="button"
               aria-expanded={productsOpen}
               onClick={() => setProductsOpen((v) => !v)}
-              className="flex w-full items-center justify-between py-2 text-left"
+              className="flex w-full items-center justify-between py-3 text-left"
             >
               <span className="type-kicker text-xs text-accent">
                 Products
@@ -326,7 +347,7 @@ export function SiteHeader({
                 <li>
                   <Link
                     href="/products"
-                    className="block py-2 text-sm font-medium text-text"
+                    className="block py-2.5 text-base font-medium text-text"
                     onClick={() => setOpen(false)}
                   >
                     All products
@@ -357,7 +378,7 @@ export function SiteHeader({
                     onClick={() =>
                       setMobileSection(expanded ? null : section.id)
                     }
-                    className="flex w-full items-center justify-between py-2 text-left"
+                    className="flex w-full items-center justify-between py-3 text-left"
                   >
                     <span className="type-kicker text-xs text-accent">
                       {section.label}
@@ -375,7 +396,7 @@ export function SiteHeader({
                       <li>
                         <Link
                           href={section.allHref}
-                          className="block py-2 text-sm font-medium text-text"
+                          className="block py-2.5 text-base font-medium text-text"
                           onClick={() => setOpen(false)}
                         >
                           All {section.label.toLowerCase()}
@@ -385,7 +406,7 @@ export function SiteHeader({
                         <li key={link.href}>
                           <Link
                             href={link.href}
-                            className="block py-2 pl-3 text-sm text-text-muted"
+                            className="block py-2.5 pl-3 text-sm text-text-muted"
                             onClick={() => setOpen(false)}
                           >
                             {link.label}
@@ -397,13 +418,13 @@ export function SiteHeader({
                 </div>
               );
             })}
-            <ul className="flex flex-col gap-1 border-t border-border pt-3">
+            <ul className="mt-auto flex flex-col gap-1 border-t border-border pt-4">
               {MOBILE_NAV.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     className={cn(
-                      "block py-2 text-base text-text",
+                      "block py-3 text-lg text-text",
                       (item.href === "/"
                         ? pathname === "/"
                         : pathname.startsWith(item.href)) &&
