@@ -5,21 +5,87 @@
 /* Class-based dark mode only (theme toggle). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+  ── Brand palettes (single source of truth) ─────────────────────────────
+  Cool Blue Mist  = light
+  Graphite Crimson = dark
+  Change these; --color-* / shadows below follow automatically.
+*/
+:root {
+  /* Cool Blue Mist */
+  --palette-bg: #f3f7fb;
+  --palette-bg-secondary: #eaf1f7;
+  --palette-surface: #ffffff;
+  --palette-navbar: #ffffff;
+  --palette-text: #172638;
+  --palette-text-muted: #65778a;
+  --palette-text-subtle: #8a9aab;
+  --palette-accent: #c8102e;
+  --palette-accent-hover: #e11d48;
+  --palette-border: #dce5ed;
+
+  /* Derived */
+  --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 55%, white);
+  --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 14%, transparent);
+  --palette-hairline: color-mix(in oklab, var(--palette-text) 9%, transparent);
+  --palette-neu-light: #ffffff;
+  --palette-neu-dark: color-mix(in oklab, var(--palette-text) 18%, var(--palette-border));
+  /* Cool blue-mist soft-UI: cool sink + bright lift */
+  --palette-neu-shadow: color-mix(in oklab, #5a738c 22%, transparent);
+  --palette-neu-highlight: #ffffff;
+
+  /* Always-on graphite chrome (footer / over-photo glass) — Graphite Crimson 2.0 */
+  --palette-graphite-bg: #151719;
+  --palette-graphite-secondary: #1d2227;
+  --palette-graphite-surface: #24292e;
+  --palette-graphite-navbar: #202428;
+  --palette-graphite-border: #343a40;
+  --palette-graphite-text: #f4f4f5;
+
+  /* Light plate for dark marks (client logos stay readable in both themes) */
+  --palette-logo-plate: #ffffff;
+}
+
+html.dark {
+  /* Graphite Crimson 2.0 */
+  --palette-bg: #151719;
+  --palette-bg-secondary: #1d2227;
+  --palette-surface: #24292e;
+  --palette-navbar: #202428;
+  --palette-text: #f4f4f5;
+  --palette-text-muted: #a1a1aa;
+  --palette-text-subtle: #777f89;
+  --palette-accent: #c8102e;
+  --palette-accent-hover: #e11d48;
+  --palette-border: #343a40;
+
+  --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 45%, white);
+  --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 22%, transparent);
+  --palette-hairline: color-mix(in oklab, white 9%, transparent);
+  --palette-neu-light: color-mix(in oklab, white 14%, var(--palette-surface));
+  --palette-neu-dark: #0c0e10;
+  /* Raised cards on #151719: deep graphite sink + cool rim light */
+  --palette-neu-shadow: color-mix(in oklab, #050607 78%, transparent);
+  --palette-neu-highlight: color-mix(in oklab, #9aa3ad 14%, transparent);
+}
+
 @theme {
-  /* Soft off-white canvas — easier on the eye than near-paper zinc. */
-  --color-bg: #e6e8ee;
-  --color-elevated: #dfe2e9;
-  --color-surface: #e6e8ee;
-  --color-accent: #e11d48;
-  --color-accent-bright: #f43f5e;
-  --color-accent-muted: color-mix(in oklab, #e11d48 14%, transparent);
-  --color-text: #18181b;
-  --color-text-muted: #71717a;
-  --color-border: #d0d4dc;
-  --color-hairline: rgb(24 24 27 / 0.09);
-  --color-header-scrolled: #e6e8ee;
-  --color-neu-light: #f3f5f8;
-  --color-neu-dark: #c4c4cc;
+  --color-bg: var(--palette-bg);
+  --color-elevated: var(--palette-bg-secondary);
+  --color-surface: var(--palette-surface);
+  --color-navbar: var(--palette-navbar);
+  --color-accent: var(--palette-accent);
+  --color-accent-bright: var(--palette-accent-bright);
+  --color-accent-hover: var(--palette-accent-hover);
+  --color-accent-muted: var(--palette-accent-muted);
+  --color-text: var(--palette-text);
+  --color-text-muted: var(--palette-text-muted);
+  --color-text-subtle: var(--palette-text-subtle);
+  --color-border: var(--palette-border);
+  --color-hairline: var(--palette-hairline);
+  --color-header-scrolled: var(--palette-navbar);
+  --color-neu-light: var(--palette-neu-light);
+  --color-neu-dark: var(--palette-neu-dark);
 
   --font-display: "Bai Jamjuree", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -27,37 +93,41 @@
 
   --background-image-brand-glow: radial-gradient(
       1100px 520px at 85% -8%,
-      color-mix(in oklab, #e11d48 7%, transparent) 0%,
+      color-mix(in oklab, var(--palette-accent) 8%, transparent) 0%,
       transparent 52%
     ),
     radial-gradient(
       800px 400px at 8% 20%,
-      color-mix(in oklab, #f43f5e 4%, transparent) 0%,
+      color-mix(in oklab, var(--palette-accent-hover) 5%, transparent) 0%,
       transparent 60%
     );
 
-  /* Dual-source soft-UI: cool zinc shadow bottom-right, soft-white lift. */
+  /* Soft-UI depth — dual-source; stronger separation for readable emboss */
   --shadow-neu:
-    7px 8px 16px rgba(113, 113, 122, 0.28),
-    -6px -6px 14px rgba(255, 255, 255, 0.55);
+    10px 12px 24px var(--palette-neu-shadow),
+    -7px -8px 18px var(--palette-neu-highlight);
   --shadow-neu-sm:
-    4px 5px 10px rgba(113, 113, 122, 0.24),
-    -3px -4px 8px rgba(255, 255, 255, 0.55);
+    5px 6px 14px var(--palette-neu-shadow),
+    -4px -5px 12px var(--palette-neu-highlight);
   --shadow-neu-inset:
-    inset 4px 5px 10px rgba(113, 113, 122, 0.22),
-    inset -3px -4px 8px rgba(255, 255, 255, 0.5);
+    inset 5px 6px 12px var(--palette-neu-shadow),
+    inset -4px -5px 10px var(--palette-neu-highlight);
   --shadow-header:
-    8px 10px 22px rgba(113, 113, 122, 0.26),
-    -6px -7px 16px rgba(255, 255, 255, 0.55);
+    9px 12px 26px var(--palette-neu-shadow),
+    -7px -8px 18px var(--palette-neu-highlight);
   --shadow-chrome-sm:
-    4px 5px 10px rgba(113, 113, 122, 0.24),
-    -3px -4px 8px rgba(255, 255, 255, 0.55);
+    4px 5px 12px var(--palette-neu-shadow),
+    -3px -4px 10px var(--palette-neu-highlight);
   --shadow-rail-card:
-    6px 7px 14px rgba(113, 113, 122, 0.24),
-    -5px -5px 12px rgba(255, 255, 255, 0.5);
+    7px 9px 18px var(--palette-neu-shadow),
+    -5px -6px 14px var(--palette-neu-highlight);
   --shadow-rail-card-hover:
-    9px 12px 22px rgba(113, 113, 122, 0.3),
-    -6px -6px 14px rgba(255, 255, 255, 0.6);
+    11px 14px 28px var(--palette-neu-shadow),
+    -7px -8px 16px var(--palette-neu-highlight);
+  --shadow-accent:
+    0 4px 14px color-mix(in oklab, var(--palette-accent) 32%, transparent);
+  --shadow-accent-hover:
+    0 6px 18px color-mix(in oklab, var(--palette-accent-hover) 42%, transparent);
 }
 
 @layer base {
@@ -68,57 +138,44 @@
 
   html.dark {
     color-scheme: dark;
-    --color-bg: #18181b;
-    --color-elevated: #18181b;
-    --color-surface: #27272a;
-    --color-accent: #e11d48;
-    --color-accent-bright: #f43f5e;
-    --color-accent-muted: color-mix(in oklab, #e11d48 22%, transparent);
-    --color-text: #fafafa;
-    --color-text-muted: #a1a1aa;
-    --color-border: #3f3f46;
-    --color-hairline: rgb(255 255 255 / 0.1);
-    --color-header-scrolled: #18181b;
-    --color-neu-light: #3f3f46;
-    --color-neu-dark: #09090b;
     --background-image-brand-glow: radial-gradient(
         1100px 520px at 85% -8%,
-        color-mix(in oklab, #e11d48 12%, transparent) 0%,
+        color-mix(in oklab, var(--palette-accent) 16%, transparent) 0%,
         transparent 52%
       ),
       radial-gradient(
         800px 400px at 8% 20%,
-        color-mix(in oklab, #f43f5e 6%, transparent) 0%,
+        color-mix(in oklab, var(--palette-accent-hover) 8%, transparent) 0%,
         transparent 60%
       );
-    /* Dual-source: a bit more highlight than before, still on zinc. */
+    /* Graphite 2.0 soft-UI: carved depth on #151719 with cool rim light */
     --shadow-neu:
-      6px 9px 18px rgba(0, 0, 0, 0.5),
-      -4px -5px 12px rgba(255, 255, 255, 0.075),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      9px 12px 26px var(--palette-neu-shadow),
+      -5px -6px 16px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
     --shadow-neu-sm:
-      4px 5px 11px rgba(0, 0, 0, 0.42),
-      -3px -3px 8px rgba(255, 255, 255, 0.065),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      5px 7px 14px var(--palette-neu-shadow),
+      -3px -4px 10px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
     --shadow-neu-inset:
-      inset 4px 5px 10px rgba(0, 0, 0, 0.55),
-      inset -3px -4px 8px rgba(255, 255, 255, 0.055);
+      inset 5px 6px 14px color-mix(in oklab, black 62%, transparent),
+      inset -3px -4px 10px var(--palette-neu-highlight);
     --shadow-header:
-      7px 11px 24px rgba(0, 0, 0, 0.52),
-      -5px -6px 14px rgba(255, 255, 255, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      8px 14px 30px var(--palette-neu-shadow),
+      -5px -6px 16px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 11%, transparent);
     --shadow-chrome-sm:
-      4px 5px 11px rgba(0, 0, 0, 0.44),
-      -3px -3px 8px rgba(255, 255, 255, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      4px 6px 13px var(--palette-neu-shadow),
+      -3px -3px 9px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 9%, transparent);
     --shadow-rail-card:
-      5px 7px 16px rgba(0, 0, 0, 0.44),
-      -3px -4px 10px rgba(255, 255, 255, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      7px 10px 22px var(--palette-neu-shadow),
+      -4px -5px 12px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
     --shadow-rail-card-hover:
-      7px 11px 24px rgba(0, 0, 0, 0.5),
-      -4px -5px 12px rgba(255, 255, 255, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      10px 14px 30px var(--palette-neu-shadow),
+      -5px -6px 14px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 11%, transparent);
   }
 
   body {
@@ -193,9 +250,9 @@
     border: 1px solid transparent;
   }
 
-  /* Floating header capsule (light surface) */
+  /* Floating header capsule — navbar token (Graphite 2.0: #202428) */
   .neu-bar {
-    background-color: var(--color-surface);
+    background-color: var(--color-navbar);
     box-shadow: var(--shadow-header);
     border: 1px solid transparent;
   }
@@ -206,12 +263,12 @@
     Depth comes from a low drop shadow plus a 1px top bevel instead.
   */
   .neu-bar-dark {
-    background: rgba(14, 14, 18, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: color-mix(in oklab, var(--palette-graphite-bg) 62%, transparent);
+    border: 1px solid color-mix(in oklab, white 12%, transparent);
     box-shadow:
-      0 12px 32px rgba(0, 0, 0, 0.32),
-      inset 0 1px 0 rgba(255, 255, 255, 0.09),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      0 12px 32px color-mix(in oklab, black 34%, transparent),
+      inset 0 1px 0 color-mix(in oklab, white 9%, transparent),
+      inset 0 -1px 0 color-mix(in oklab, black 28%, transparent);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
   }
@@ -230,11 +287,11 @@
   }
 
   .neu-raised-dark {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: color-mix(in oklab, white 6%, transparent);
+    border: 1px solid color-mix(in oklab, white 24%, transparent);
     box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.25),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      0 4px 12px color-mix(in oklab, black 28%, transparent),
+      inset 0 1px 0 color-mix(in oklab, white 12%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -246,11 +303,11 @@
   }
 
   .neu-inset-dark {
-    background: rgba(0, 0, 0, 0.28);
+    background: color-mix(in oklab, black 28%, transparent);
     box-shadow:
-      inset 2px 2px 6px rgba(0, 0, 0, 0.45),
-      inset -1px -1px 0 rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+      inset 2px 2px 6px color-mix(in oklab, black 48%, transparent),
+      inset -1px -1px 0 color-mix(in oklab, white 6%, transparent);
+    border: 1px solid color-mix(in oklab, white 8%, transparent);
   }
 
   .neu-panel {
@@ -267,7 +324,19 @@
   html.dark .neu-chrome,
   html.dark .neu-inset,
   html.dark .neu-panel {
-    border-color: rgb(255 255 255 / 0.08);
+    border-color: var(--palette-hairline);
+  }
+
+  .bg-accent-hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .shadow-accent {
+    box-shadow: var(--shadow-accent);
+  }
+
+  .shadow-accent-hover {
+    box-shadow: var(--shadow-accent-hover);
   }
 
   .neu-pressable {

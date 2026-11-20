@@ -45,7 +45,7 @@
     165deg,
     var(--color-accent-bright) 0%,
     var(--color-accent) 72%,
-    #be123c 100%
+    var(--color-accent-hover) 100%
   );
   background-clip: text;
   -webkit-background-clip: text;
@@ -109,11 +109,9 @@
   height: var(--logoloop-logoHeight, 40px);
   padding: 0.35rem 0.55rem;
   border-radius: 0.55rem;
-  background: #f4f5f8;
-  border: 1px solid rgb(24 24 27 / 0.06);
-  box-shadow:
-    4px 5px 10px rgb(163 177 198 / 0.35),
-    -3px -3px 8px rgb(255 255 255 / 0.75);
+  background: var(--palette-logo-plate);
+  border: 1px solid color-mix(in oklab, var(--palette-text) 8%, transparent);
+  box-shadow: var(--shadow-neu-sm);
 }
 
 .client-logo-loop__mark img {
@@ -167,24 +165,18 @@
 
 html.dark .impact-panel,
 html.dark .cert-tile {
-  border-color: rgb(255 255 255 / 0.08);
+  border-color: var(--palette-hairline);
 }
 
 html.dark .client-cell-logo {
-  background: #f4f5f8;
-  border-color: rgb(255 255 255 / 0.14);
-  box-shadow:
-    8px 12px 24px rgb(0 0 0 / 0.55),
-    -4px -5px 12px rgb(255 255 255 / 0.07),
-    inset 0 1px 0 rgb(255 255 255 / 0.92);
+  background: var(--palette-logo-plate);
+  border-color: color-mix(in oklab, white 14%, transparent);
+  box-shadow: var(--shadow-neu);
 }
 
 html.dark .client-cell-logo:hover {
-  background: color-mix(in oklab, #f7f8fb 94%, var(--color-accent) 6%);
-  box-shadow:
-    10px 16px 28px rgb(0 0 0 / 0.62),
-    -4px -6px 14px rgb(255 255 255 / 0.09),
-    inset 0 1px 0 rgb(255 255 255 / 0.96);
+  background: color-mix(in oklab, var(--palette-logo-plate) 94%, var(--color-accent) 6%);
+  box-shadow: var(--shadow-rail-card-hover);
 }
 
 .cert-seal {
@@ -203,7 +195,7 @@ html.dark .client-cell-logo:hover {
 }
 
 html.dark .cert-seal {
-  background: color-mix(in oklab, var(--color-accent) 18%, #1f1f23);
+  background: color-mix(in oklab, var(--color-accent) 18%, var(--palette-graphite-surface));
   border-color: color-mix(in oklab, var(--color-accent) 28%, transparent);
 }
 

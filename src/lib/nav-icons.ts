@@ -19,7 +19,6 @@ import {
   FileText,
   FlaskConical,
   Gauge,
-  Handshake,
   Headphones,
   Layers,
   LayoutDashboard,
@@ -29,7 +28,9 @@ import {
   Mail,
   MessageSquare,
   Monitor,
+  Newspaper,
   Package,
+  PenLine,
   Phone,
   Plug,
   PlugZap,
@@ -41,7 +42,6 @@ import {
   Smartphone,
   SquareStack,
   Sun,
-  Target,
   Tractor,
   Users,
   Waves,
@@ -118,27 +118,19 @@ export const INDUSTRY_ICONS: Record<string, LucideIcon> = {
 export const COMPANY_LINK_ICONS: Record<string, LucideIcon> = {
   about: Building2,
   careers: Briefcase,
-  downloads: Download,
   contact: Phone,
-};
-
-export const COMPANY_PILLAR_ICONS: Record<string, LucideIcon> = {
-  focus: Target,
-  engineering: Cpu,
-  partnership: Handshake,
+  downloads: Download,
+  news: Newspaper,
+  knowledge: BookOpen,
+  blogs: PenLine,
 };
 
 export const COMPANY_GROUP_ICONS: Record<string, LucideIcon> = {
   about: Building2,
-  work: Target,
-  careers: Briefcase,
-  downloads: Download,
-  contact: Phone,
+  learn: BookOpen,
 };
 
 export const COMPANY_ITEM_ICONS: Record<string, LucideIcon> = {
-  story: BookOpen,
-  ...COMPANY_PILLAR_ICONS,
   ...COMPANY_LINK_ICONS,
 };
 
@@ -153,6 +145,8 @@ export const QUICK_LINK_ICONS: Record<string, LucideIcon> = {
   "About us": Building2,
   Careers: Briefcase,
   "Contact us": Mail,
+  "Resource library": Download,
+  News: Newspaper,
 };
 
 export function navIcon(

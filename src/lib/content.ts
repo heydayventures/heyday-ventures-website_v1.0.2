@@ -40,26 +40,35 @@ async function withDb<T>(query: () => Promise<T>): Promise<T> {
   }
 }
 
-// Fetchers throw on failure so `unstable_cache` never stores a fallback value.
+// Fetchers catch DB failures so background `unstable_cache` revalidation cannot
+// surface an uncaught throw into the RSC / client error overlay.
 async function fetchPageBySlug(slug: string, allowDraft: boolean) {
-  const page = await withDb(() =>
-    prisma.page.findUnique({
-      where: { slug },
-      include: { blocks: { orderBy: { sortOrder: "asc" } } },
-    }),
-  );
+  try {
+    const page = await withDb(() =>
+      prisma.page.findUnique({
+        where: { slug },
+        include: { blocks: { orderBy: { sortOrder: "asc" } } },
+      }),
+    );
 
-  if (!page) return null;
-  if (!allowDraft && page.status !== "PUBLISHED") return null;
+    if (!page) return null;
+    if (!allowDraft && page.status !== "PUBLISHED") return null;
 
-  return {
-    ...page,
-    blocks: parsePageBlocks(page.blocks),
-  };
+    return {
+      ...page,
+      blocks: parsePageBlocks(page.blocks),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getPageBySlug(slug: string) {
   try {
+    // Skip cache entry during cool-down so background revalidation cannot
+    // surface an uncaught "cooling down" throw into the RSC stream.
+    if (Date.now() < dbUnavailableUntil) return null;
+
     const { isEnabled } = await draftMode();
 
     if (isEnabled) {
@@ -95,16 +104,22 @@ const FALLBACK_ANNOUNCEMENTS = [
 ];
 
 async function fetchActiveAnnouncements() {
-  return withDb(() =>
-    prisma.announcement.findMany({
-      where: { isActive: true },
-      orderBy: { createdAt: "desc" },
-    }),
-  );
+  try {
+    return await withDb(() =>
+      prisma.announcement.findMany({
+        where: { isActive: true },
+        orderBy: { createdAt: "desc" },
+      }),
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function getActiveAnnouncements() {
   try {
+    if (Date.now() < dbUnavailableUntil) return FALLBACK_ANNOUNCEMENTS;
+
     const { isEnabled } = await draftMode();
 
     if (isEnabled) {

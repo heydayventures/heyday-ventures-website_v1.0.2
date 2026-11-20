@@ -1,23 +1,27 @@
 /*
-  Footer — dark soft-UI.
-  Neumorphism only reads correctly when the element and its background share
-  one solid surface, so every neu element here sits on --ft-surface with a
-  single top-left light source: dark shadow bottom-right, faint lift top-left.
+  Footer — always Graphite chrome (independent of page theme).
+  Tokens come from --palette-graphite-* so brand colors stay centralized.
 */
 .site-footer {
-  --ft-surface: #16161b;
+  --ft-surface: var(--palette-graphite-bg);
+  /* Soft-UI on graphite 2.0 footer plane */
+  --ft-neu-shadow: color-mix(in oklab, #050607 72%, transparent);
+  --ft-neu-highlight: color-mix(in oklab, #9aa3ad 12%, transparent);
   --ft-raised:
-    6px 6px 14px rgba(0, 0, 0, 0.55),
-    -5px -5px 12px rgba(255, 255, 255, 0.035);
+    7px 8px 16px var(--ft-neu-shadow),
+    -4px -5px 12px var(--ft-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
   --ft-raised-hover:
-    8px 8px 18px rgba(0, 0, 0, 0.6),
-    -6px -6px 14px rgba(255, 255, 255, 0.045);
+    9px 11px 20px var(--ft-neu-shadow),
+    -5px -6px 14px var(--ft-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
   --ft-inset:
-    inset 3px 3px 8px rgba(0, 0, 0, 0.55),
-    inset -3px -3px 8px rgba(255, 255, 255, 0.03);
-  --ft-hairline: rgba(255, 255, 255, 0.06);
+    inset 4px 5px 10px color-mix(in oklab, black 58%, transparent),
+    inset -3px -3px 8px var(--ft-neu-highlight);
+  --ft-hairline: color-mix(in oklab, white 6%, transparent);
 
   background-color: var(--ft-surface);
+  color: var(--palette-graphite-text);
 }
 
 .site-footer__rule {
@@ -25,9 +29,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    #e11d48 18%,
-    #f43f5e 50%,
-    #e11d48 82%,
+    var(--palette-accent) 18%,
+    var(--palette-accent-bright) 50%,
+    var(--palette-accent) 82%,
     transparent
   );
   opacity: 0.85;
@@ -38,7 +42,11 @@
   position: relative;
   border-top: 1px solid var(--ft-hairline);
   background:
-    radial-gradient(ellipse 70% 80% at 50% 100%, rgba(225, 29, 72, 0.1), transparent 62%),
+    radial-gradient(
+      ellipse 70% 80% at 50% 100%,
+      color-mix(in oklab, var(--palette-accent) 12%, transparent),
+      transparent 62%
+    ),
     var(--ft-surface);
 }
 
@@ -68,7 +76,7 @@
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
+  color: color-mix(in oklab, var(--palette-graphite-text) 40%, transparent);
 }
 
 .site-footer__legal-links {
@@ -89,7 +97,7 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: color-mix(in oklab, var(--palette-graphite-text) 45%, transparent);
   transition:
     color 180ms ease,
     background-color 180ms ease;
@@ -98,11 +106,11 @@
 .site-footer__legal-links a:hover,
 .site-footer__legal-links a:focus-visible {
   color: #fff;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in oklab, white 4%, transparent);
 }
 
 .site-footer__legal-links a:focus-visible {
-  outline: 2px solid #e11d48;
+  outline: 2px solid var(--palette-accent);
   outline-offset: 2px;
 }
 
@@ -117,7 +125,9 @@
   width: 100%;
   min-height: clamp(6.5rem, 12vw, 14rem);
   height: clamp(6.5rem, 12vw, 14rem);
-  color: rgba(255, 255, 255, 0.28);
+  /* Settled particles are white; crimson is motion heat via highlightColor */
+  color: #F3F7FB;
+  --particle-accent: var(--palette-accent, #c8102e);
 }
 
 @media (max-width: 39.99rem) {
@@ -139,7 +149,7 @@
 
 .footer-neu-inset {
   background: var(--ft-surface);
-  border: 1px solid rgba(0, 0, 0, 0.35);
+  border: 1px solid color-mix(in oklab, black 35%, transparent);
   box-shadow: var(--ft-inset);
 }
 
@@ -164,7 +174,7 @@
 }
 
 .footer-neu-btn:focus-visible {
-  outline: 2px solid #e11d48;
+  outline: 2px solid var(--palette-accent);
   outline-offset: 3px;
 }
 
@@ -175,7 +185,7 @@
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in oklab, var(--palette-graphite-text) 55%, transparent);
   transition: color 180ms ease;
 }
 
@@ -184,7 +194,7 @@
   width: 0;
   height: 1px;
   margin-right: 0;
-  background: #e11d48;
+  background: var(--palette-accent);
   transition:
     width 220ms cubic-bezier(0.22, 1, 0.36, 1),
     margin-right 220ms cubic-bezier(0.22, 1, 0.36, 1);

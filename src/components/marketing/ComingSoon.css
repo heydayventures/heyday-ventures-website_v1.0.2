@@ -1,0 +1,186 @@
+.coming-soon {
+  width: 100%;
+}
+
+.coming-soon__paths {
+  width: 100%;
+}
+
+.coming-soon__content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  border-top: 1px solid var(--color-hairline);
+  background:
+    radial-gradient(
+      900px 320px at 50% 0%,
+      color-mix(in oklab, var(--palette-accent) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-bg);
+}
+
+.coming-soon__glow {
+  pointer-events: none;
+  position: absolute;
+  inset: auto 10% -40% 10%;
+  height: 60%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--palette-accent) 12%, transparent),
+    transparent 70%
+  );
+  filter: blur(28px);
+  opacity: 0.7;
+}
+
+.coming-soon__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: clamp(3.25rem, 9vw, 5.75rem);
+  text-align: center;
+}
+
+.coming-soon__kicker {
+  margin: 0;
+}
+
+.coming-soon__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05em;
+  margin: 0.95rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 11vw, 6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.coming-soon__title-line {
+  color: var(--color-text);
+  text-shadow:
+    0 1px 0 color-mix(in oklab, white 40%, transparent),
+    0 14px 36px color-mix(in oklab, var(--palette-neu-shadow) 35%, transparent);
+}
+
+html.dark .coming-soon__title-line {
+  text-shadow:
+    0 1px 0 color-mix(in oklab, white 8%, transparent),
+    0 18px 42px color-mix(in oklab, black 45%, transparent);
+}
+
+.coming-soon__title-line--accent {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-text) 88%, var(--color-accent)) 0%,
+    var(--color-accent) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(
+    0 10px 24px color-mix(in oklab, var(--color-accent) 28%, transparent)
+  );
+}
+
+.coming-soon__rule {
+  display: block;
+  width: min(7.5rem, 28vw);
+  height: 2px;
+  margin-top: 1.35rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent) 20%,
+    var(--color-accent-hover) 50%,
+    var(--color-accent) 80%,
+    transparent
+  );
+  transform-origin: center;
+  animation: coming-soon-rule 3.6s ease-in-out infinite;
+}
+
+.coming-soon__lead {
+  margin: 1.25rem 0 0;
+  max-width: 34rem;
+  font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+.coming-soon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.85rem;
+}
+
+.coming-soon__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 0.8rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 10px 22px color-mix(in oklab, var(--color-accent) 28%, transparent);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.coming-soon__cta:hover {
+  background: var(--color-accent-hover);
+  box-shadow: 0 12px 26px color-mix(in oklab, var(--color-accent-hover) 32%, transparent);
+}
+
+.coming-soon__cta:active {
+  transform: translateY(1px);
+}
+
+.coming-soon__ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: color 160ms ease;
+}
+
+.coming-soon__ghost:hover {
+  color: var(--color-accent);
+}
+
+@keyframes coming-soon-rule {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coming-soon__status-dot,
+  .coming-soon__rule {
+    animation: none;
+  }
+}

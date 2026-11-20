@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageHero } from "@/components/marketing/PageHero";
-import { MarketingCta } from "@/components/marketing/MarketingCta";
-import { Reveal } from "@/components/motion/Reveal";
+import { ComingSoonPage } from "@/components/marketing/ComingSoonPage";
 import { PRODUCTS, getProduct } from "@/lib/products";
 
 export function generateStaticParams() {
@@ -17,7 +15,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return { title: "Product" };
-  return { title: product.title, description: product.description };
+  return {
+    title: product.title,
+    description: `${product.title} — coming soon from Heyday Ventures.`,
+  };
 }
 
 export default async function ProductDetailPage({
@@ -30,34 +31,9 @@ export default async function ProductDetailPage({
   if (!product) notFound();
 
   return (
-    <>
-      <PageHero title={product.title} description={product.description}>
-        <MarketingCta href="/contact" label="Discuss this product" />
-      </PageHero>
-      <div className="site-shell py-16 sm:py-20">
-        <Reveal>
-          <p className="max-w-3xl font-display text-2xl font-semibold leading-snug tracking-tight text-text sm:text-3xl">
-            {product.body}
-          </p>
-        </Reveal>
-        <ul className="mt-14 divide-y divide-border border-y border-border">
-          {product.highlights.map((item, i) => (
-            <li
-              key={item}
-              className="grid gap-3 py-7 sm:grid-cols-[5rem_1fr] sm:items-baseline sm:gap-8"
-            >
-              <Reveal delay={i * 0.05}>
-                <span className="type-kicker text-sm text-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </Reveal>
-              <Reveal delay={i * 0.05 + 0.04}>
-                <p className="text-base text-text sm:text-lg">{item}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+    <ComingSoonPage
+      sectionLabel={product.title}
+      description={`${product.description} — this product page is launching soon.`}
+    />
   );
 }

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { RecaptchaScript } from "@/components/admin/RecaptchaScript";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import "./login.css";
 
 export const metadata: Metadata = {
   title: "Admin login",
@@ -24,32 +27,63 @@ export default async function AdminLoginPage({
   const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() || "";
 
   return (
-    <div className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4 py-16">
+    <div className="admin-login">
       <RecaptchaScript siteKey={siteKey || undefined} />
 
-      <p className="type-kicker text-sm text-accent">
-        Heyday Ventures
-      </p>
-      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight">
-        Admin sign in
-      </h1>
-      <p className="mt-3 text-sm text-text-muted">
-        Use your company email and password. Access is limited to{" "}
-        <span className="text-text">@heydayventures.com</span> and{" "}
-        <span className="text-text">@heydayventures.co.in</span>.
-      </p>
+      <div className="admin-login__atmosphere" aria-hidden>
+        <span className="admin-login__bloom admin-login__bloom--tr" />
+        <span className="admin-login__bloom admin-login__bloom--bl" />
+        <span className="admin-login__grid" />
+      </div>
 
-      {params.error ? (
-        <p className="mt-4 rounded-md border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-          Sign-in failed. Check your credentials and try again.
+      <div className="admin-login__toolbar">
+        <ThemeToggle />
+      </div>
+
+      <div className="admin-login__card">
+        <div className="admin-login__brand">
+          <Image
+            src="/brand/heyday-logo.png"
+            alt="Heyday Ventures"
+            width={260}
+            height={44}
+            className="admin-login__logo admin-login__logo--light"
+            priority
+          />
+          <Image
+            src="/brand/heyday-logo-dark.png"
+            alt=""
+            width={260}
+            height={44}
+            className="admin-login__logo admin-login__logo--dark"
+            aria-hidden
+            priority
+          />
+        </div>
+
+        <p className="admin-login__kicker">CMS console</p>
+        <h1 className="admin-login__title">Sign in to admin</h1>
+        <p className="admin-login__lead">
+          Use your company email and password. Access is limited to{" "}
+          <span className="admin-login__domains">@heydayventures.com</span> and{" "}
+          <span className="admin-login__domains">@heydayventures.co.in</span>.
         </p>
-      ) : null}
 
-      <AdminLoginForm callbackUrl={callbackUrl} siteKey={siteKey || undefined} />
+        {params.error ? (
+          <p className="admin-login__banner" role="alert">
+            Sign-in failed. Check your credentials and try again.
+          </p>
+        ) : null}
 
-      <Link href="/" className="mt-8 text-sm text-text-muted hover:text-accent">
-        ← Back to site
-      </Link>
+        <AdminLoginForm
+          callbackUrl={callbackUrl}
+          siteKey={siteKey || undefined}
+        />
+
+        <Link href="/" className="admin-login__back">
+          ← Back to site
+        </Link>
+      </div>
     </div>
   );
 }

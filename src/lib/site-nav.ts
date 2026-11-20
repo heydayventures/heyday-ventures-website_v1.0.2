@@ -148,105 +148,72 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
   },
 ];
 
-export const COMPANY_MENU = {
-  statement:
-    "Heyday Ventures builds technology that helps energy operators monitor, analyse and forecast with confidence — so your success is powered by systems you can trust.",
-  pillars: [
-    {
-      id: "focus",
-      title: "Solar operations focus",
-      body: "SCADA, sensing, analysis and forecasts shaped around how plants actually run.",
-    },
-    {
-      id: "engineering",
-      title: "Reliable engineering",
-      body: "Designs that respect uptime, data quality and the constraints of industrial sites.",
-    },
-    {
-      id: "partnership",
-      title: "Partnership mindset",
-      body: "We stay with teams from field data through to operational decisions.",
-    },
-  ],
-  links: [
-    { id: "about", label: "About us", hint: "Who we are and how we work", href: "/about" },
-    { id: "careers", label: "Careers", hint: "Join the engineering team", href: "/careers" },
-    { id: "downloads", label: "Downloads", hint: "Brochures, datasheets & reports", href: "/downloads" },
-    { id: "contact", label: "Contact", hint: "Noida HQ · 1800 890 8577", href: "/contact" },
-  ],
-} as const;
+/** Left-rail pitch for the company mega menu (and About page footer line). */
+export const COMPANY_STATEMENT =
+  "Heyday Ventures builds technology that helps energy operators monitor, analyse and forecast with confidence — so your success is powered by systems you can trust.";
 
-export const COMPANY_NAV_SECTIONS: readonly ProductMenuSection[] = [
+/**
+ * Company mega menu — same LinkGridPane layout as Solutions / Products
+ * (eyebrow → group title with icon → leaf rows with hint).
+ */
+export const COMPANY_MENU: readonly ProductMenuSection[] = [
   {
-    id: "about",
-    eyebrow: "About us",
+    id: "explore",
+    eyebrow: "Explore",
     groups: [
       {
         id: "about",
-        title: "Who we are",
+        title: "About",
         href: "/about",
         items: [
           {
-            id: "story",
-            label: "Our story",
-            hint: "Technology that helps operators monitor, analyse and forecast with confidence.",
+            id: "about",
+            label: "About us",
+            hint: "Vision, mission, values and the people behind Heyday",
             href: "/about",
           },
-        ],
-      },
-      {
-        id: "work",
-        title: "How we work",
-        href: "/about",
-        items: COMPANY_MENU.pillars.map((pillar) => ({
-          id: pillar.id,
-          label: pillar.title,
-          hint: pillar.body,
-          href: "/about",
-        })),
-      },
-    ],
-  },
-  {
-    id: "connect",
-    eyebrow: "Connect",
-    groups: [
-      {
-        id: "careers",
-        title: "Careers",
-        href: "/careers",
-        items: [
           {
             id: "careers",
-            label: "Join the team",
-            hint: "Open roles in engineering, delivery and support.",
+            label: "Careers",
+            hint: "Roles across engineering, field and operations",
             href: "/careers",
+          },
+          {
+            id: "contact",
+            label: "Contact us",
+            hint: "Reach the team in Noida",
+            href: "/contact",
           },
         ],
       },
       {
-        id: "downloads",
-        title: "Downloads",
-        href: "/downloads",
+        id: "learn",
+        title: "Learn",
+        href: "/news",
         items: [
+          {
+            id: "news",
+            label: "News",
+            hint: "Product launches and company updates",
+            href: "/news",
+          },
+          {
+            id: "knowledge",
+            label: "Knowledge articles",
+            hint: "Guides for plant ops, sensing and SCADA",
+            href: "/knowledge",
+          },
+          {
+            id: "blogs",
+            label: "Blogs",
+            hint: "Perspectives from the field and product teams",
+            href: "/blogs",
+          },
           {
             id: "downloads",
             label: "Resource library",
-            hint: "Brochures, datasheets and reports.",
+            hint: "Datasheets, manuals and downloads",
             href: "/downloads",
-          },
-        ],
-      },
-      {
-        id: "contact",
-        title: "Contact",
-        href: "/contact",
-        items: [
-          {
-            id: "contact",
-            label: "Talk to us",
-            hint: "Noida HQ · 1800 890 8577",
-            href: "/contact",
           },
         ],
       },

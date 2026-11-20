@@ -161,10 +161,37 @@ const ParticleText = ({
       return `${Math.floor(rect.width)}x${Math.floor(rect.height)}@${Math.min(window.devicePixelRatio || 1, 2)}`;
     };
 
+    const resolveCssColor = value => {
+      const raw = String(value || '').trim();
+      if (!raw || INHERIT.test(raw)) {
+        return window.getComputedStyle(container).color || '#000000';
+      }
+      // Canvas can't paint `var(--token)` — resolve custom props / computed color.
+      const varMatch = raw.match(
+        /^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*((?:.|\n)+))?\s*\)$/,
+      );
+      if (varMatch) {
+        const fromRoot = window
+          .getComputedStyle(document.documentElement)
+          .getPropertyValue(varMatch[1])
+          .trim();
+        if (fromRoot) return fromRoot;
+        if (varMatch[2]) return resolveCssColor(varMatch[2].trim());
+      }
+      if (raw.includes('var(')) {
+        const prev = container.style.color;
+        container.style.color = raw;
+        const resolved = window.getComputedStyle(container).color || '#000000';
+        container.style.color = prev;
+        return resolved;
+      }
+      return raw;
+    };
+
     const toRgb = value => {
       probeCtx.clearRect(0, 0, 1, 1);
       probeCtx.fillStyle = '#000000';
-      probeCtx.fillStyle = value;
+      probeCtx.fillStyle = resolveCssColor(value);
       probeCtx.fillRect(0, 0, 1, 1);
       const [r, g, b] = probeCtx.getImageData(0, 0, 1, 1).data;
       return { r, g, b };

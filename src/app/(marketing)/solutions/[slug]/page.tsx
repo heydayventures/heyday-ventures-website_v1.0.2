@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageHero } from "@/components/marketing/PageHero";
-import { MarketingCta } from "@/components/marketing/MarketingCta";
-import { Reveal } from "@/components/motion/Reveal";
+import { ComingSoonPage } from "@/components/marketing/ComingSoonPage";
 import { SOLUTIONS, getSolution } from "@/lib/site-nav";
 
 export function generateStaticParams() {
@@ -17,7 +15,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const solution = getSolution(slug);
   if (!solution) return { title: "Solution" };
-  return { title: solution.label, description: solution.description };
+  return {
+    title: solution.label,
+    description: `${solution.label} — coming soon from Heyday Ventures.`,
+  };
 }
 
 export default async function SolutionDetailPage({
@@ -30,30 +31,9 @@ export default async function SolutionDetailPage({
   if (!solution) notFound();
 
   return (
-    <>
-      <PageHero title={solution.label} description={solution.description}>
-        <MarketingCta href="/contact" label="Discuss this solution" />
-      </PageHero>
-      <div className="site-shell py-16 sm:py-20">
-        <ul className="divide-y divide-border border-y border-border">
-          {solution.items.map((item, i) => (
-            <li
-              key={item.id}
-              id={item.id}
-              className="grid scroll-mt-28 gap-3 py-7 sm:grid-cols-[16rem_1fr] sm:items-baseline sm:gap-8"
-            >
-              <Reveal delay={i * 0.05}>
-                <h2 className="font-display text-lg font-semibold tracking-tight text-text">
-                  {item.label}
-                </h2>
-              </Reveal>
-              <Reveal delay={i * 0.05 + 0.04}>
-                <p className="text-base text-text-muted sm:text-lg">{item.body}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+    <ComingSoonPage
+      sectionLabel={solution.label}
+      description={`${solution.description} — this solution page is launching soon.`}
+    />
   );
 }

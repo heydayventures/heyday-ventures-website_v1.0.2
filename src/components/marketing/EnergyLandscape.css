@@ -1,8 +1,8 @@
 /* ---------- theme tokens ---------- */
 .ef {
   --ef-accent: var(--color-accent);
-  --ef-sky-a: #eef0f4;
-  --ef-sky-b: #dfe2e9;
+  --ef-sky-a: var(--palette-bg);
+  --ef-sky-b: var(--palette-bg-secondary);
   --ef-dot: rgb(20 20 20 / 0.07);
   --ef-halo: color-mix(in oklab, var(--color-accent) 8%, transparent);
   --ef-struct: #ffffff;
@@ -15,8 +15,8 @@
   --ef-blade: #ffffff;
   --ef-blade-edge: #b3b9c5;
   --ef-wire: #a4aab6;
-  --ef-ground: #e3e6ec;
-  --ef-horizon: #cdd1da;
+  --ef-ground: var(--palette-bg-secondary);
+  --ef-horizon: var(--palette-border);
   --ef-bus: #d2d6de;
   --ef-node-fill: #f3f4f7;
   --ef-window: #e1e4ea;
@@ -46,25 +46,25 @@ html.dark .ef {
 }
 
 :where(.dark) .ef {
-  --ef-sky-a: #18181b;
-  --ef-sky-b: #27272a;
+  --ef-sky-a: var(--palette-bg);
+  --ef-sky-b: var(--palette-bg-secondary);
   --ef-dot: rgb(255 255 255 / 0.05);
   --ef-halo: color-mix(in oklab, var(--color-accent) 22%, transparent);
-  --ef-struct: #23242c;
-  --ef-edge: #3d3f4b;
-  --ef-line: #5b5e6d;
-  --ef-rib: #2f313b;
+  --ef-struct: var(--palette-surface);
+  --ef-edge: var(--palette-border);
+  --ef-line: color-mix(in oklab, var(--palette-text-muted) 70%, var(--palette-border));
+  --ef-rib: color-mix(in oklab, var(--palette-surface) 80%, black);
   --ef-panel-a: #2a2f40;
   --ef-panel-b: #1b1e2a;
   --ef-cell: #3c4560;
   --ef-blade: #c9ccd6;
   --ef-blade-edge: transparent;
-  --ef-wire: #4a4d5a;
-  --ef-ground: #16161b;
-  --ef-horizon: #2e3038;
-  --ef-bus: #2a2b33;
-  --ef-node-fill: #111115;
-  --ef-window: #2b2d36;
+  --ef-wire: color-mix(in oklab, var(--palette-border) 70%, black);
+  --ef-ground: var(--palette-graphite-bg);
+  --ef-horizon: var(--palette-border);
+  --ef-bus: var(--palette-graphite-secondary);
+  --ef-node-fill: var(--palette-graphite-bg);
+  --ef-window: var(--palette-surface);
   --ef-screen: #0b0b0e;
   --ef-water: #5aa9e6;
   --ef-data: #ffffff;

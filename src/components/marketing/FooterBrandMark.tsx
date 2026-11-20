@@ -10,17 +10,47 @@ const LEGAL_LINKS = [
   { href: "/cookies", label: "Cookies" },
 ] as const;
 
+/** Settled glyph color — matches reference (white particle mesh). */
+const PARTICLE_BASE = "#F3F7FB";
+/** Motion / gather heat — brand crimson highlights (e.g. residual glow on letters). */
+const FALLBACK_ACCENT = "#c8102e";
+
 type FooterBrandMarkProps = {
   year: number;
 };
 
+function readAccent() {
+  if (typeof window === "undefined") return FALLBACK_ACCENT;
+  return (
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--palette-accent")
+      .trim() || FALLBACK_ACCENT
+  );
+}
+
 /**
  * Legal strip flush above the particle brand mark.
  * ParticleText mounts (and replays its gather) whenever this block enters view.
+ *
+ * Color model (matches reference screenshots):
+ * - Settled: white particles
+ * - Gather / pointer / burst: crimson heat highlights
  */
 export function FooterBrandMark({ year }: FooterBrandMarkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [playKey, setPlayKey] = useState(0);
+  const [accent, setAccent] = useState(FALLBACK_ACCENT);
+
+  useEffect(() => {
+    const sync = () => setAccent(readAccent());
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme"],
+    });
+    return () => mo.disconnect();
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -66,16 +96,16 @@ export function FooterBrandMark({ year }: FooterBrandMarkProps) {
       <div className="site-footer__particles-shell">
         {playKey > 0 ? (
           <ParticleText
-            key={playKey}
+            key={`${playKey}-${accent}`}
             text="HEYDAY VENTURES"
             className="site-footer__particles font-display"
-            color="rgba(255, 255, 255, 0.28)"
-            highlightColor="#e11d48"
+            color={PARTICLE_BASE}
+            highlightColor={accent}
             highlightMode="motion"
             shape="circle"
             intro="gather"
-            particleSize={2}
-            density={3}
+            particleSize={2.15}
+            density={2.75}
             glow
             fitWidth
             scatter={220}

@@ -23,20 +23,25 @@ type HeroSlide = {
 /** Looping hero media — MorphSlider accepts .gif, .mp4, .webm (WebGL uploads on real frames). */
 const SLIDE_MEDIA = [
   {
-    image: "/hero/hero-weather.mp4?v=16",
-    poster: "/hero/hero-weather-poster.jpg",
+    image: "/hero/hero-weather.mp4?v=17",
+    poster: "/hero/hero-weather-poster.jpg?v=17",
+    // Mast sits slightly right/high — bias cover so sensors aren't clipped.
+    coverFocus: [0.54, 0.42] as [number, number],
   },
   {
-    image: "/hero/hero-solar-wind.mp4",
-    poster: "/hero/hero-solar-wind-poster.jpg",
+    image: "/hero/hero-solar-wind.mp4?v=2",
+    poster: "/hero/hero-solar-wind-poster.jpg?v=2",
+    coverFocus: [0.5, 0.5] as [number, number],
   },
   {
-    image: "/hero/hero-energy-management.mp4?v=7",
-    poster: "/hero/hero-energy-management-poster.jpg",
+    image: "/hero/hero-energy-management.mp4?v=8",
+    poster: "/hero/hero-energy-management-poster.jpg?v=8",
+    coverFocus: [0.42, 0.52] as [number, number],
   },
   {
-    image: "/hero/hero-software.mp4?v=8",
-    poster: "/hero/hero-software-poster.jpg",
+    image: "/hero/hero-software.mp4?v=9",
+    poster: "/hero/hero-software-poster.jpg?v=9",
+    coverFocus: [0.55, 0.48] as [number, number],
   },
 ] as const;
 
@@ -96,10 +101,11 @@ export function HomeHero({
 
   const morphItems = useMemo(
     () =>
-      slides.map((s) => ({
+      slides.map((s, i) => ({
         image: s.image,
         poster: s.poster,
         caption: s.title,
+        coverFocus: SLIDE_MEDIA[i].coverFocus,
       })),
     [slides],
   );

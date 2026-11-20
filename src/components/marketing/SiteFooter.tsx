@@ -5,10 +5,12 @@ import { FooterBrandMark } from "@/components/marketing/FooterBrandMark";
 import "./SiteFooter.css";
 
 const COMPANY_LINKS = [
-  { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { href: "/industries", label: "Industries" },
   { href: "/careers", label: "Careers" },
+  { href: "/downloads", label: "Resource library" },
+  { href: "/news", label: "News" },
+  { href: "/blogs", label: "Blogs" },
+  { href: "/contact", label: "Contact us" },
 ] as const;
 
 const SOLUTION_LINKS = [
@@ -81,7 +83,7 @@ function FooterSocial({
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="footer-neu-btn inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:text-[#e11d48]"
+      className="footer-neu-btn inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:text-accent"
     >
       {children}
     </a>
@@ -119,7 +121,7 @@ export function SiteFooter() {
       <div className="site-footer__rule" aria-hidden />
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-40 -top-40 size-[32rem] rounded-full bg-[radial-gradient(circle,rgba(200,16,46,0.12),transparent_65%)]"
+        className="pointer-events-none absolute -left-40 -top-40 size-[32rem] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--palette-accent)_12%,transparent),transparent_65%)]"
       />
 
       <div className="site-shell relative pt-8 pb-6 sm:pt-10 sm:pb-8">
@@ -130,7 +132,7 @@ export function SiteFooter() {
         */}
         <div className="grid gap-7 md:grid-cols-2 md:gap-x-8 md:gap-y-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)_minmax(0,0.65fr)_minmax(0,1.7fr)] lg:gap-8">
           <div className="min-w-0 md:max-w-none">
-            <p className="type-kicker text-[11px] text-[#e11d48]">
+            <p className="type-kicker text-[11px] text-accent">
               Our technology. Your success.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-white/60 lg:text-[0.9375rem]">
@@ -173,11 +175,11 @@ export function SiteFooter() {
                   rel="noreferrer"
                   className="group flex gap-3 text-sm leading-relaxed text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
+                  <span className="footer-neu-btn mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent">
                     <MapPin size={14} />
                   </span>
                   <span>
-                    <span className="mb-0.5 block type-kicker text-[10px] text-[#e11d48]">
+                    <span className="mb-0.5 block type-kicker text-[10px] text-accent">
                       Headquarters
                     </span>
                     {HQ_ADDRESS}
@@ -189,11 +191,11 @@ export function SiteFooter() {
                   href={`mailto:${SUPPORT_EMAIL}`}
                   className="group flex min-w-0 items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
+                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent">
                     <Mail size={14} />
                   </span>
                   <span className="min-w-0">
-                    <span className="mb-0.5 block type-kicker text-[10px] text-[#e11d48]">
+                    <span className="mb-0.5 block type-kicker text-[10px] text-accent">
                       Email
                     </span>
                     <span className="break-all font-medium text-white/85">
@@ -209,11 +211,11 @@ export function SiteFooter() {
                   href={TOLL_FREE_TEL}
                   className="group flex items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
                 >
-                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[#e11d48]">
+                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent">
                     <Phone size={14} />
                   </span>
                   <span>
-                    <span className="mb-0.5 block type-kicker text-[10px] text-[#e11d48]">
+                    <span className="mb-0.5 block type-kicker text-[10px] text-accent">
                       Toll free
                     </span>
                     <span className="font-medium text-white/85">{TOLL_FREE}</span>

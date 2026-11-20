@@ -1,59 +1,19 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/marketing/PageHero";
-import { Reveal } from "@/components/motion/Reveal";
-import { HomeResourcesRail } from "@/components/marketing/HomeResourcesRail";
-import { MarketingCta } from "@/components/marketing/MarketingCta";
+import { ComingSoonPage } from "@/components/marketing/ComingSoonPage";
 import { metadataForPageSlug } from "@/lib/seo";
-import { getPageBySlug } from "@/lib/content";
-import type { ParsedBlockContent } from "@/lib/validators/blocks";
 
 export async function generateMetadata(): Promise<Metadata> {
   return metadataForPageSlug("downloads", {
     title: "Downloads",
-    description: "Datasheets and resources from Heyday Ventures.",
+    description: "Heyday Ventures downloads — coming soon.",
   });
 }
 
-export default async function DownloadsPage() {
-  let title = "Downloads";
-  let body =
-    "Datasheets, brochures, sample reports, and integration guides for EPCs, operators, and partners.";
-
-  const page = await getPageBySlug("downloads");
-  const block = page?.blocks.find((b) => b.key === "intro");
-  if (block?.type === "TEXT_BLOCK") {
-    const content = block.content as ParsedBlockContent["TEXT_BLOCK"];
-    title = content.title || title;
-    body = content.body || body;
-  }
-
+export default function DownloadsPage() {
   return (
-    <>
-      <PageHero
-        title={title}
-        description="Datasheets, brochures, and technical resources."
-      />
-      <div className="site-shell py-10 sm:py-12">
-        <Reveal>
-          <p className="max-w-3xl text-base leading-relaxed text-text-muted sm:text-lg">
-            {body}
-          </p>
-        </Reveal>
-      </div>
-      <HomeResourcesRail showLibraryLink={false} />
-      <div className="site-shell pb-16">
-        <Reveal>
-          <div className="mt-2 border-t border-border pt-10">
-            <p className="max-w-xl text-text-muted">
-              Need a pack that isn&apos;t listed yet? Tell us the project and
-              we&apos;ll send the latest materials.
-            </p>
-            <div className="mt-8">
-              <MarketingCta href="/contact" label="Request a datasheet" />
-            </div>
-          </div>
-        </Reveal>
-      </div>
-    </>
+    <ComingSoonPage
+      sectionLabel="Downloads"
+      description="Datasheets, brochures, and resources for partners — launching soon."
+    />
   );
 }

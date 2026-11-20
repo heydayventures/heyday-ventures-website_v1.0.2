@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X, type LucideIcon } from "lucide-react";
 import {
-  COMPANY_NAV_SECTIONS,
+  COMPANY_MENU,
   INDUSTRIES,
   PRODUCT_MENU,
   SOLUTION_MENU,
@@ -57,11 +57,12 @@ const MENU_COPY: Record<
   },
   company: {
     title: "Company",
-    lede: "Our technology. Your success. The people, principles and partnerships behind Heyday Ventures.",
+    lede: "Solar sensing, SCADA and analytics from Noida — who we are and what we publish.",
     links: [
       { href: "/about", label: "About us" },
       { href: "/careers", label: "Careers" },
       { href: "/contact", label: "Contact us" },
+      { href: "/downloads", label: "Resource library" },
     ],
   },
 };
@@ -171,7 +172,7 @@ function SolutionsPane({ onNavigate }: { onNavigate: () => void }) {
 function CompanyPane({ onNavigate }: { onNavigate: () => void }) {
   return (
     <LinkGridPane
-      sections={COMPANY_NAV_SECTIONS}
+      sections={COMPANY_MENU}
       groupIcons={COMPANY_GROUP_ICONS}
       itemIcons={COMPANY_ITEM_ICONS}
       onNavigate={onNavigate}

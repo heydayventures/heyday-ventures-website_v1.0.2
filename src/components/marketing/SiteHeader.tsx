@@ -125,6 +125,9 @@ function isBlendRoute(pathname: string) {
     pathname.startsWith("/industries/") ||
     pathname === "/careers" ||
     pathname === "/downloads" ||
+    pathname === "/news" ||
+    pathname === "/knowledge" ||
+    pathname === "/blogs" ||
     pathname === "/contact" ||
     pathname === "/privacy" ||
     pathname === "/terms" ||
@@ -297,7 +300,7 @@ export function SiteHeader({
               href="/contact"
               className={cn(
                 "neu-pressable hidden items-center justify-center gap-1.5 rounded-full bg-accent px-[clamp(1rem,1.6vw,1.25rem)] py-1.5 text-sm font-semibold text-white sm:inline-flex",
-                "shadow-[0_4px_14px_rgba(200,16,46,0.32)] transition-[box-shadow,background-color] duration-200 hover:bg-[#b00e28] hover:shadow-[0_6px_18px_rgba(200,16,46,0.4)]",
+                "shadow-accent transition-[box-shadow,background-color] duration-200 hover:bg-accent-hover hover:shadow-accent-hover",
                 "dark:shadow-[0_4px_14px_rgba(0,0,0,0.45)]",
               )}
             >

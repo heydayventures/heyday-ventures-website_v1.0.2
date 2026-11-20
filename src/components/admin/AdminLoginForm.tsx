@@ -71,9 +71,14 @@ export function AdminLoginForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
-      <div>
-        <label htmlFor="email" className="mb-1.5 block text-sm text-text">
+    <form
+      onSubmit={onSubmit}
+      className="admin-login__form"
+      noValidate
+      data-invalid={error ? "true" : undefined}
+    >
+      <div className="admin-login__field">
+        <label htmlFor="email" className="admin-login__label">
           Email
         </label>
         <input
@@ -84,13 +89,13 @@ export function AdminLoginForm({
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-accent"
+          className="admin-login__input"
           placeholder="you@heydayventures.com"
         />
       </div>
 
-      <div>
-        <label htmlFor="password" className="mb-1.5 block text-sm text-text">
+      <div className="admin-login__field">
+        <label htmlFor="password" className="admin-login__label">
           Password
         </label>
         <input
@@ -102,16 +107,14 @@ export function AdminLoginForm({
           minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text outline-none focus:border-accent"
+          className="admin-login__input"
+          aria-invalid={error ? true : undefined}
           placeholder="••••••••"
         />
       </div>
 
       {error ? (
-        <p
-          className="rounded-md border border-red-400/40 bg-red-500/10 px-3 py-2 text-sm text-red-200"
-          role="alert"
-        >
+        <p className="admin-login__error" role="alert">
           {error}
         </p>
       ) : null}
@@ -119,12 +122,12 @@ export function AdminLoginForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-accent px-4 py-3 text-sm font-semibold text-bg transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+        className="admin-login__submit"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
 
-      <p className="text-xs text-text-muted">
+      <p className="admin-login__recaptcha">
         Protected by reCAPTCHA v3
         {siteKey ? "." : " (dev mode: keys not set)."}
       </p>

@@ -45,6 +45,8 @@ uniform sampler2D tNext;
 uniform vec2 uResolution;
 uniform vec2 uCurrentSize;
 uniform vec2 uNextSize;
+uniform vec2 uCurrentFocus;
+uniform vec2 uNextFocus;
 uniform float uProgress;
 uniform float uDir;
 uniform int uMode;
@@ -102,7 +104,7 @@ mat2 rot(float a) {
   return mat2(c, -s, s, c);
 }
 
-vec2 coverUV(vec2 uv, vec2 res, vec2 img) {
+vec2 coverUV(vec2 uv, vec2 res, vec2 img, vec2 focus) {
   float rA = res.x / max(res.y, 1.0);
   float iA = img.x / max(img.y, 1.0);
   vec2 s = vec2(1.0);
@@ -112,7 +114,12 @@ vec2 coverUV(vec2 uv, vec2 res, vec2 img) {
   } else {
     s.x = ratio;
   }
-  return (uv - 0.5) * s + 0.5;
+  // Focus UV lands at screen center (like CSS object-position).
+  // Note: do not name locals "half" — reserved in GLSL ES.
+  vec2 f = clamp(focus, vec2(0.0), vec2(1.0));
+  vec2 halfSpan = s * 0.5;
+  f = clamp(f, halfSpan, vec2(1.0) - halfSpan);
+  return (uv - 0.5) * s + f;
 }
 
 void main() {
@@ -166,8 +173,8 @@ void main() {
     }
   }
 
-  vec2 sC = coverUV(uvC, uResolution, uCurrentSize);
-  vec2 sN = coverUV(uvN, uResolution, uNextSize);
+  vec2 sC = coverUV(uvC, uResolution, uCurrentSize, uCurrentFocus);
+  vec2 sN = coverUV(uvN, uResolution, uNextSize, uNextFocus);
 
   float ca = uReduce < 0.5 ? uAberration * env * 0.03 : 0.0;
 
@@ -259,6 +266,17 @@ class MorphEngine {
 
     this.textures = this.items.map(() => makeFallbackTexture(this.gl));
     this.sizes = this.items.map(() => [1, 1]);
+    /** Cover focal point in media UV space (0–1). Default center. */
+    this.focuses = this.items.map(item => {
+      const f = item?.coverFocus;
+      if (Array.isArray(f) && f.length >= 2) {
+        return [
+          Math.min(1, Math.max(0, Number(f[0]) || 0.5)),
+          Math.min(1, Math.max(0, Number(f[1]) || 0.5)),
+        ];
+      }
+      return [0.5, 0.5];
+    });
     /** @type {Array<HTMLVideoElement | HTMLImageElement | null>} */
     this.media = this.items.map(() => null);
     /** True when the slide media must be re-uploaded each frame (gif / video). */
@@ -282,6 +300,8 @@ class MorphEngine {
         uResolution: { value: [1, 1] },
         uCurrentSize: { value: this.sizes[this.current] },
         uNextSize: { value: this.sizes[this.current] },
+        uCurrentFocus: { value: this.focuses[this.current] },
+        uNextFocus: { value: this.focuses[this.current] },
         uProgress: { value: 0 },
         uDir: { value: 1 },
         uMode: { value: TRANSITIONS[opts.transition] ?? 0 },
@@ -320,13 +340,16 @@ class MorphEngine {
   bindSlide(index) {
     const texture = this.textures[index];
     const size = this.sizes[index];
+    const focus = this.focuses[index] || [0.5, 0.5];
     if (index === this.current) {
       this.program.uniforms.tCurrent.value = texture;
       this.program.uniforms.uCurrentSize.value = size;
+      this.program.uniforms.uCurrentFocus.value = focus;
     }
     if (index === this.nextIndex) {
       this.program.uniforms.tNext.value = texture;
       this.program.uniforms.uNextSize.value = size;
+      this.program.uniforms.uNextFocus.value = focus;
     }
   }
 
@@ -344,7 +367,7 @@ class MorphEngine {
     this.videoPending[index] = false;
     this.bindSlide(index);
     if (index === this.current || index === this.nextIndex) {
-      this.renderer.render({ scene: this.mesh });
+      this.paint();
       this.syncMediaPlayback();
     }
   }
@@ -561,13 +584,35 @@ class MorphEngine {
     }
   }
 
+  canPaint() {
+    return (
+      !this.destroyed &&
+      this.mesh &&
+      this.program &&
+      this.program.attributeLocations
+    );
+  }
+
+  paint() {
+    if (!this.canPaint()) return;
+    try {
+      this.renderer.render({ scene: this.mesh });
+    } catch (err) {
+      console.warn('[MorphSlider] render skipped', err);
+    }
+  }
+
   resize() {
+    if (!this.canPaint()) return;
     const rect = this.container.getBoundingClientRect();
     const w = Math.max(rect.width, 1);
     const h = Math.max(rect.height, 1);
     this.renderer.setSize(w, h);
-    this.program.uniforms.uResolution.value = [this.gl.canvas.width, this.gl.canvas.height];
-    this.renderer.render({ scene: this.mesh });
+    this.program.uniforms.uResolution.value = [
+      this.gl.canvas.width,
+      this.gl.canvas.height,
+    ];
+    this.paint();
   }
 
   syncOptions() {
@@ -634,7 +679,7 @@ class MorphEngine {
       // Animated GIF / image — still needs a per-tick upload.
       this.textures[i].needsUpdate = true;
     });
-    this.renderer.render({ scene: this.mesh });
+    this.paint();
   }
 
   wrap(i) {

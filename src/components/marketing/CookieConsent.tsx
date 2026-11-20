@@ -269,7 +269,7 @@ export function CookieConsentBanner() {
                     onClick={() =>
                       save({ functional: true, analytics: true })
                     }
-                    className="neu-pressable inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(200,16,46,0.32)] hover:bg-[#b00e28]"
+                    className="neu-pressable inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white shadow-accent hover:bg-accent-hover"
                   >
                     Accept all
                   </button>
@@ -316,7 +316,7 @@ export function CookieConsentBanner() {
                       <button
                         type="button"
                         onClick={() => save(prefs)}
-                        className="neu-pressable inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white hover:bg-[#b00e28]"
+                        className="neu-pressable inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
                       >
                         Save preferences
                       </button>
