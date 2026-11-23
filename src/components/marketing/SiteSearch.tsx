@@ -95,7 +95,7 @@ export function SiteSearch({ glass = false }: { glass?: boolean }) {
         )}
       >
         <span className="header-search-icon" aria-hidden>
-          <Search size={18} strokeWidth={2} />
+          <Search size={16} strokeWidth={2} />
         </span>
       </button>
 

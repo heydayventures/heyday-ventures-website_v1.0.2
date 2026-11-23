@@ -1,38 +1,33 @@
-/** Theme marks — dotted sun + moon traced from the reference artwork. */
+/** Theme marks — day sun (disc + rays) and night moon from the reference. */
 
-const DOTS = 8;
-const DOT_ORBIT = 8.35;
-const DOT_R = 1.35;
-const CORE_R = 4.35;
+const RAYS = 8;
 
 export function ThemeSunIcon({ className }: { className?: string }) {
-  const dots = Array.from({ length: DOTS }, (_, i) => {
-    const angle = ((i * 360) / DOTS - 90) * (Math.PI / 180);
-    const cx = 12 + DOT_ORBIT * Math.cos(angle);
-    const cy = 12 + DOT_ORBIT * Math.sin(angle);
-    return (
-      <circle
-        key={i}
-        className="theme-sun__dot"
-        style={{ ["--dot-i" as string]: i }}
-        cx={cx}
-        cy={cy}
-        r={DOT_R}
+  const rays = Array.from({ length: RAYS }, (_, i) => (
+    <g key={i} transform={`rotate(${(i * 360) / RAYS} 12 12)`}>
+      <rect
+        className="theme-sun__ray"
+        style={{ ["--ray-i" as string]: i }}
+        x="10.85"
+        y="1.55"
+        width="2.3"
+        height="4.15"
+        rx="1.15"
       />
-    );
-  });
+    </g>
+  ));
 
   return (
     <svg
       className={className}
-      width="20"
-      height="20"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden
     >
-      <circle className="theme-sun__core" cx="12" cy="12" r={CORE_R} />
-      <g className="theme-sun__dots">{dots}</g>
+      <g className="theme-sun__rays">{rays}</g>
+      <circle className="theme-sun__core" cx="12" cy="12" r="4.35" />
     </svg>
   );
 }

@@ -242,9 +242,9 @@ html.theme-revealing {
     animation: none !important;
   }
 
-  .theme-sun__dot,
+  .theme-sun__ray,
   .theme-moon__cloud,
-  .theme-toggle-btn:hover .theme-sun__dots,
+  .theme-toggle-btn:hover .theme-sun__rays,
   .theme-toggle-btn:hover .theme-moon,
   .header-search-btn:hover .header-search-icon {
     animation: none !important;
@@ -282,46 +282,55 @@ html.theme-revealing {
 .theme-sun__core {
   transform-origin: 12px 12px;
   transform-box: view-box;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Dots bloom in around the disc when the sun icon mounts */
-.theme-sun__dot {
-  transform-origin: 12px 12px;
-  transform-box: view-box;
-  transform: scale(0);
+/* Rays bloom outward when the sun icon mounts */
+.theme-sun__ray {
+  transform-box: fill-box;
+  transform-origin: center bottom;
   opacity: 0;
-  animation: theme-dot-in 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: calc(80ms + var(--dot-i, 0) * 38ms);
+  animation: theme-ray-in 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(40ms + var(--ray-i, 0) * 36ms);
 }
 
-@keyframes theme-dot-in {
+@keyframes theme-ray-in {
   0% {
     opacity: 0;
-    transform: scale(0.15);
+    transform: scaleY(0.15);
   }
-  65% {
+  70% {
     opacity: 1;
-    transform: scale(1.18);
+    transform: scaleY(1.12);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scaleY(1);
   }
 }
 
-/* Hover: orbit the dotted corona slowly */
-.theme-sun__dots {
+/* Hover: slow spin of the rays, disc lifts slightly */
+.theme-sun__rays {
   transform-origin: 12px 12px;
   transform-box: view-box;
 }
 
-.theme-toggle-btn:hover .theme-sun__dots,
-.theme-toggle-btn:focus-visible .theme-sun__dots {
-  animation: theme-sun-orbit 5.5s linear infinite;
+.theme-toggle-btn:hover .theme-sun__rays,
+.theme-toggle-btn:focus-visible .theme-sun__rays {
+  animation: theme-sun-orbit 6s linear infinite;
 }
 
-.theme-toggle-btn:active .theme-sun__dots {
+.theme-toggle-btn:hover .theme-sun__core,
+.theme-toggle-btn:focus-visible .theme-sun__core {
+  transform: scale(1.08);
+}
+
+.theme-toggle-btn:active .theme-sun__rays {
   animation: none;
+}
+
+.theme-toggle-btn:active .theme-sun__core {
+  transform: scale(0.94);
 }
 
 @keyframes theme-sun-orbit {
