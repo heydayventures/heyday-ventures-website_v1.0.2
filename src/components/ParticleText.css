@@ -9,6 +9,11 @@
   isolation: isolate;
 }
 
+/* Footer mark: allow a touch of glow past the box without clipping the last glyph. */
+.site-footer__particles.particle-text {
+  overflow: visible;
+}
+
 .particle-text__canvas {
   position: absolute;
   inset: 0;

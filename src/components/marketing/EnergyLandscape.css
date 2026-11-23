@@ -634,17 +634,16 @@ html.dark .ef {
   pointer-events: none;
 }
 .ef-caption {
+  /* left/top = pointer coordinate (zero-size anchor). Mark stays put; text wraps around it. */
   position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  transform: translate(-50%, -100%);
-  white-space: nowrap;
+  width: 0;
+  height: 0;
+  overflow: visible;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: clamp(0.5rem, 0.82cqi, 0.76rem);
   font-weight: 500;
   letter-spacing: 0.06em;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--ef-caption);
 }
 .ef-caption--sub {
@@ -659,11 +658,14 @@ html.dark .ef {
   }
 }
 .ef-caption__mark {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 0.75em;
   height: 0.75em;
   border: 1.5px solid currentColor;
   border-radius: 2px;
+  transform: translate(-50%, -50%);
 }
 .ef-caption__mark::after {
   content: "";
@@ -676,6 +678,36 @@ html.dark .ef {
 }
 .ef-caption[data-on] .ef-caption__mark::after {
   transform: scale(1);
+}
+.ef-caption__text {
+  position: absolute;
+  left: 0.55em;
+  right: auto;
+  bottom: 0.45em;
+  display: block;
+  box-sizing: border-box;
+  /* Prefer a single line; wrap only when the label exceeds this width. */
+  width: max-content;
+  max-width: clamp(7rem, 13cqi, 10.5rem);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-align: left;
+}
+
+.ef-caption[data-side="start"] .ef-caption__text {
+  left: auto;
+  right: 0.55em;
+  text-align: right;
+}
+
+/* Dense zones: wrap a bit earlier so neighbouring marks stay clear. */
+.ef-caption[data-stage="generate"] .ef-caption__text {
+  max-width: clamp(6.5rem, 12cqi, 9.25rem);
+}
+
+.ef-caption[data-stage="measure"] .ef-caption__text {
+  max-width: clamp(6.75rem, 12.5cqi, 9.75rem);
 }
 
 /* ---------- legend ---------- */

@@ -586,13 +586,26 @@ const ParticleText = ({
       if (!offCtx) return;
 
       const content = String(s.text || ' ');
-      const targetTextWidth = nextWidth * (s.fitWidth ? 0.995 : 0.985);
+      // Keep even L/R breathing room so particle radius + glow never clip the last glyph.
+      const particleBleed = Math.ceil(s.particleSize * (s.glow ? 4.5 : 2.75) + (s.glow ? 10 : 4));
+      const edgeGutter = Math.max(
+        particleBleed,
+        Math.ceil(nextWidth * (s.fitWidth ? 0.018 : 0.01)),
+      );
+      const targetTextWidth = Math.max(48, nextWidth - edgeGutter * 2);
+
+      const inkSpan = m => {
+        const inkLeft = Math.max(0, m.actualBoundingBoxLeft || 0);
+        const inkRight = Math.max(m.width || 0, m.actualBoundingBoxRight || 0);
+        return Math.max(1, inkLeft + inkRight, m.width || 0);
+      };
+
       offCtx.font = font;
       let metrics = offCtx.measureText(content);
-      const measuredWidth = Math.max(1, metrics.width);
+      let measuredWidth = inkSpan(metrics);
       const shouldRefit =
         measuredWidth > targetTextWidth ||
-        (s.fitWidth && measuredWidth < targetTextWidth * 0.98);
+        (s.fitWidth && measuredWidth < targetTextWidth * 0.985);
       if (shouldRefit) {
         resolvedSize = Math.max(18, resolvedSize * (targetTextWidth / measuredWidth));
         font = `${s.fontWeight} ${resolvedSize}px ${resolvedFamily}`;
@@ -600,13 +613,25 @@ const ParticleText = ({
         if (currentBuild !== buildId || !alive) return;
         offCtx.font = font;
         metrics = offCtx.measureText(content);
+        measuredWidth = inkSpan(metrics);
+        // Second pass: bold display faces often ink wider than advance width.
+        if (measuredWidth > targetTextWidth) {
+          resolvedSize = Math.max(18, resolvedSize * (targetTextWidth / measuredWidth));
+          font = `${s.fontWeight} ${resolvedSize}px ${resolvedFamily}`;
+          await waitForFonts(font);
+          if (currentBuild !== buildId || !alive) return;
+          offCtx.font = font;
+          metrics = offCtx.measureText(content);
+        }
       }
 
       const left = Math.ceil(metrics.actualBoundingBoxLeft || 0);
-      const right = Math.ceil(metrics.actualBoundingBoxRight || metrics.width);
+      const right = Math.ceil(
+        Math.max(metrics.actualBoundingBoxRight || 0, metrics.width || 0),
+      );
       const ascent = Math.ceil(metrics.actualBoundingBoxAscent || resolvedSize * 0.78);
       const descent = Math.ceil(metrics.actualBoundingBoxDescent || resolvedSize * 0.22);
-      const padding = Math.max(12, Math.ceil(resolvedSize * 0.08));
+      const padding = Math.max(particleBleed, Math.ceil(resolvedSize * 0.06));
       const textWidth = Math.max(1, left + right);
       const textHeight = Math.max(1, ascent + descent);
 
@@ -622,16 +647,39 @@ const ParticleText = ({
       const imageData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
       const targets = [];
       const sampleStep = Math.max(2, Math.floor(s.density));
+      const originX = nextWidth / 2 - offscreen.width / 2;
+      const originY = nextHeight / 2 - offscreen.height / 2;
 
       for (let y = 0; y < offscreen.height; y += sampleStep) {
         for (let x = 0; x < offscreen.width; x += sampleStep) {
           const alpha = imageData.data[(y * offscreen.width + x) * 4 + 3];
           if (alpha > 40) {
             targets.push({
-              x: nextWidth / 2 - offscreen.width / 2 + x,
-              y: nextHeight / 2 - offscreen.height / 2 + y,
+              x: originX + x,
+              y: originY + y,
               alpha: alpha / 255
             });
+          }
+        }
+      }
+
+      // Final safety: if ink still exceeds the safe band, scale targets toward center.
+      if (targets.length > 0) {
+        let minX = Infinity;
+        let maxX = -Infinity;
+        for (const target of targets) {
+          minX = Math.min(minX, target.x);
+          maxX = Math.max(maxX, target.x);
+        }
+        const span = Math.max(1, maxX - minX);
+        const safeLeft = edgeGutter;
+        const safeRight = nextWidth - edgeGutter;
+        if (minX < safeLeft || maxX > safeRight) {
+          const scale = Math.min(1, (safeRight - safeLeft) / span);
+          const mid = (minX + maxX) / 2;
+          const destMid = nextWidth / 2;
+          for (const target of targets) {
+            target.x = destMid + (target.x - mid) * scale;
           }
         }
       }

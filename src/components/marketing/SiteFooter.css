@@ -118,7 +118,9 @@
   width: 100%;
   max-width: 120rem;
   margin-inline: auto;
+  /* Match site-shell inset; ParticleText fitWidth keeps even L/R glyph gutters inside. */
   padding-inline: clamp(1rem, 2.5vw, 2.25rem);
+  padding-block: 0.35rem 0.85rem;
 }
 
 .site-footer__particles {
@@ -128,6 +130,8 @@
   /* Settled particles are white; crimson is motion heat via highlightColor */
   color: #F3F7FB;
   --particle-accent: var(--palette-accent, #c8102e);
+  /* Avoid clipping particle radius / glow on the end letter. */
+  overflow: visible;
 }
 
 @media (max-width: 39.99rem) {

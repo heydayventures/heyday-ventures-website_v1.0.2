@@ -55,7 +55,7 @@ const STAGES: Stage[] = [
     body: "Inverters convert plant output, and solar and wind performance is analysed against an expected baseline so every lost kWh has a cause.",
     links: [
       { label: "PV Analyzer", href: "/products/pv-analyzer" },
-      { label: "Sky Forecast", href: "/products/sky-insight" },
+      { label: "Sky Insight Solar Forecast", href: "/products/sky-insight" },
     ],
     cta: { label: "Advance Analytics", href: "/solutions/unified-renewable-solution#advance-analytics" },
   },
@@ -116,13 +116,22 @@ const STAGES: Stage[] = [
   },
 ];
 
-type Caption = { stage: StageId; x: number; y: number; text: string; sub?: boolean };
+type Caption = {
+  stage: StageId;
+  x: number;
+  y: number;
+  text: string;
+  sub?: boolean;
+  /** Text side relative to the fixed mark. Default `end` (right). */
+  side?: "start" | "end";
+};
 
 const CAPTIONS: Caption[] = [
   { stage: "measure", x: 78, y: 118, text: "Weather station" },
-  { stage: "measure", x: 188, y: 268, text: "Datalogger" },
-  { stage: "generate", x: 312, y: 268, text: "Inverter / ICR" },
-  { stage: "generate", x: 400, y: 196, text: "Sky Forecast" },
+  /* Text to the left so it clears the neighbouring Inverter mark. */
+  { stage: "measure", x: 188, y: 268, text: "Control Panel", side: "start" },
+  { stage: "generate", x: 312, y: 268, text: "Inverter", side: "end"  },
+  { stage: "generate", x: 400, y: 196, text: "Sky Insight Solar Forecast", side: "start" },
   { stage: "generate", x: 552, y: 282, text: "Solar PV" },
   { stage: "generate", x: 728, y: 300, text: "PV Analyzer" },
   /* Small turbine at (604+GEN_DX, 226) — label sits above the rotor with clearance. */
@@ -132,7 +141,7 @@ const CAPTIONS: Caption[] = [
   { stage: "control", x: 1410, y: 274, text: "Command centre" },
   { stage: "consume", x: 1556, y: 196, text: "Industry" },
   { stage: "consume", x: 1656, y: 232, text: "Water & agri" },
-  { stage: "consume", x: 1768, y: 286, text: "Town & EV" },
+  { stage: "consume", x: 1768, y: 286, text: "Town & EV", side: "start" },
 ];
 
 // Original-space paths, drawn inside the GRID_DX group.
@@ -754,11 +763,12 @@ export function EnergyLandscape() {
                 key={c.text}
                 className={c.sub ? "ef-caption ef-caption--sub" : "ef-caption"}
                 data-stage={c.stage}
+                data-side={c.side ?? "end"}
                 data-on={active === c.stage ? "true" : undefined}
                 style={{ left: `${(c.x / VIEW_W) * 100}%`, top: `${(c.y / VIEW_H) * 100}%` }}
               >
                 {c.sub ? null : <span className="ef-caption__mark" />}
-                {c.text}
+                <span className="ef-caption__text">{c.text}</span>
               </li>
             ))}
           </ul>

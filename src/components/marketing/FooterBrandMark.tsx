@@ -117,7 +117,7 @@ export function FooterBrandMark({ year }: FooterBrandMarkProps) {
             clickBurst
             burstStrength={0.85}
             trigger="mount"
-            fontSize="clamp(2.75rem, 14vw, 18rem)"
+            fontSize="clamp(2.5rem, 12.5vw, 16rem)"
             fontWeight={700}
             fontFamily="inherit"
           />
