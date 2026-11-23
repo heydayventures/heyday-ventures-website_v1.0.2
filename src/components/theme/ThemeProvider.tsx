@@ -26,8 +26,8 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "heyday-theme";
-/* Longer + softer ease — less harsh on the eyes than a hard wipe */
-const REVEAL_MS = 920;
+/* Long, even wipe so the theme change eases in instead of popping. */
+const REVEAL_MS = 1600;
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -106,20 +106,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
       transition.ready
         .then(() => {
-          const ease = "cubic-bezier(0.33, 0.1, 0.25, 1)";
-          // Soft-lit expand: new theme blooms from the toggle
+          const ease = "cubic-bezier(0.4, 0, 0.16, 1)";
+          // Same circular bloom, one continuous ease so the edge doesn't hitch.
           root.animate(
             [
               {
                 clipPath: `circle(0px at ${x}px ${y}px)`,
-                filter: "brightness(0.94) saturate(0.92)",
-                opacity: 0.92,
-              },
-              {
-                clipPath: `circle(${end * 0.55}px at ${x}px ${y}px)`,
-                filter: "brightness(1.02) saturate(1)",
-                opacity: 1,
-                offset: 0.55,
+                filter: "brightness(0.96) saturate(0.96)",
+                opacity: 0.96,
               },
               {
                 clipPath: `circle(${end}px at ${x}px ${y}px)`,

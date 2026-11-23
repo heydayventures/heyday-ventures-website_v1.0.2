@@ -20,8 +20,8 @@ type Stage = {
 
 const VIEW_W = 1850;
 const VIEW_H = 400;
-/** Bus ends at the last feeder node (Town & EV) — no stub past the turn-up. */
-const SCENE_RIGHT = 1768;
+/** Bus ends at the Town & EV riser — no stub past the turn-up. */
+const SCENE_RIGHT = 1783;
 const TOUR_MS = 5200;
 const STORE_CYCLE_MS = 6000;
 const HOLD_AFTER_SELECT_MS = 15000;
@@ -55,7 +55,7 @@ const STAGES: Stage[] = [
     body: "Inverters convert plant output, and solar and wind performance is analysed against an expected baseline so every lost kWh has a cause.",
     links: [
       { label: "PV Analyzer", href: "/products/pv-analyzer" },
-      { label: "Sky Insight Solar Forecast", href: "/products/sky-insight" },
+      { label: "Sky Forecast", href: "/products/sky-insight" },
     ],
     cta: { label: "Advance Analytics", href: "/solutions/unified-renewable-solution#advance-analytics" },
   },
@@ -134,7 +134,7 @@ const CAPTIONS: Caption[] = [
   { stage: "measure", x: 168, y: 248, text: "Control Panel", narrow: true },
   { stage: "generate", x: 268, y: 258, text: "Inverter" },
   /* Checkbox sits just right of the pyranometer dome; words run right in open sky. */
-  { stage: "generate", x: 434, y: 214, text: "Sky Insight Solar Forecast", narrow: true },
+  { stage: "generate", x: 434, y: 214, text: "Sky Forecast" },
   { stage: "generate", x: 470, y: 270, text: "Solar PV" },
   /* Checkbox sits above the analyzer cabinet; words run left, clear of the array. */
   { stage: "generate", x: 738, y: 260, text: "PV Analyzer", side: "start" },
@@ -144,7 +144,7 @@ const CAPTIONS: Caption[] = [
   { stage: "store", x: 1160, y: 258, text: "Battery storage" },
   { stage: "control", x: 1360, y: 246, text: "Command centre" },
   { stage: "consume", x: 1496, y: 158, text: "Industry" },
-  { stage: "consume", x: 1652, y: 198, text: "Water & agri" },
+  { stage: "consume", x: 1628, y: 198, text: "Water & agri" },
   { stage: "consume", x: 1804, y: 248, text: "Town & EV", side: "start" },
 ];
 
@@ -153,16 +153,31 @@ const WIRE_SUB_TOP = "M640 316 Q690 230 744 178";
 const WIRE_SUB_LOW = "M660 316 Q706 252 752 216";
 const WIRE_OUT_TOP = "M816 178 Q1050 230 1290 200";
 const WIRE_OUT_LOW = "M808 216 Q1050 255 1290 214";
+/** I-V trace inside the analyzer screen: flat Isc, knee at MPP, steep drop to Voc. */
+const IV_CURVE = "M476 325 H489 C495 325 497.4 328.2 498.8 334.2 L500.4 338";
+/** Uplink from the Sky Forecast dome while the satellite holds overhead. */
+const DATA_SKY_A = "M398 226 L398 48";
+const DATA_SKY_B = "M403 226 L403 48";
+/**
+ * One left-to-right pass, faster than the clouds.
+ * Fades at the edges, then a short hold over the forecast (x=400).
+ */
+const SAT_LAP = "32s";
+const SAT_MOTION = "-80 42;400 42;400 42;1900 42";
+const SAT_MOTION_TIMES = "0;0.223;0.303;1";
 
 // Scene-space paths.
-/** Equipment stands on y=360. Energy bus sits lower so the ground band stays visible. */
-const BUS_Y = 392;
+/** Equipment stands on y=360. Energy bus, then the data bus, share the ground band. */
+const BUS_Y = 378;
+const DATA_BUS_Y = 393;
 const BUS = `M188 ${BUS_Y} H${SCENE_RIGHT}`;
-const DATA_LOGGER = "M188 282 Q780 -60 1360 272";
-const DATA_SKY = "M400 228 C 408 168, 412 92, 400 50";
-const DATA_SOLAR = "M552 290 Q980 150 1360 272";
-const DATA_STORE = "M1208 312 Q1280 250 1360 272";
-const DATA_LOAD = "M1656 262 Q1520 200 1360 272";
+const DATA_RAIL = `M188 ${DATA_BUS_Y} H${SCENE_RIGHT}`;
+const DATA_LEFT_IN = `M188 ${DATA_BUS_Y} H1410`;
+const DATA_RIGHT_IN = `M${SCENE_RIGHT} ${DATA_BUS_Y} H1410`;
+const CMD_OUT_LEFT = `M1410 ${DATA_BUS_Y} H188`;
+const CMD_OUT_RIGHT = `M1410 ${DATA_BUS_Y} H${SCENE_RIGHT}`;
+/** Logger, solar, storage, command centre, water, Town & EV. */
+const DATA_TAPS = [188, 552, 1208, 1410, 1632, SCENE_RIGHT];
 
 const FEEDERS: { x: number; dir: "down" | "up" | "store" }[] = [
   { x: 188, dir: "down" },
@@ -176,8 +191,8 @@ const FEEDERS: { x: number; dir: "down" | "up" | "store" }[] = [
   { x: 1252, dir: "store" },
   { x: 1410, dir: "up" },
   { x: 1556, dir: "up" },
-  { x: 1656, dir: "up" },
-  { x: 1768, dir: "up" },
+  { x: 1632, dir: "up" },
+  { x: SCENE_RIGHT, dir: "up" },
 ];
 
 const CLOUD = "M0 26 a16 16 0 0 1 30 -8 a20 20 0 0 1 36 6 a13 13 0 0 1 2 26 h-64 a12 12 0 0 1 -4 -24 z";
@@ -268,6 +283,15 @@ export function EnergyLandscape() {
     const sync = () => {
       const run = visible && !reduce.matches && !document.hidden;
       root.dataset.paused = run ? "false" : "true";
+      if (reduce.matches) {
+        const sat = svg.querySelector(".ef-sat");
+        if (sat && sat.getAttribute("data-still") !== "true") {
+          sat.querySelectorAll("animate, animateTransform").forEach((node) => node.remove());
+          sat.setAttribute("transform", "translate(400 42)");
+          sat.setAttribute("opacity", "1");
+          sat.setAttribute("data-still", "true");
+        }
+      }
       if (run) svg.unpauseAnimations();
       else svg.pauseAnimations();
       setRunning(run);
@@ -377,8 +401,11 @@ export function EnergyLandscape() {
                 <stop offset="1" className="ef-stop-halo-end" />
               </radialGradient>
               <radialGradient id="ef-sunglow" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0" className="ef-stop-sunglow" />
-                <stop offset="1" className="ef-stop-sunglow-end" />
+                <stop offset="0%" stopColor="#fffbeb" />
+                <stop offset="22%" stopColor="#fef08a" />
+                <stop offset="45%" stopColor="#fbbf24" stopOpacity="0.45" />
+                <stop offset="70%" stopColor="#f59e0b" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
               </radialGradient>
               <linearGradient id="ef-panel" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" className="ef-stop-panel-a" />
@@ -410,7 +437,7 @@ export function EnergyLandscape() {
                 </feMerge>
               </filter>
               <clipPath id="ef-tank-clip">
-                <rect x={1425 + GRID_DX - 38} y="252" width="36" height="28" rx="5" />
+                <rect x={1401 + GRID_DX - 38} y="252" width="36" height="28" rx="5" />
               </clipPath>
             </defs>
 
@@ -419,7 +446,7 @@ export function EnergyLandscape() {
             {/* Sky layer: sun rays and drifting clouds stay visible regardless of stage */}
             <g className="ef-sky" aria-hidden>
               <g className="ef-sun-pack">
-                <circle cx="620" cy="86" r="78" fill="url(#ef-sunglow)" className="ef-sunglow" />
+                <circle cx="620" cy="86" r="52" fill="url(#ef-sunglow)" className="ef-sunglow" />
                 <g transform="translate(620 86)">
                   <g className="ef-rays">
                     {Array.from({ length: 16 }, (_, i) => (
@@ -448,33 +475,47 @@ export function EnergyLandscape() {
                   <path d={CLOUD} transform="translate(0 28) scale(0.55)" className="ef-cloud__shape" />
                 </g>
               </g>
-              <g transform="translate(400 48)">
-                <g className="ef-sat">
-                  <rect x="-6" y="-4" width="12" height="7" rx="1" className="ef-struct" />
-                  <line x1="-16" y1="-0.5" x2="-6" y2="-0.5" className="ef-struct-line" strokeWidth="1.4" />
-                  <line x1="6" y1="-0.5" x2="16" y2="-0.5" className="ef-struct-line" strokeWidth="1.4" />
-                  <rect x="-22" y="-7" width="6" height="13" rx="0.6" className="ef-unit" />
-                  <rect x="16" y="-7" width="6" height="13" rx="0.6" className="ef-unit" />
-                  <circle cx="0" cy="-0.5" r="1.8" className="ef-blink" />
-                </g>
+              <g className="ef-sat" transform="translate(400 42)">
+                <animateTransform
+                  attributeName="transform"
+                  type="translate"
+                  dur={SAT_LAP}
+                  repeatCount="indefinite"
+                  values={SAT_MOTION}
+                  keyTimes={SAT_MOTION_TIMES}
+                  calcMode="linear"
+                />
+                <animate
+                  attributeName="opacity"
+                  dur={SAT_LAP}
+                  repeatCount="indefinite"
+                  values="0;1;1;0"
+                  keyTimes="0;0.05;0.94;1"
+                />
+                <circle r="8" className="ef-sat__glow" />
+                <rect x="-34" y="-7" width="16" height="14" rx="1" className="ef-sat__panel" />
+                  <rect x="18" y="-7" width="16" height="14" rx="1" className="ef-sat__panel" />
+                  <g className="ef-sat__cells">
+                    <line x1="-29" y1="-7" x2="-29" y2="7" />
+                    <line x1="-24" y1="-7" x2="-24" y2="7" />
+                    <line x1="-19" y1="-7" x2="-19" y2="7" />
+                    <line x1="23" y1="-7" x2="23" y2="7" />
+                    <line x1="28" y1="-7" x2="28" y2="7" />
+                    <line x1="33" y1="-7" x2="33" y2="7" />
+                  </g>
+                  <line x1="-18" y1="0" x2="-8" y2="0" className="ef-sat__boom" />
+                  <line x1="8" y1="0" x2="18" y2="0" className="ef-sat__boom" />
+                  <rect x="-8" y="-6" width="16" height="12" rx="1.6" className="ef-struct" />
+                  <rect x="-6" y="-4.2" width="12" height="3.4" rx="0.6" className="ef-sat__deck" />
+                  <path d="M-6 6 Q0 13 6 6" className="ef-sat__dish" />
+                  <line x1="0" y1="6" x2="0" y2="9.5" className="ef-sat__boom" />
+                  <circle cx="0" cy="-1" r="1.7" className="ef-sat__beacon" />
               </g>
-            </g>
-
-            {/* Two-way data: field telemetry up, setpoints back down */}
-            <g className="ef-layer" data-stage="control" data-on={active === "control" ? "true" : undefined}>
-              {[DATA_LOGGER, DATA_SOLAR, DATA_STORE, DATA_LOAD].map((d) => (
-                <path key={d} d={d} className="ef-data__line" />
-              ))}
-              <Packets path={DATA_LOGGER} count={1} dur={7} r={2.2} className="ef-data__packet" />
-              <Packets path={DATA_SOLAR} count={1} dur={5.4} r={2.2} className="ef-data__packet" />
-              <Packets path={DATA_STORE} count={1} dur={3.2} r={2} className="ef-data__packet" />
-              <Packets path={DATA_LOAD} count={1} dur={4.8} r={2} className="ef-data__packet" />
-              <Packets path={DATA_SOLAR} count={1} dur={6} r={2.6} className="ef-cmd__packet" reverse />
             </g>
 
             {/* Measure: weather station + datalogger */}
             <g className="ef-scene" {...on("measure")}>
-              <line x1="78" y1="360" x2="78" y2="140" className="ef-struct-line" strokeWidth="3" />
+              <line x1="78" y1="360" x2="78" y2="160" className="ef-struct-line" strokeWidth="3" />
               <line x1="48" y1="160" x2="112" y2="160" className="ef-struct-line" strokeWidth="2" />
               <line x1="53" y1="160" x2="53" y2="150" className="ef-struct-line" strokeWidth="2" />
               <line x1="106" y1="160" x2="106" y2="150" className="ef-struct-line" strokeWidth="2" />
@@ -493,12 +534,10 @@ export function EnergyLandscape() {
                   <path d="M-12 0 L10 0 M6 -5 L12 0 L6 5 M-12 0 L-16 -6 L-16 6 Z" className="ef-struct-line" strokeWidth="1.6" />
                 </g>
               </g>
-              <circle cx="78" cy="136" r="3" className="ef-blink" />
               <line x1="78" y1="200" x2="122" y2="200" className="ef-struct-line" strokeWidth="2" />
               <rect x="112" y="194" width="18" height="4" rx="1" className="ef-struct" />
               <g className="ef-pyrano">
                 <path d="M115 194 a6 6 0 0 1 12 0 Z" className="ef-glass ef-pyrano__dome" />
-                <circle cx="121" cy="191" r="1.6" className="ef-glint ef-pyrano__glint" />
               </g>
               <g transform="rotate(-18 78 246)">
                 <rect x="60" y="236" width="36" height="20" rx="1" fill="url(#ef-panel)" className="ef-struct" />
@@ -520,8 +559,6 @@ export function EnergyLandscape() {
               ))}
               <line x1="176" y1="348" x2="200" y2="348" className="ef-rib" />
               <line x1="176" y1="354" x2="200" y2="354" className="ef-rib" />
-              <line x1="188" y1="298" x2="188" y2="284" className="ef-struct-line" strokeWidth="1.5" />
-              <circle cx="188" cy="282" r="2.2" className="ef-blink" />
             </g>
 
             {/* Generate: ICR, Sky Forecast, solar and wind */}
@@ -550,10 +587,44 @@ export function EnergyLandscape() {
               <line x1="400" y1="360" x2="400" y2="238" className="ef-struct-line" strokeWidth="2.5" />
               <rect x="393" y="256" width="14" height="18" rx="1.5" className="ef-struct" />
               <rect x="389" y="236" width="22" height="6" rx="1.2" className="ef-struct" />
-              <path d="M392 236 a8 8 0 0 1 16 0 Z" className="ef-sky-dome" />
-              <circle cx="400" cy="231" r="1.5" className="ef-glint" />
-              <path d={DATA_SKY} className="ef-data__line ef-data__line--uplink" />
-              <Packets path={DATA_SKY} count={1} dur={4.2} r={2} className="ef-data__packet" />
+              <path d="M389 236 a11 11 0 0 1 22 0 Z" className="ef-sky-dome" />
+              <circle cx="400" cy="228" r="1.8" className="ef-glint" />
+              <g className="ef-sky-link">
+                <circle r="2" className="ef-sky-packet" opacity="0">
+                  <animateMotion
+                    dur={SAT_LAP}
+                    repeatCount="indefinite"
+                    path={DATA_SKY_A}
+                    keyPoints="0;0;1;1"
+                    keyTimes="0;0.23;0.295;1"
+                    calcMode="linear"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    dur={SAT_LAP}
+                    repeatCount="indefinite"
+                    values="0;0;1;0;0"
+                    keyTimes="0;0.23;0.258;0.31;1"
+                  />
+                </circle>
+                <circle r="1.7" className="ef-sky-packet" opacity="0">
+                  <animateMotion
+                    dur={SAT_LAP}
+                    repeatCount="indefinite"
+                    path={DATA_SKY_B}
+                    keyPoints="0;0;1;1"
+                    keyTimes="0;0.242;0.307;1"
+                    calcMode="linear"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    dur={SAT_LAP}
+                    repeatCount="indefinite"
+                    values="0;0;1;0;0"
+                    keyTimes="0;0.242;0.27;0.322;1"
+                  />
+                </circle>
+              </g>
 
               <g transform={`translate(${GEN_DX} 0)`}>
                 <polygon points="202,292 402,292 412,312 190,312" fill="url(#ef-panel)" className="ef-struct" />
@@ -580,7 +651,13 @@ export function EnergyLandscape() {
                 <path d="M426 340 H468" className="ef-cable" />
                 <rect x="468" y="316" width="40" height="44" rx="2.5" className="ef-struct" />
                 <rect x="474" y="322" width="28" height="18" rx="1.2" className="ef-screen" />
-                <path d="M478 336 L482 332 L486 338 L490 326 L496 334 L500 330" className="ef-iv" />
+                <path d="M475.8 324.2 V338.6 H501" className="ef-iv-axis" />
+                <path d={IV_CURVE} className="ef-iv" />
+                <circle r="1.6" className="ef-iv-dot">
+                  <animateMotion dur="3.2s" repeatCount="indefinite" path={IV_CURVE} />
+                  <animate attributeName="r" values="1.6;1.6;2.15;1.6;1.6" keyTimes="0;0.55;0.66;0.78;1" dur="3.2s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.9;0.9;1;0.9;0.9" keyTimes="0;0.55;0.66;0.78;1" dur="3.2s" repeatCount="indefinite" />
+                </circle>
                 <rect x="478" y="346" width="20" height="4" rx="0.8" className="ef-accent-fill" />
                 <circle cx="488" cy="356" r="2.2" className="ef-blink" />
                 <polygon points="534,360 546,360 542,112 538,112" className="ef-struct" />
@@ -666,6 +743,8 @@ export function EnergyLandscape() {
 
             {/* Control */}
             <g className="ef-scene" {...on("control")}>
+              <circle cx={1360} cy={268} r={4} className="ef-cmd-ripple" />
+              <circle cx={1360} cy={268} r={4} className="ef-cmd-ripple ef-cmd-ripple--b" />
               <g transform={`translate(${GRID_DX} 0)`}>
                 <rect x="1078" y="286" width="164" height="6" rx="1.5" className="ef-struct" />
                 <rect x="1084" y="290" width="152" height="70" rx="2" className="ef-struct" />
@@ -686,9 +765,12 @@ export function EnergyLandscape() {
                   />
                 ))}
                 <rect x="1152" y="346" width="16" height="14" rx="1" className="ef-door" />
-                <line x1="1110" y1="286" x2="1110" y2="279" className="ef-struct-line" strokeWidth="2" />
-                <path d="M1100 279 Q1110 267 1120 279 Z" className="ef-struct" />
-                <circle cx="1110" cy="273" r="2.4" className="ef-blink" />
+                <g className="ef-antenna">
+                  <line x1="1110" y1="286" x2="1110" y2="270" />
+                  <line x1="1100" y1="276" x2="1120" y2="276" />
+                  <line x1="1104" y1="282" x2="1116" y2="282" />
+                  <circle cx="1110" cy="268" r="2.1" className="ef-antenna__tip" />
+                </g>
               </g>
             </g>
 
@@ -696,19 +778,29 @@ export function EnergyLandscape() {
             <g className="ef-scene" {...on("consume")}>
               <g transform={`translate(${GRID_DX - 38} 0)`}>
                 {/* Industry */}
-                <rect x="1328" y="262" width="8" height="34" className="ef-struct" />
                 <path d="M1300 296 L1300 276 L1322 296 L1322 276 L1344 296 L1344 276 L1366 296 L1366 276 L1388 296 Z" className="ef-struct" />
+                <g className="ef-steam" aria-hidden>
+                  <path d="M1377 248 C1374 242 1381 238 1378 232" className="ef-steam__wisp" />
+                  <path d="M1381 250 C1384 244 1379 240 1382 234" className="ef-steam__wisp ef-steam__wisp--b" />
+                </g>
+                <rect x="1376" y="246" width="8" height="50" className="ef-struct" />
                 <rect x="1300" y="296" width="88" height="64" rx="1.5" className="ef-struct" />
-                {[1308, 1328, 1348].map((x, i) => (
-                  <rect key={x} x={x} y="312" width="13" height="10" rx="1" className={i === 1 ? "ef-window ef-window--lit" : "ef-window"} />
+                {[1308, 1328, 1348].map((x) => (
+                  <rect key={x} x={x} y="312" width="13" height="10" rx="1" className="ef-window ef-window--works" />
                 ))}
                 <rect x="1365" y="338" width="16" height="22" rx="1" className="ef-door" />
-                <circle cx="1332" cy="258" r="2.2" className="ef-blink" />
 
-                {/* Water & agri — raised so it does not sit on the same band as industry / town */}
+                {/* Water & agri — shifted toward industry so the town cluster has more room */}
+                <g transform="translate(-24 0)">
                 <rect x="1425" y="252" width="36" height="28" rx="5" className="ef-struct" />
                 <g clipPath="url(#ef-tank-clip)">
-                  <rect x="1425" y="264" width="36" height="18" className="ef-water-fill" />
+                  <rect x="1425" y="274" width="36" height="24" className="ef-water-fill">
+                    <animate attributeName="y" values="274;254;274" dur="5s" repeatCount="indefinite" />
+                  </rect>
+                  <line x1="1428" y1="274" x2="1458" y2="274" className="ef-water-line">
+                    <animate attributeName="y1" values="274;254;274" dur="5s" repeatCount="indefinite" />
+                    <animate attributeName="y2" values="274;254;274" dur="5s" repeatCount="indefinite" />
+                  </line>
                 </g>
                 <line x1="1429" y1="280" x2="1429" y2="360" className="ef-struct-line" strokeWidth="2" />
                 <line x1="1457" y1="280" x2="1457" y2="360" className="ef-struct-line" strokeWidth="2" />
@@ -717,26 +809,61 @@ export function EnergyLandscape() {
                 <line x1="1475" y1="288" x2="1475" y2="336" className="ef-struct-line" strokeWidth="2" />
                 <rect x="1467" y="336" width="16" height="24" rx="2" className="ef-struct" />
                 <path d="M1467 352 H1450 V280" className="ef-water" />
+                </g>
 
-                {/* Town & EV */}
+                {/* Town & EV — nudged left so the cluster clears the right edge and the agri pump */}
+                <g transform="translate(-28 0)">
                 <path d="M1524 360 V322 L1538 310 L1552 322 V360 Z" className="ef-struct" />
-                <rect x="1533" y="330" width="10" height="9" rx="1" className="ef-window ef-window--lit" />
+                <rect x="1533" y="330" width="10" height="9" rx="1" className="ef-window ef-window--town" />
                 <path d="M1558 360 V330 L1570 320 L1582 330 V360 Z" className="ef-struct" />
-                <rect x="1566" y="338" width="9" height="8" rx="1" className="ef-window" />
+                <rect x="1566" y="338" width="9" height="8" rx="1" className="ef-window ef-window--town" />
                 <rect x="1592" y="324" width="14" height="36" rx="2" className="ef-struct" />
                 <rect x="1595" y="329" width="8" height="6" rx="1" className="ef-screen" />
-                <circle cx="1599" cy="344" r="2" className="ef-blink" />
-                <line x1="1618" y1="360" x2="1618" y2="300" className="ef-struct-line" strokeWidth="2" />
-                <path d="M1618 300 H1608" className="ef-struct-line" strokeWidth="2" />
-                <circle cx="1608" cy="303" r="3" className="ef-lamp" />
+                <rect x="1596" y="340" width="1.8" height="4" rx="0.4" className="ef-ev__bar" />
+                <rect x="1599.2" y="338" width="1.8" height="6" rx="0.4" className="ef-ev__bar ef-ev__bar--b" />
+                <path d="M1609 356 H1613 L1616 350 H1625 L1628 356 H1631 V360 H1609 Z" className="ef-struct" />
+                <circle cx="1615" cy="360" r="1.7" className="ef-ev__wheel" />
+                <circle cx="1626" cy="360" r="1.7" className="ef-ev__wheel" />
+                <path d="M1606 336 Q1616 328 1618 350" className="ef-ev__cable" />
+                <line x1="1634" y1="360" x2="1634" y2="300" className="ef-struct-line" strokeWidth="2" />
+                <path d="M1634 300 H1624" className="ef-struct-line" strokeWidth="2" />
+                <circle cx="1624" cy="303" r="3" className="ef-lamp" />
+                </g>
               </g>
             </g>
 
-            {/* Ground the equipment stands on, then the energy bus below it. */}
+            {/* Ground band: lip, horizon, data bus, then the energy bus above it. */}
             <rect x="0" y="360" width={VIEW_W} height={VIEW_H - 360} className="ef-ground" />
-            <rect x="0" y="360" width={VIEW_W} height="18" className="ef-ground-lip" />
+            <rect x="0" y="360" width={VIEW_W} height="10" className="ef-ground-lip" />
             <line x1="0" y1="360" x2={VIEW_W} y2="360" className="ef-horizon" />
             <line x1="0" y1="364" x2={VIEW_W} y2="364" className="ef-horizon ef-horizon--soft" />
+            {DATA_TAPS.map((x) => (
+              <line key={x} x1={x} y1={360} x2={x} y2={DATA_BUS_Y} className="ef-data-tap" />
+            ))}
+            <g
+              className="ef-data-layer"
+              data-stage="control"
+              data-on={active === "control" ? "true" : undefined}
+            >
+              <path d={DATA_RAIL} className="ef-data-rail" />
+              <path d={DATA_LEFT_IN} pathLength={100} className="ef-data-beam" />
+              <path d={DATA_LEFT_IN} pathLength={100} className="ef-data-beam ef-data-beam--lag" />
+              <path d={DATA_RIGHT_IN} pathLength={100} className="ef-data-beam" />
+              <path d={DATA_RIGHT_IN} pathLength={100} className="ef-data-beam ef-data-beam--lag" />
+            </g>
+            <g className="ef-cmd-layer" data-on={active === "control" ? "true" : undefined}>
+              <path d={CMD_OUT_LEFT} pathLength={100} className="ef-cmd-beam" />
+              <path d={CMD_OUT_LEFT} pathLength={100} className="ef-cmd-beam ef-cmd-beam--lag" />
+              <path d={CMD_OUT_RIGHT} pathLength={100} className="ef-cmd-beam" />
+              <path d={CMD_OUT_RIGHT} pathLength={100} className="ef-cmd-beam ef-cmd-beam--lag" />
+            </g>
+            {DATA_TAPS.map((x) => (
+              <circle key={x} cx={x} cy={DATA_BUS_Y} r={2.5} className="ef-data-tap__node" />
+            ))}
+            <g className="ef-cmd-layer" data-on={active === "control" ? "true" : undefined}>
+              <circle cx={1208} cy={DATA_BUS_Y} r={2.5} className="ef-cmd-ack ef-cmd-ack--store" />
+              <circle cx={188} cy={DATA_BUS_Y} r={2.5} className="ef-cmd-ack ef-cmd-ack--logger" />
+            </g>
             <path d={BUS} className="ef-bus" />
             <path d={BUS} className="ef-flow" />
             {FEEDERS.map(({ x, dir }) => (
@@ -748,7 +875,6 @@ export function EnergyLandscape() {
                 <circle cx={x} cy={BUS_Y} r="3" className="ef-node" />
               </g>
             ))}
-            <Packets path={BUS} count={3} dur={12} r={2.6} />
 
             {STAGES.map((s) => (
               <rect

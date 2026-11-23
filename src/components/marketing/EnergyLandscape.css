@@ -25,6 +25,8 @@
   /* Telemetry = steel secondary (energy stays crimson via --ef-accent) */
   --ef-data: var(--palette-secondary);
   --ef-data-line: color-mix(in oklab, var(--palette-secondary) 32%, transparent);
+  /* Commands sit apart from the crimson energy bus. */
+  --ef-cmd: #d97706;
   --ef-cloud: #ffffff;
   --ef-cloud-edge: #d3d7df;
   --ef-sun: #e8c56a;
@@ -38,7 +40,7 @@
   border-radius: 1.5rem;
   border: 1px solid transparent;
   background: var(--color-surface);
-  box-shadow: var(--shadow-neu);
+  box-shadow: none;
   color: var(--color-text);
 }
 
@@ -70,6 +72,7 @@ html.dark .ef {
   --ef-water: color-mix(in oklab, var(--palette-secondary) 65%, #5aa9e6);
   --ef-data: var(--palette-secondary-bright);
   --ef-data-line: color-mix(in oklab, var(--palette-secondary) 38%, transparent);
+  --ef-cmd: #fbbf24;
   --ef-cloud: #2a2b33;
   --ef-cloud-edge: #383a45;
   --ef-sun: #d4b45a;
@@ -147,14 +150,6 @@ html.dark .ef {
 .ef-dot {
   fill: var(--ef-dot);
 }
-.ef-stop-sunglow {
-  stop-color: var(--ef-sun);
-  stop-opacity: 0.16;
-}
-.ef-stop-sunglow-end {
-  stop-color: var(--ef-sun);
-  stop-opacity: 0;
-}
 .ef-stop-beam {
   stop-color: var(--ef-sun);
   stop-opacity: 0.16;
@@ -195,8 +190,14 @@ html.dark .ef {
   stroke-width: 0.8;
 }
 .ef-hub {
-  fill: var(--ef-accent);
-  stroke: none;
+  fill: var(--ef-data);
+  stroke: color-mix(in oklab, var(--ef-data) 40%, white);
+  stroke-width: 0.6;
+}
+:where(.dark) .ef .ef-hub {
+  fill: #1a6d8c;
+  stroke: #9ad4e6;
+  stroke-width: 0.9;
 }
 .ef-cells line {
   stroke: var(--ef-cell);
@@ -214,13 +215,12 @@ html.dark .ef {
   fill: var(--ef-sun-core);
   stroke: var(--ef-sun);
   stroke-width: 1.2;
-  filter: url(#ef-sun-glow);
 }
 .ef-ray {
   stroke: var(--ef-sun);
-  stroke-width: 1.5;
+  stroke-width: 1;
   stroke-linecap: round;
-  opacity: 0.38;
+  opacity: 0.32;
 }
 .ef-sunglow {
   transform-box: fill-box;
@@ -287,9 +287,6 @@ html.dark .ef {
   transform-origin: 0 0;
   animation: ef-rotate 0.9s linear infinite;
 }
-.ef-beam {
-  animation: ef-beam 3.2s ease-in-out infinite;
-}
 .ef-mini-sun {
   fill: color-mix(in oklab, var(--ef-sun) 35%, transparent);
   stroke: var(--ef-sun);
@@ -306,8 +303,67 @@ html.dark .ef {
   stroke-dasharray: 3 3;
   animation: ef-dash 1.2s linear infinite;
 }
-.ef-sat {
-  animation: ef-sat 10s linear infinite;
+.ef-sat__panel {
+  fill: color-mix(in oklab, var(--ef-data) 16%, var(--ef-struct));
+  stroke: var(--ef-edge);
+  stroke-width: 0.7;
+}
+.ef-sat__cells {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ef-data) 72%, var(--ef-edge));
+  stroke-width: 0.55;
+}
+.ef-sat__boom {
+  stroke: var(--ef-line);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+.ef-sat__deck {
+  fill: color-mix(in oklab, var(--ef-data) 35%, var(--ef-screen));
+  stroke: none;
+}
+.ef-sat__dish {
+  fill: none;
+  stroke: var(--ef-line);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.ef-sat__beacon {
+  fill: var(--ef-data);
+  opacity: 0.55;
+}
+.ef-sat__glow {
+  fill: var(--ef-data);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: ef-sat-pass 32s linear infinite;
+}
+.ef-sky-link {
+  pointer-events: none;
+}
+.ef-sky-packet {
+  fill: var(--ef-data);
+}
+.ef-antenna {
+  fill: none;
+  stroke: var(--ef-line);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+}
+.ef-antenna__tip {
+  fill: var(--ef-line);
+  stroke: none;
+  opacity: 0.45;
+}
+.ef-scene[data-stage="control"][data-on="true"] .ef-antenna {
+  stroke: var(--ef-cmd);
+}
+.ef-scene[data-stage="control"][data-on="true"] .ef-antenna__tip {
+  fill: var(--ef-cmd);
+  opacity: 0.8;
+  animation: ef-antenna-glow 6s ease-in-out infinite;
 }
 .ef-tower {
   fill: none;
@@ -335,12 +391,62 @@ html.dark .ef {
 .ef-window--lit {
   fill: color-mix(in oklab, var(--ef-accent) 55%, var(--ef-window));
 }
+.ef-window--works {
+  fill: color-mix(in oklab, var(--ef-accent) 22%, #9aa3b2);
+}
+:where(.dark) .ef .ef-window--works {
+  fill: color-mix(in oklab, #f4e4c4 78%, #e7b15a);
+}
+.ef-window--town {
+  fill: color-mix(in oklab, #d9c7aa 45%, var(--ef-window));
+}
+:where(.dark) .ef .ef-window--town {
+  fill: #f3d7a2;
+  filter: drop-shadow(0 0 2.5px rgb(243 215 162 / 0.85));
+}
+.ef-steam__wisp {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ef-line) 70%, white);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ef-steam 4.5s ease-out infinite;
+}
+.ef-steam__wisp--b {
+  animation-delay: -2.25s;
+}
+.ef-ev__wheel {
+  fill: var(--ef-screen);
+  stroke: var(--ef-edge);
+  stroke-width: 0.6;
+}
+.ef-ev__cable {
+  fill: none;
+  stroke: var(--ef-line);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+}
+.ef-ev__bar {
+  fill: var(--ef-accent);
+  opacity: 0.85;
+  animation: ef-charge 1.6s ease-in-out infinite;
+}
+.ef-ev__bar--b {
+  animation-delay: -0.8s;
+}
 .ef-door {
   fill: var(--ef-window);
   stroke: var(--ef-edge);
 }
 .ef-water-fill {
-  fill: color-mix(in oklab, var(--ef-water) 55%, transparent);
+  fill: color-mix(in oklab, var(--ef-water) 78%, #8fd4f2);
+}
+.ef-water-line {
+  stroke: color-mix(in oklab, var(--ef-water) 35%, white);
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 .ef-lamp {
   fill: var(--ef-sun);
@@ -389,10 +495,21 @@ html.dark .ef {
 }
 .ef-iv {
   fill: none;
-  stroke: var(--ef-data);
-  stroke-width: 1.3;
+  stroke: #8fd0e4;
+  stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.ef-iv-axis {
+  fill: none;
+  stroke: #d5e8ef;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  opacity: 0.25;
+}
+.ef-iv-dot {
+  fill: #f4fbfe;
+  filter: drop-shadow(0 0 1.4px #7ec8e0);
 }
 .ef[data-store="discharge"] .ef-flow--store {
   animation-direction: reverse;
@@ -406,6 +523,97 @@ html.dark .ef {
   fill: var(--ef-accent);
   filter: url(#ef-glow);
 }
+.ef-data-tap {
+  stroke: var(--ef-data);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.ef-data-tap__node {
+  fill: var(--color-surface);
+  stroke: var(--ef-data);
+  stroke-width: 1.35;
+}
+.ef-data-layer {
+  opacity: 0.55;
+  transition: opacity 320ms ease;
+}
+.ef-data-layer[data-on="true"] {
+  opacity: 1;
+}
+.ef-data-rail {
+  fill: none;
+  stroke: var(--palette-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.28;
+}
+:where(.dark) .ef .ef-data-rail {
+  opacity: 0.35;
+}
+.ef-data-beam,
+.ef-cmd-beam {
+  fill: none;
+  stroke-linecap: round;
+  animation: ef-beam linear infinite;
+}
+.ef-data-beam {
+  stroke: var(--palette-secondary);
+  stroke-width: 2.6;
+  stroke-dasharray: 8 92;
+  animation-duration: 6.4s;
+}
+.ef-data-beam--lag,
+.ef-cmd-beam--lag {
+  animation-delay: -3.2s;
+}
+:where(.dark) .ef .ef-data-beam {
+  stroke: var(--palette-secondary-bright);
+}
+.ef-cmd-beam {
+  stroke: var(--ef-cmd);
+  stroke-width: 2;
+  stroke-dasharray: 4 96;
+  opacity: 0.5;
+  animation-duration: 8.4s;
+}
+.ef-cmd-beam--lag {
+  animation-delay: -4.2s;
+}
+.ef-cmd-layer[data-on="true"] .ef-cmd-beam {
+  opacity: 0.8;
+  stroke-width: 2.15;
+}
+.ef-cmd-ripple,
+.ef-cmd-ack {
+  fill: none;
+  stroke: var(--ef-cmd);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.ef-cmd-ripple {
+  stroke-width: 1.5;
+}
+.ef-scene[data-stage="control"][data-on="true"] .ef-cmd-ripple {
+  animation: ef-ripple 2.6s ease-out infinite;
+}
+.ef-scene[data-stage="control"][data-on="true"] .ef-cmd-ripple--b {
+  animation-delay: 1.3s;
+}
+.ef-cmd-ack {
+  stroke-width: 1.4;
+}
+.ef-cmd-layer[data-on="true"] .ef-cmd-ack {
+  animation: ef-cmd-ack 6s ease-out infinite;
+}
+.ef-cmd-layer[data-on="true"] .ef-cmd-ack--store {
+  animation-delay: 1s;
+}
+.ef-cmd-layer[data-on="true"] .ef-cmd-ack--logger {
+  animation-delay: 5.8s;
+}
 .ef-data__line {
   fill: none;
   stroke: var(--ef-data-line);
@@ -416,7 +624,6 @@ html.dark .ef {
 .ef-data__line--uplink {
   stroke-dasharray: 3 5;
   stroke-width: 1.15;
-  opacity: 0.9;
 }
 .ef-data__packet {
   fill: var(--ef-data);
@@ -467,8 +674,7 @@ html.dark .ef {
 .ef-spin,
 .ef-anemo,
 .ef-vane,
-.ef-rays,
-.ef-sat {
+.ef-rays {
   transform-origin: 0 0;
 }
 .ef-rays {
@@ -587,29 +793,68 @@ html.dark .ef {
   }
 }
 @keyframes ef-beam {
-  0%,
-  100% {
-    opacity: 0.35;
+  from {
+    stroke-dashoffset: 100;
   }
-  50% {
-    opacity: 1;
+  to {
+    stroke-dashoffset: 0;
   }
 }
-@keyframes ef-sat {
+@keyframes ef-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.32;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes ef-cmd-ack {
   0% {
-    transform: translate(-24px, -6px) rotate(-10deg);
+    transform: scale(1);
+    opacity: 0.9;
   }
-  25% {
-    transform: translate(20px, -18px) rotate(6deg);
-  }
-  50% {
-    transform: translate(26px, 6px) rotate(10deg);
-  }
-  75% {
-    transform: translate(-18px, 8px) rotate(-6deg);
+  16% {
+    transform: scale(3.4);
+    opacity: 0;
   }
   100% {
-    transform: translate(-24px, -6px) rotate(-10deg);
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+@keyframes ef-sat-pass {
+  0%,
+  20%,
+  33%,
+  100% {
+    opacity: 0;
+  }
+  26.5% {
+    opacity: 0.16;
+  }
+}
+@keyframes ef-steam {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-18px) scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes ef-antenna-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.75;
   }
 }
 @keyframes ef-charge {
@@ -751,14 +996,14 @@ html.dark .ef {
 }
 .ef__legend .ef__legend-data {
   width: 1.4rem;
-  border-top: 2px dotted var(--ef-data);
-  opacity: 0.7;
+  border-top: 2px solid var(--ef-data);
 }
 .ef__legend .ef__legend-cmd {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 999px;
-  border: 1.6px solid var(--ef-accent);
+  border: 1.6px solid var(--ef-cmd);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ef-cmd) 35%, transparent);
 }
 
 /* ---------- stage tabs ---------- */

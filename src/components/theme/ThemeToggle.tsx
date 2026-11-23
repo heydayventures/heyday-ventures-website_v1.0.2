@@ -50,7 +50,7 @@ export function ThemeToggle({
       )}
     >
       <span className="theme-toggle-stage" aria-hidden>
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence initial={false}>
           {isDark ? (
             <motion.span
               key="sun"
@@ -58,17 +58,17 @@ export function ThemeToggle({
               initial={
                 reduce
                   ? false
-                  : { opacity: 0, scale: 0.55, rotate: -48 }
+                  : { opacity: 0, scale: 0.88, rotate: -16 }
               }
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               exit={
                 reduce
                   ? undefined
-                  : { opacity: 0, scale: 0.55, rotate: 48 }
+                  : { opacity: 0, scale: 0.88, rotate: 16 }
               }
               transition={{
-                duration: 0.38,
-                ease: [0.16, 1, 0.3, 1],
+                duration: 0.7,
+                ease: [0.45, 0.05, 0.25, 1],
               }}
             >
               <ThemeSunIcon className="theme-sun" />
@@ -80,17 +80,17 @@ export function ThemeToggle({
               initial={
                 reduce
                   ? false
-                  : { opacity: 0, scale: 0.55, rotate: 48 }
+                  : { opacity: 0, scale: 0.88, rotate: 16 }
               }
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               exit={
                 reduce
                   ? undefined
-                  : { opacity: 0, scale: 0.55, rotate: -48 }
+                  : { opacity: 0, scale: 0.88, rotate: -16 }
               }
               transition={{
-                duration: 0.38,
-                ease: [0.16, 1, 0.3, 1],
+                duration: 0.7,
+                ease: [0.45, 0.05, 0.25, 1],
               }}
             >
               <ThemeMoonIcon className="theme-moon" />
