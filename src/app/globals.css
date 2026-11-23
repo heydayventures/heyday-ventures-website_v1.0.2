@@ -468,9 +468,9 @@ html.theme-revealing {
   /* Sticky header clearance for in-page anchors / section tops */
   main section {
     scroll-margin-top: 5.75rem;
-  }
+}
 
-  body {
+body {
     @apply min-h-dvh bg-bg bg-brand-glow font-body text-text antialiased;
   }
 

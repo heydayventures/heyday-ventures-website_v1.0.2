@@ -124,24 +124,28 @@ type Caption = {
   sub?: boolean;
   /** Text side relative to the fixed mark. Default `end` (right). */
   side?: "start" | "end";
+  /** Wrap sooner so a long name stays next to its checkbox. */
+  narrow?: boolean;
 };
 
 const CAPTIONS: Caption[] = [
-  { stage: "measure", x: 78, y: 118, text: "Weather station" },
-  /* Text to the left so it clears the neighbouring Inverter mark. */
-  { stage: "measure", x: 188, y: 268, text: "Control Panel", side: "start" },
-  { stage: "generate", x: 312, y: 268, text: "Inverter", side: "end"  },
-  { stage: "generate", x: 400, y: 196, text: "Sky Insight Solar Forecast", side: "start" },
-  { stage: "generate", x: 552, y: 282, text: "Solar PV" },
-  { stage: "generate", x: 728, y: 300, text: "PV Analyzer" },
-  /* Small turbine at (604+GEN_DX, 226) — label sits above the rotor with clearance. */
-  { stage: "generate", x: 604 + GEN_DX, y: 168, text: "Wind" },
-  { stage: "transmit", x: 1030, y: 114, text: "Substation & grid" },
-  { stage: "store", x: 1208, y: 286, text: "Battery storage" },
-  { stage: "control", x: 1410, y: 274, text: "Command centre" },
-  { stage: "consume", x: 1556, y: 196, text: "Industry" },
-  { stage: "consume", x: 1656, y: 232, text: "Water & agri" },
-  { stage: "consume", x: 1768, y: 286, text: "Town & EV", side: "start" },
+  /* Mark sits in open sky beside the object; text runs away from the artwork. */
+  { stage: "measure", x: 112, y: 108, text: "Weather station" },
+  { stage: "measure", x: 168, y: 248, text: "Control Panel", narrow: true },
+  { stage: "generate", x: 268, y: 258, text: "Inverter" },
+  /* Checkbox sits just right of the pyranometer dome; words run right in open sky. */
+  { stage: "generate", x: 434, y: 214, text: "Sky Insight Solar Forecast", narrow: true },
+  { stage: "generate", x: 470, y: 270, text: "Solar PV" },
+  /* Checkbox sits above the analyzer cabinet; words run left, clear of the array. */
+  { stage: "generate", x: 738, y: 260, text: "PV Analyzer", side: "start" },
+  /* Small turbine rotor is near y=226 — keep the mark above the blades. */
+  { stage: "generate", x: 604 + GEN_DX - 8, y: 150, text: "Wind" },
+  { stage: "transmit", x: 1008, y: 100, text: "Substation & grid", narrow: true },
+  { stage: "store", x: 1160, y: 258, text: "Battery storage" },
+  { stage: "control", x: 1360, y: 246, text: "Command centre" },
+  { stage: "consume", x: 1496, y: 158, text: "Industry" },
+  { stage: "consume", x: 1652, y: 198, text: "Water & agri" },
+  { stage: "consume", x: 1804, y: 248, text: "Town & EV", side: "start" },
 ];
 
 // Original-space paths, drawn inside the GRID_DX group.
@@ -151,7 +155,9 @@ const WIRE_OUT_TOP = "M816 178 Q1050 230 1290 200";
 const WIRE_OUT_LOW = "M808 216 Q1050 255 1290 214";
 
 // Scene-space paths.
-const BUS = `M188 384 H${SCENE_RIGHT}`;
+/** Equipment stands on y=360. Energy bus sits lower so the ground band stays visible. */
+const BUS_Y = 392;
+const BUS = `M188 ${BUS_Y} H${SCENE_RIGHT}`;
 const DATA_LOGGER = "M188 282 Q780 -60 1360 272";
 const DATA_SKY = "M400 228 C 408 168, 412 92, 400 50";
 const DATA_SOLAR = "M552 290 Q980 150 1360 272";
@@ -726,17 +732,20 @@ export function EnergyLandscape() {
               </g>
             </g>
 
-            {/* Ground + energy bus (no separate horizon — it read as a duplicate energy stroke) */}
+            {/* Ground the equipment stands on, then the energy bus below it. */}
             <rect x="0" y="360" width={VIEW_W} height={VIEW_H - 360} className="ef-ground" />
+            <rect x="0" y="360" width={VIEW_W} height="18" className="ef-ground-lip" />
+            <line x1="0" y1="360" x2={VIEW_W} y2="360" className="ef-horizon" />
+            <line x1="0" y1="364" x2={VIEW_W} y2="364" className="ef-horizon ef-horizon--soft" />
             <path d={BUS} className="ef-bus" />
             <path d={BUS} className="ef-flow" />
             {FEEDERS.map(({ x, dir }) => (
               <g key={x}>
-                <line x1={x} y1={360} x2={x} y2={384} className="ef-bus" />
+                <line x1={x} y1={360} x2={x} y2={BUS_Y} className="ef-bus" />
                 {dir === "store" ? (
-                  <line x1={x} y1={384} x2={x} y2={360} className="ef-flow ef-flow--store" />
+                  <line x1={x} y1={BUS_Y} x2={x} y2={360} className="ef-flow ef-flow--store" />
                 ) : null}
-                <circle cx={x} cy="384" r="3" className="ef-node" />
+                <circle cx={x} cy={BUS_Y} r="3" className="ef-node" />
               </g>
             ))}
             <Packets path={BUS} count={3} dur={12} r={2.6} />
@@ -764,6 +773,7 @@ export function EnergyLandscape() {
                 className={c.sub ? "ef-caption ef-caption--sub" : "ef-caption"}
                 data-stage={c.stage}
                 data-side={c.side ?? "end"}
+                data-narrow={c.narrow ? "true" : undefined}
                 data-on={active === c.stage ? "true" : undefined}
                 style={{ left: `${(c.x / VIEW_W) * 100}%`, top: `${(c.y / VIEW_H) * 100}%` }}
               >

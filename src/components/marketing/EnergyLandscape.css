@@ -358,9 +358,19 @@ html.dark .ef {
 .ef-ground {
   fill: var(--ef-ground);
 }
+/* Earth band under the equipment, above the energy bus. */
+.ef-ground-lip {
+  fill: color-mix(in oklab, var(--ef-ground) 78%, var(--ef-line));
+}
 .ef-horizon {
-  stroke: var(--ef-horizon);
-  stroke-width: 1;
+  stroke: color-mix(in oklab, var(--ef-line) 40%, white);
+  stroke-width: 2.2;
+  fill: none;
+}
+.ef-horizon--soft {
+  stroke: color-mix(in oklab, var(--ef-edge) 55%, transparent);
+  stroke-width: 3.5;
+  opacity: 0.45;
 }
 .ef-bus {
   stroke: var(--ef-bus);
@@ -682,14 +692,16 @@ html.dark .ef {
 }
 .ef-caption__text {
   position: absolute;
-  left: 0.55em;
+  /* Sit on the checkbox midline and run away from the artwork. */
+  left: 0.72em;
   right: auto;
-  bottom: 0.45em;
+  top: 0;
+  bottom: auto;
+  transform: translateY(-50%);
   display: block;
   box-sizing: border-box;
-  /* Prefer a single line; wrap only when the label exceeds this width. */
   width: max-content;
-  max-width: clamp(7rem, 13cqi, 10.5rem);
+  max-width: clamp(6.5rem, 12cqi, 9.5rem);
   white-space: normal;
   overflow-wrap: break-word;
   word-break: normal;
@@ -698,7 +710,7 @@ html.dark .ef {
 
 .ef-caption[data-side="start"] .ef-caption__text {
   left: auto;
-  right: 0.55em;
+  right: 0.72em;
   text-align: right;
 }
 
@@ -709,6 +721,10 @@ html.dark .ef {
 
 .ef-caption[data-stage="measure"] .ef-caption__text {
   max-width: clamp(6.75rem, 12.5cqi, 9.75rem);
+}
+
+.ef-caption[data-narrow="true"] .ef-caption__text {
+  max-width: 5.1rem;
 }
 
 /* ---------- legend ---------- */

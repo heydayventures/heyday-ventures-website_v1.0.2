@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+
+const useIsoLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import { ChevronDown, Mail, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PRODUCT_NAV, type ProductNavItem } from "@/lib/products";
@@ -147,6 +150,8 @@ export function SiteHeader({
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [overFooter, setOverFooter] = useState(false);
+  /** Transitions stay off until the restored scroll position has been applied. */
+  const [motionReady, setMotionReady] = useState(false);
   const [menu, setMenu] = useState<HeaderMenuId | null>(null);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
 
@@ -167,8 +172,9 @@ export function SiteHeader({
     return () => mq.removeEventListener("change", onChange);
   }, [menu]);
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     let frame = 0;
+    let boot = 0;
     const measure = () => {
       frame = 0;
       const y = window.scrollY;
@@ -182,10 +188,15 @@ export function SiteHeader({
       if (!frame) frame = requestAnimationFrame(measure);
     };
     measure();
+    // Paint the corrected header once, then allow the capsule transition.
+    boot = requestAnimationFrame(() => {
+      boot = requestAnimationFrame(() => setMotionReady(true));
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      cancelAnimationFrame(boot);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -224,7 +235,9 @@ export function SiteHeader({
     <HeaderMegaOverlay menu={menu} onClose={closeMenu} />
     <div
       className={cn(
-        "pointer-events-none fixed z-50 flex justify-center transition-[padding,inset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "pointer-events-none fixed z-50 flex justify-center",
+        motionReady &&
+          "transition-[padding,inset] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
         open
           ? "inset-0 px-0 pt-0"
           : cn(
@@ -240,7 +253,9 @@ export function SiteHeader({
     >
       <header
         className={cn(
-          "pointer-events-auto w-full max-w-[120rem] transition-[border-radius,background-color,box-shadow,border-color,transform,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "pointer-events-auto w-full max-w-[120rem]",
+          motionReady &&
+            "transition-[border-radius,background-color,box-shadow,border-color,transform,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
           open && "flex h-dvh max-h-dvh flex-col overflow-hidden rounded-none",
           glassChrome
             ? onDark
@@ -260,7 +275,9 @@ export function SiteHeader({
       >
         <div
           className={cn(
-            "flex items-center justify-between gap-2 sm:gap-[clamp(0.75rem,2vw,1.5rem)] transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "flex items-center justify-between gap-2 sm:gap-[clamp(0.75rem,2vw,1.5rem)]",
+            motionReady &&
+              "transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
             // Transparent top: match page shell padding. Capsule: tighter inset.
             // Over-footer keeps the same solid padding so height does not change.
             open
