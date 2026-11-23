@@ -9,64 +9,126 @@
   ── Brand palettes (single source of truth) ─────────────────────────────
   Cool Blue Mist  = light
   Graphite Crimson = dark
+  Crimson = brand signal (CTA / kicker / active)
+  Steel cyan = engineering secondary (telemetry / data / cool wash)
   Change these; --color-* / shadows below follow automatically.
 */
 :root {
-  /* Cool Blue Mist */
-  --palette-bg: #f3f7fb;
-  --palette-bg-secondary: #eaf1f7;
-  --palette-surface: #ffffff;
-  --palette-navbar: #ffffff;
-  --palette-text: #172638;
-  --palette-text-muted: #65778a;
-  --palette-text-subtle: #8a9aab;
+  /* Cool Blue Mist — deeper elevated bands for clearer section rhythm */
+  --palette-bg: #eef4fa;
+  --palette-bg-secondary: #e0ebf4;
+  /* Soft mist-white (not pure #fff) so dual-tone neu shadows can read */
+  --palette-surface: #f6f9fc;
+  --palette-navbar: #f6f9fc;
+  --palette-text: #142433;
+  --palette-text-muted: #5a6d82;
+  --palette-text-subtle: #8494a6;
+  --palette-border: #d2dee9;
+
+  /* Crimson ladder: ink → base → hover → bright (+ muted wash) */
+  --palette-accent-ink: #9f0d24;
   --palette-accent: #c8102e;
   --palette-accent-hover: #e11d48;
-  --palette-border: #dce5ed;
+  --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 52%, white);
+  --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 12%, transparent);
 
-  /* Derived */
-  --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 55%, white);
-  --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 14%, transparent);
-  --palette-hairline: color-mix(in oklab, var(--palette-text) 9%, transparent);
+  /* Steel cyan — data / telemetry / cool atmosphere */
+  --palette-secondary: #2f7a96;
+  --palette-secondary-hover: #3d92b0;
+  --palette-secondary-bright: color-mix(in oklab, var(--palette-secondary-hover) 48%, white);
+  --palette-secondary-muted: color-mix(in oklab, var(--palette-secondary) 14%, transparent);
+
+  /* Semantic (forms / admin / status — keep off brand crimson) */
+  --palette-success: #1f7a4d;
+  --palette-warning: #c47d12;
+  --palette-info: var(--palette-secondary);
+
+  /* Derived chrome */
+  --palette-hairline: color-mix(in oklab, var(--palette-text) 10%, transparent);
   --palette-neu-light: #ffffff;
-  --palette-neu-dark: color-mix(in oklab, var(--palette-text) 18%, var(--palette-border));
-  /* Cool blue-mist soft-UI: cool sink + bright lift */
-  --palette-neu-shadow: color-mix(in oklab, #5a738c 22%, transparent);
+  --palette-neu-dark: color-mix(in oklab, #2a4058 20%, var(--palette-bg-secondary));
+  /*
+    Soft-UI pair tuned to Cool Blue Mist:
+    sink = steel-slate into the mist ground, lift = bright plate highlight.
+  */
+  --palette-neu-shadow: color-mix(in oklab, #4a6782 36%, transparent);
   --palette-neu-highlight: #ffffff;
 
-  /* Always-on graphite chrome (footer / over-photo glass) — Graphite Crimson 2.0 */
-  --palette-graphite-bg: #151719;
-  --palette-graphite-secondary: #1d2227;
-  --palette-graphite-surface: #24292e;
-  --palette-graphite-navbar: #202428;
-  --palette-graphite-border: #343a40;
+  /* Always-on graphite chrome (footer / over-photo glass) — cool cast */
+  --palette-graphite-bg: #14181c;
+  --palette-graphite-secondary: #1a2128;
+  --palette-graphite-surface: #232a32;
+  --palette-graphite-navbar: #1c2228;
+  --palette-graphite-border: #343d48;
   --palette-graphite-text: #f4f4f5;
 
   /* Light plate for dark marks (client logos stay readable in both themes) */
   --palette-logo-plate: #ffffff;
+
+  /* Shared accent rail — crimson only: soft edges, denser mid, light under-glow */
+  --accent-rail-core: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--palette-accent) 25%, transparent) 12%,
+    var(--palette-accent) 38%,
+    color-mix(in oklab, var(--palette-accent) 78%, black) 50%,
+    var(--palette-accent) 62%,
+    color-mix(in oklab, var(--palette-accent) 25%, transparent) 88%,
+    transparent 100%
+  );
+  --accent-rail-bloom: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--palette-accent) 35%, transparent) 22%,
+    color-mix(in oklab, var(--palette-accent) 55%, transparent) 50%,
+    color-mix(in oklab, var(--palette-accent) 35%, transparent) 78%,
+    transparent 100%
+  );
 }
 
 html.dark {
-  /* Graphite Crimson 2.0 */
-  --palette-bg: #151719;
-  --palette-bg-secondary: #1d2227;
-  --palette-surface: #24292e;
-  --palette-navbar: #202428;
-  --palette-text: #f4f4f5;
-  --palette-text-muted: #a1a1aa;
-  --palette-text-subtle: #777f89;
-  --palette-accent: #c8102e;
-  --palette-accent-hover: #e11d48;
-  --palette-border: #343a40;
+  /*
+    Mirror light Soft-UI: cooler ground vs slightly lifted plate so the
+    floating header / raised chrome can read (same relationship as mist vs #f6f9fc).
+  */
+  --palette-bg: #12151a;
+  --palette-bg-secondary: #16191e;
+  --palette-surface: #1a1e24;
+  --palette-navbar: #1a1e24;
+  --palette-text: #f8fafc;
+  --palette-text-muted: #94a3b8;
+  --palette-text-subtle: #7b8798;
+  --palette-border: rgb(255 255 255 / 0.06);
 
-  --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 45%, white);
-  --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 22%, transparent);
-  --palette-hairline: color-mix(in oklab, white 9%, transparent);
-  --palette-neu-light: color-mix(in oklab, white 14%, var(--palette-surface));
-  --palette-neu-dark: #0c0e10;
-  /* Raised cards on #151719: deep graphite sink + cool rim light */
-  --palette-neu-shadow: color-mix(in oklab, #050607 78%, transparent);
-  --palette-neu-highlight: color-mix(in oklab, #9aa3ad 14%, transparent);
+  /* Brighter rose on dark so kickers / icons stay legible in recessed wells */
+  --palette-accent-ink: #fda4af;
+  --palette-accent: #ef4444;
+  --palette-accent-hover: #f87171;
+  --palette-accent-bright: #fb7185;
+  --palette-accent-muted: color-mix(in oklab, #ef4444 18%, transparent);
+
+  --palette-secondary: #4aa3c2;
+  --palette-secondary-hover: #6bb8d4;
+  --palette-secondary-bright: color-mix(in oklab, var(--palette-secondary-hover) 40%, white);
+  --palette-secondary-muted: color-mix(in oklab, var(--palette-secondary) 18%, transparent);
+
+  --palette-success: #3d9b6a;
+  --palette-warning: #d9a03a;
+  --palette-info: var(--palette-secondary);
+
+  --palette-hairline: rgb(255 255 255 / 0.03);
+  --palette-neu-light: #2a3038;
+  --palette-neu-dark: #050608;
+  /* Soft dual-tone — translucent like light, not hard solid blocks */
+  --palette-neu-shadow: color-mix(in oklab, #050608 78%, transparent);
+  --palette-neu-highlight: color-mix(in oklab, #2a3038 55%, transparent);
+
+  /* Footer glass still uses graphite; Soft-UI mid-page uses surface above */
+  --palette-graphite-bg: #12151a;
+  --palette-graphite-secondary: #16191e;
+  --palette-graphite-surface: #1a1e24;
+  --palette-graphite-navbar: #1a1e24;
+  --palette-graphite-border: rgb(255 255 255 / 0.06);
 }
 
 @theme {
@@ -75,9 +137,17 @@ html.dark {
   --color-surface: var(--palette-surface);
   --color-navbar: var(--palette-navbar);
   --color-accent: var(--palette-accent);
+  --color-accent-ink: var(--palette-accent-ink);
   --color-accent-bright: var(--palette-accent-bright);
   --color-accent-hover: var(--palette-accent-hover);
   --color-accent-muted: var(--palette-accent-muted);
+  --color-secondary: var(--palette-secondary);
+  --color-secondary-hover: var(--palette-secondary-hover);
+  --color-secondary-bright: var(--palette-secondary-bright);
+  --color-secondary-muted: var(--palette-secondary-muted);
+  --color-success: var(--palette-success);
+  --color-warning: var(--palette-warning);
+  --color-info: var(--palette-info);
   --color-text: var(--palette-text);
   --color-text-muted: var(--palette-text-muted);
   --color-text-subtle: var(--palette-text-subtle);
@@ -91,43 +161,238 @@ html.dark {
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
+  /* Crimson brand heat + cool steel atmosphere */
   --background-image-brand-glow: radial-gradient(
-      1100px 520px at 85% -8%,
-      color-mix(in oklab, var(--palette-accent) 8%, transparent) 0%,
+      1100px 520px at 88% -10%,
+      color-mix(in oklab, var(--palette-accent) 7%, transparent) 0%,
       transparent 52%
     ),
     radial-gradient(
-      800px 400px at 8% 20%,
-      color-mix(in oklab, var(--palette-accent-hover) 5%, transparent) 0%,
-      transparent 60%
+      900px 420px at 6% 18%,
+      color-mix(in oklab, var(--palette-secondary) 9%, transparent) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      700px 360px at 40% 100%,
+      color-mix(in oklab, var(--palette-secondary) 4%, transparent) 0%,
+      transparent 55%
     );
 
-  /* Soft-UI depth — dual-source; stronger separation for readable emboss */
+  /* Soft-UI depth — dual-source emboss + hairline bevel for mist surfaces */
   --shadow-neu:
-    10px 12px 24px var(--palette-neu-shadow),
-    -7px -8px 18px var(--palette-neu-highlight);
+    10px 12px 26px var(--palette-neu-shadow),
+    -8px -9px 22px var(--palette-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 72%, transparent);
   --shadow-neu-sm:
     5px 6px 14px var(--palette-neu-shadow),
-    -4px -5px 12px var(--palette-neu-highlight);
+    -4px -5px 12px var(--palette-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 65%, transparent);
   --shadow-neu-inset:
     inset 5px 6px 12px var(--palette-neu-shadow),
     inset -4px -5px 10px var(--palette-neu-highlight);
   --shadow-header:
-    9px 12px 26px var(--palette-neu-shadow),
-    -7px -8px 18px var(--palette-neu-highlight);
+    9px 12px 28px var(--palette-neu-shadow),
+    -8px -9px 20px var(--palette-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 70%, transparent);
   --shadow-chrome-sm:
     4px 5px 12px var(--palette-neu-shadow),
-    -3px -4px 10px var(--palette-neu-highlight);
+    -3px -4px 10px var(--palette-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 68%, transparent);
   --shadow-rail-card:
-    7px 9px 18px var(--palette-neu-shadow),
-    -5px -6px 14px var(--palette-neu-highlight);
+    7px 9px 20px var(--palette-neu-shadow),
+    -6px -7px 16px var(--palette-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 68%, transparent);
   --shadow-rail-card-hover:
-    11px 14px 28px var(--palette-neu-shadow),
-    -7px -8px 16px var(--palette-neu-highlight);
+    11px 14px 30px var(--palette-neu-shadow),
+    -8px -9px 18px var(--palette-neu-highlight),
+    inset 0 1px 0 color-mix(in oklab, white 78%, transparent);
   --shadow-accent:
     0 4px 14px color-mix(in oklab, var(--palette-accent) 32%, transparent);
   --shadow-accent-hover:
     0 6px 18px color-mix(in oklab, var(--palette-accent-hover) 42%, transparent);
+  --shadow-secondary:
+    0 4px 14px color-mix(in oklab, var(--palette-secondary) 28%, transparent);
+}
+
+/*
+  Theme toggle — soft circular reveal from the header button.
+  View Transitions API paints old/new roots; JS animates clip-path on new.
+*/
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-revealing {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  .theme-sun__dot,
+  .theme-moon__cloud,
+  .theme-toggle-btn:hover .theme-sun__dots,
+  .theme-toggle-btn:hover .theme-moon,
+  .header-search-btn:hover .header-search-icon {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── Theme toggle — dotted sun + crescent / clouds ──────────────────── */
+.theme-toggle-stage {
+  position: relative;
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle-icon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.theme-sun,
+.theme-moon {
+  display: block;
+  overflow: visible;
+}
+
+.theme-sun__core {
+  transform-origin: 12px 12px;
+  transform-box: view-box;
+}
+
+/* Dots bloom in around the disc when the sun icon mounts */
+.theme-sun__dot {
+  transform-origin: 12px 12px;
+  transform-box: view-box;
+  transform: scale(0);
+  opacity: 0;
+  animation: theme-dot-in 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(80ms + var(--dot-i, 0) * 38ms);
+}
+
+@keyframes theme-dot-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Hover: orbit the dotted corona slowly */
+.theme-sun__dots {
+  transform-origin: 12px 12px;
+  transform-box: view-box;
+}
+
+.theme-toggle-btn:hover .theme-sun__dots,
+.theme-toggle-btn:focus-visible .theme-sun__dots {
+  animation: theme-sun-orbit 5.5s linear infinite;
+}
+
+.theme-toggle-btn:active .theme-sun__dots {
+  animation: none;
+}
+
+@keyframes theme-sun-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.theme-moon {
+  transform-origin: 62% 42%;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-moon__cloud {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Clouds drift in when the moon mounts */
+.theme-toggle-icon--moon .theme-moon__cloud--a {
+  animation: theme-cloud-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.theme-toggle-icon--moon .theme-moon__cloud--b {
+  animation: theme-cloud-in 400ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+@keyframes theme-cloud-in {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.theme-toggle-btn:hover .theme-moon,
+.theme-toggle-btn:focus-visible .theme-moon {
+  transform: rotate(-7deg);
+}
+
+.theme-toggle-btn:hover .theme-moon__cloud--a,
+.theme-toggle-btn:focus-visible .theme-moon__cloud--a {
+  transform: translateX(1.6px);
+}
+
+.theme-toggle-btn:hover .theme-moon__cloud--b,
+.theme-toggle-btn:focus-visible .theme-moon__cloud--b {
+  transform: translateX(2.4px);
+}
+
+.theme-toggle-btn:active .theme-moon {
+  transform: rotate(-2deg) scale(0.94);
+}
+
+/* ── Search icon hover — light lift ─────────────────────────────────── */
+.header-search-icon {
+  display: inline-flex;
+  line-height: 0;
+  transform-origin: 60% 60%;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-search-btn:hover .header-search-icon,
+.header-search-btn:focus-visible .header-search-icon {
+  transform: scale(1.08) rotate(-8deg);
+}
+
+.header-search-btn:active .header-search-icon {
+  transform: scale(0.94) rotate(-2deg);
 }
 
 @layer base {
@@ -138,44 +403,62 @@ html.dark {
 
   html.dark {
     color-scheme: dark;
+    /* Keep washes quiet so Soft-UI dual-tone stays readable */
     --background-image-brand-glow: radial-gradient(
-        1100px 520px at 85% -8%,
-        color-mix(in oklab, var(--palette-accent) 16%, transparent) 0%,
+        1100px 520px at 88% -10%,
+        color-mix(in oklab, var(--palette-accent) 8%, transparent) 0%,
         transparent 52%
       ),
       radial-gradient(
-        800px 400px at 8% 20%,
-        color-mix(in oklab, var(--palette-accent-hover) 8%, transparent) 0%,
-        transparent 60%
+        900px 420px at 6% 18%,
+        color-mix(in oklab, var(--palette-secondary) 7%, transparent) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        700px 360px at 42% 100%,
+        color-mix(in oklab, var(--palette-secondary) 4%, transparent) 0%,
+        transparent 55%
       );
-    /* Graphite 2.0 soft-UI: carved depth on #151719 with cool rim light */
+    /*
+      Same Soft-UI geometry as light: soft sink + lift + faint top bevel.
+      Asymmetric downward bias makes the header float (not carve in).
+    */
     --shadow-neu:
-      9px 12px 26px var(--palette-neu-shadow),
-      -5px -6px 16px var(--palette-neu-highlight),
-      inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
-    --shadow-neu-sm:
-      5px 7px 14px var(--palette-neu-shadow),
-      -3px -4px 10px var(--palette-neu-highlight),
-      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
-    --shadow-neu-inset:
-      inset 5px 6px 14px color-mix(in oklab, black 62%, transparent),
-      inset -3px -4px 10px var(--palette-neu-highlight);
-    --shadow-header:
-      8px 14px 30px var(--palette-neu-shadow),
-      -5px -6px 16px var(--palette-neu-highlight),
-      inset 0 1px 0 color-mix(in oklab, white 11%, transparent);
-    --shadow-chrome-sm:
-      4px 6px 13px var(--palette-neu-shadow),
-      -3px -3px 9px var(--palette-neu-highlight),
+      10px 12px 26px var(--palette-neu-shadow),
+      -8px -9px 22px var(--palette-neu-highlight),
       inset 0 1px 0 color-mix(in oklab, white 9%, transparent);
-    --shadow-rail-card:
-      7px 10px 22px var(--palette-neu-shadow),
+    --shadow-neu-sm:
+      5px 6px 14px var(--palette-neu-shadow),
       -4px -5px 12px var(--palette-neu-highlight),
       inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+    --shadow-neu-inset:
+      inset 5px 6px 12px var(--palette-neu-shadow),
+      inset -4px -5px 10px var(--palette-neu-highlight);
+    --shadow-header:
+      9px 12px 28px var(--palette-neu-shadow),
+      -8px -9px 20px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
+    --shadow-chrome-sm:
+      4px 5px 12px var(--palette-neu-shadow),
+      -3px -4px 10px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+    --shadow-rail-card:
+      10px 12px 26px var(--palette-neu-shadow),
+      -8px -9px 22px var(--palette-neu-highlight),
+      inset 0 1px 0 color-mix(in oklab, white 9%, transparent);
     --shadow-rail-card-hover:
-      10px 14px 30px var(--palette-neu-shadow),
-      -5px -6px 14px var(--palette-neu-highlight),
+      11px 14px 30px var(--palette-neu-shadow),
+      -8px -9px 18px var(--palette-neu-highlight),
       inset 0 1px 0 color-mix(in oklab, white 11%, transparent);
+    --shadow-accent:
+      0 6px 18px color-mix(in oklab, #be123c 42%, transparent);
+    --shadow-accent-hover:
+      0 8px 22px color-mix(in oklab, #e11d48 48%, transparent);
+  }
+
+  /* Sticky header clearance for in-page anchors / section tops */
+  main section {
+    scroll-margin-top: 5.75rem;
   }
 
   body {
@@ -250,7 +533,7 @@ html.dark {
     border: 1px solid transparent;
   }
 
-  /* Floating header capsule — navbar token (Graphite 2.0: #202428) */
+  /* Floating header capsule — navbar token */
   .neu-bar {
     background-color: var(--color-navbar);
     box-shadow: var(--shadow-header);
@@ -258,9 +541,8 @@ html.dark {
   }
 
   /*
-    Header capsule while over dark photography (home hero).
-    No white outer highlight — on a dark photo it reads as a dirty halo.
-    Depth comes from a low drop shadow plus a 1px top bevel instead.
+    Glass chrome over MorphSlider / footer — frosted, NOT Soft-UI dual-tone.
+    Mid-page scrolled dark uses .neu-bar / .neu-chrome Soft-UI instead.
   */
   .neu-bar-dark {
     background: color-mix(in oklab, var(--palette-graphite-bg) 62%, transparent);
@@ -279,7 +561,7 @@ html.dark {
     border: 1px solid transparent;
   }
 
-  /* Header controls (search, theme, menu) on the light capsule */
+  /* Header controls (search, theme, menu) on the Soft-UI capsule */
   .neu-chrome {
     background-color: var(--color-surface);
     box-shadow: var(--shadow-chrome-sm);
@@ -304,10 +586,10 @@ html.dark {
 
   .neu-inset-dark {
     background: color-mix(in oklab, black 28%, transparent);
+    border: 1px solid color-mix(in oklab, white 8%, transparent);
     box-shadow:
       inset 2px 2px 6px color-mix(in oklab, black 48%, transparent),
       inset -1px -1px 0 color-mix(in oklab, white 6%, transparent);
-    border: 1px solid color-mix(in oklab, white 8%, transparent);
   }
 
   .neu-panel {
@@ -324,7 +606,36 @@ html.dark {
   html.dark .neu-chrome,
   html.dark .neu-inset,
   html.dark .neu-panel {
-    border-color: var(--palette-hairline);
+    border-color: rgb(255 255 255 / 0.03);
+  }
+
+  /* CTA Soft-UI on dark: rose gradient + inner top highlight */
+  html.dark .neu-cta {
+    background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    box-shadow:
+      0 6px 18px color-mix(in oklab, #be123c 40%, transparent),
+      inset 0 1px 1px rgb(255 255 255 / 0.25);
+  }
+
+  html.dark .neu-cta:hover {
+    background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+    box-shadow:
+      0 8px 22px color-mix(in oklab, #e11d48 48%, transparent),
+      inset 0 1px 1px rgb(255 255 255 / 0.28);
+  }
+
+  /* Nav active pill — raised Soft-UI extrusion inside the inset track (both themes) */
+  .neu-nav-active {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-neu-sm);
+  }
+
+  html.dark .neu-nav-active {
+    background-color: var(--color-surface);
+    color: #f87171;
+    border-color: transparent;
+    box-shadow: var(--shadow-neu-sm);
   }
 
   .bg-accent-hover {
@@ -342,12 +653,57 @@ html.dark {
   .neu-pressable {
     transition:
       box-shadow 180ms ease,
-      transform 180ms ease;
+      transform 180ms ease,
+      background-color 180ms ease;
+  }
+
+  /*
+    Accent rail — crimson only, faded edges / denser mid, soft light under-shadow.
+    Use on a block element (footer) or mirror via ::before / ::after on a panel.
+  */
+  .accent-rail {
+    position: relative;
+    display: block;
+    height: 2px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: var(--accent-rail-core);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, white 14%, transparent),
+      0 4px 12px color-mix(in oklab, var(--palette-accent) 28%, transparent);
+  }
+
+  .accent-rail::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 1px;
+    height: 10px;
+    background: var(--accent-rail-bloom);
+    filter: blur(8px);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  html.dark .accent-rail {
+    box-shadow:
+      0 1px 0 color-mix(in oklab, white 10%, transparent),
+      0 5px 14px color-mix(in oklab, var(--palette-accent) 32%, transparent);
+  }
+
+  html.dark .accent-rail::after {
+    opacity: 0.5;
   }
 
   .neu-pressable:active {
     box-shadow: var(--shadow-neu-inset);
     transform: scale(0.98);
+  }
+
+  html.dark .neu-pressable:active {
+    background-color: color-mix(in oklab, black 12%, var(--color-surface));
   }
 
   .thin-scroll {

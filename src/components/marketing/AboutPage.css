@@ -71,8 +71,13 @@
   background:
     radial-gradient(
       42rem 18rem at 100% -20%,
-      color-mix(in oklab, var(--color-accent) 10%, transparent),
+      color-mix(in oklab, var(--color-accent) 8%, transparent),
       transparent 70%
+    ),
+    radial-gradient(
+      36rem 16rem at 0% 100%,
+      color-mix(in oklab, var(--color-secondary) 8%, transparent),
+      transparent 68%
     ),
     var(--color-surface);
   border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
@@ -83,13 +88,36 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--color-accent-bright),
-    var(--color-accent) 42%,
-    transparent 85%
-  );
+  z-index: 1;
+  height: 2px;
+  background: var(--accent-rail-core);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 14%, transparent),
+    0 4px 12px color-mix(in oklab, var(--palette-accent) 28%, transparent);
+}
+
+.about-snapshot::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 1px;
+  z-index: 0;
+  height: 10px;
+  background: var(--accent-rail-bloom);
+  filter: blur(8px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+html.dark .about-snapshot::before {
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 10%, transparent),
+    0 5px 14px color-mix(in oklab, var(--palette-accent) 32%, transparent);
+}
+
+html.dark .about-snapshot::after {
+  opacity: 0.5;
 }
 
 .about-snapshot__grid {
@@ -721,8 +749,13 @@ html.dark .about-vision__band--soft {
   background:
     radial-gradient(
       36rem 16rem at 90% 0%,
-      color-mix(in oklab, var(--color-accent) 9%, transparent),
+      color-mix(in oklab, var(--color-accent) 8%, transparent),
       transparent 70%
+    ),
+    radial-gradient(
+      32rem 14rem at 8% 80%,
+      color-mix(in oklab, var(--color-secondary) 7%, transparent),
+      transparent 68%
     ),
     var(--color-bg);
 }

@@ -14,9 +14,14 @@
   border-top: 1px solid var(--color-hairline);
   background:
     radial-gradient(
-      900px 320px at 50% 0%,
-      color-mix(in oklab, var(--palette-accent) 9%, transparent),
+      900px 320px at 72% 0%,
+      color-mix(in oklab, var(--palette-accent) 7%, transparent),
       transparent 62%
+    ),
+    radial-gradient(
+      820px 300px at 18% 10%,
+      color-mix(in oklab, var(--palette-secondary) 8%, transparent),
+      transparent 64%
     ),
     var(--color-bg);
 }
@@ -28,7 +33,7 @@
   height: 60%;
   background: radial-gradient(
     ellipse at center,
-    color-mix(in oklab, var(--palette-accent) 12%, transparent),
+    color-mix(in oklab, var(--palette-secondary) 14%, transparent),
     transparent 70%
   );
   filter: blur(28px);

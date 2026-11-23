@@ -1,16 +1,50 @@
 /* ── Full-page header menus (Products · Solutions · Industries) ───────── */
 
+/*
+  Page ground (bg), not surface/navbar — so the Soft-UI header capsule
+  floats clear of the mega menu instead of blending into the same plate.
+*/
 .hm-overlay {
   position: fixed;
   inset: 0;
   z-index: 45;
   background:
     radial-gradient(
-      60rem 28rem at 85% -10%,
-      color-mix(in oklab, var(--color-accent) 7%, transparent),
-      transparent 70%
+      70rem 32rem at 92% -8%,
+      color-mix(in oklab, var(--color-accent) 10%, transparent),
+      transparent 68%
     ),
-    var(--color-surface);
+    radial-gradient(
+      52rem 28rem at 6% 18%,
+      color-mix(in oklab, var(--color-secondary) 12%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      40rem 22rem at 48% 100%,
+      color-mix(in oklab, var(--color-secondary) 6%, transparent),
+      transparent 60%
+    ),
+    var(--color-bg);
+}
+
+html.dark .hm-overlay {
+  background:
+    radial-gradient(
+      70rem 32rem at 92% -8%,
+      color-mix(in oklab, var(--color-accent) 12%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      52rem 28rem at 6% 18%,
+      color-mix(in oklab, var(--color-secondary) 11%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(
+      40rem 22rem at 48% 100%,
+      color-mix(in oklab, var(--color-secondary) 5%, transparent),
+      transparent 60%
+    ),
+    var(--color-bg);
 }
 
 .hm-overlay__scroll {

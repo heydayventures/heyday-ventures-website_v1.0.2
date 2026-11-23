@@ -118,7 +118,7 @@ export function SiteFooter() {
 
   return (
     <footer className="site-footer relative mt-auto w-full overflow-hidden text-white">
-      <div className="site-footer__rule" aria-hidden />
+      <div className="site-footer__rule accent-rail" aria-hidden />
       <div
         aria-hidden
         className="pointer-events-none absolute -left-40 -top-40 size-[32rem] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--palette-accent)_12%,transparent),transparent_65%)]"
@@ -166,63 +166,65 @@ export function SiteFooter() {
           </div>
 
           <div className="min-w-0 md:order-2 lg:order-none">
-            <h2 className="footer-heading">Get in touch</h2>
-            <ul className="mt-3 space-y-3.5">
-              <li>
-                <a
-                  href={HQ_MAPS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex gap-3 text-sm leading-relaxed text-white/65 transition-colors hover:text-white"
-                >
-                  <span className="footer-neu-btn mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent">
-                    <MapPin size={14} />
-                  </span>
-                  <span>
-                    <span className="mb-0.5 block type-kicker text-[10px] text-accent">
-                      Headquarters
+            <div className="footer-contact-panel">
+              <h2 className="footer-heading">Get in touch</h2>
+              <ul className="mt-3 space-y-3.5">
+                <li>
+                  <a
+                    href={HQ_MAPS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex gap-3 text-sm leading-relaxed text-white/65 transition-colors hover:text-white"
+                  >
+                    <span className="footer-neu-btn mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full">
+                      <MapPin size={14} />
                     </span>
-                    {HQ_ADDRESS}
-                  </span>
-                </a>
-              </li>
-              <li className="flex flex-col gap-3.5 lg:flex-row lg:items-start lg:gap-x-4">
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  className="group flex min-w-0 items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
-                >
-                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent">
-                    <Mail size={14} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="mb-0.5 block type-kicker text-[10px] text-accent">
-                      Email
+                    <span>
+                      <span className="mb-0.5 block type-kicker text-[10px] text-[#f43f5e]">
+                        Headquarters
+                      </span>
+                      {HQ_ADDRESS}
                     </span>
-                    <span className="break-all font-medium text-white/85">
-                      {SUPPORT_EMAIL}
+                  </a>
+                </li>
+                <li className="flex flex-col gap-3.5 lg:flex-row lg:items-start lg:gap-x-4">
+                  <a
+                    href={`mailto:${SUPPORT_EMAIL}`}
+                    className="group flex min-w-0 items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
+                  >
+                    <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full">
+                      <Mail size={14} />
                     </span>
-                  </span>
-                </a>
-                <span
-                  aria-hidden
-                  className="hidden h-8 w-px shrink-0 self-center bg-white/15 lg:block"
-                />
-                <a
-                  href={TOLL_FREE_TEL}
-                  className="group flex items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
-                >
-                  <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent">
-                    <Phone size={14} />
-                  </span>
-                  <span>
-                    <span className="mb-0.5 block type-kicker text-[10px] text-accent">
-                      Toll free
+                    <span className="min-w-0">
+                      <span className="mb-0.5 block type-kicker text-[10px] text-[#f43f5e]">
+                        Email
+                      </span>
+                      <span className="break-all font-medium text-white/85">
+                        {SUPPORT_EMAIL}
+                      </span>
                     </span>
-                    <span className="font-medium text-white/85">{TOLL_FREE}</span>
-                  </span>
-                </a>
-              </li>
-            </ul>
+                  </a>
+                  <span
+                    aria-hidden
+                    className="hidden h-8 w-px shrink-0 self-center bg-white/15 lg:block"
+                  />
+                  <a
+                    href={TOLL_FREE_TEL}
+                    className="group flex items-center gap-3 text-sm text-white/65 transition-colors hover:text-white"
+                  >
+                    <span className="footer-neu-btn inline-flex size-8 shrink-0 items-center justify-center rounded-full">
+                      <Phone size={14} />
+                    </span>
+                    <span>
+                      <span className="mb-0.5 block type-kicker text-[10px] text-[#f43f5e]">
+                        Toll free
+                      </span>
+                      <span className="font-medium text-white/85">{TOLL_FREE}</span>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>

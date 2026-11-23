@@ -88,13 +88,15 @@ export function SiteSearch({ glass = false }: { glass?: boolean }) {
         onClick={() => setOpen(true)}
         aria-label="Search site"
         className={cn(
-          "neu-pressable inline-flex size-9 items-center justify-center rounded-full border-0",
+          "neu-pressable header-search-btn inline-flex size-9 items-center justify-center rounded-full border-0",
           glass
             ? "neu-raised-dark text-white hover:text-white"
             : "neu-chrome text-text hover:text-accent",
         )}
       >
-        <Search size={16} />
+        <span className="header-search-icon" aria-hidden>
+          <Search size={18} strokeWidth={2} />
+        </span>
       </button>
 
       <AnimatePresence>

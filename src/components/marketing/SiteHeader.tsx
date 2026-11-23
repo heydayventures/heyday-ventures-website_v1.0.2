@@ -211,14 +211,13 @@ export function SiteHeader({
   const blendPage = isBlendRoute(pathname);
   const blended = blendPage && !solid;
   /**
-   * Over dark surfaces (home MorphSlider / footer) keep light logo/icons.
-   * Glass capsule only on scrolled mid-page — never over the footer (announcement
-   * keeps its own glass). Open mega menu is a light surface, so it always wins.
+   * Over MorphSlider / footer: light logo + frosted glass chrome (no Soft-UI neu).
+   * Mid-page scrolled: Soft-UI neu-bar / neu-chrome.
    */
   const onDark =
     !open && menu === null && ((pathname === "/" && !pastHero) || overFooter);
-  // No glass over footer; keep glass if a menu is open. Padding/height stay via `solid`.
-  const glassChrome = solid && (!overFooter || open || menu !== null);
+  // Capsule whenever solid — glass over MorphSlider/footer, Soft-UI mid-page.
+  const glassChrome = solid;
 
   return (
     <>
@@ -299,9 +298,8 @@ export function SiteHeader({
             <Link
               href="/contact"
               className={cn(
-                "neu-pressable hidden items-center justify-center gap-1.5 rounded-full bg-accent px-[clamp(1rem,1.6vw,1.25rem)] py-1.5 text-sm font-semibold text-white sm:inline-flex",
+                "neu-pressable neu-cta hidden items-center justify-center gap-1.5 rounded-full bg-accent px-[clamp(1rem,1.6vw,1.25rem)] py-1.5 text-sm font-semibold text-white sm:inline-flex",
                 "shadow-accent transition-[box-shadow,background-color] duration-200 hover:bg-accent-hover hover:shadow-accent-hover",
-                "dark:shadow-[0_4px_14px_rgba(0,0,0,0.45)]",
               )}
             >
               <Mail size={15} strokeWidth={2.25} aria-hidden />

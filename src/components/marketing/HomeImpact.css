@@ -12,13 +12,36 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--color-accent-bright),
-    var(--color-accent) 42%,
-    transparent 85%
-  );
+  z-index: 1;
+  height: 2px;
+  background: var(--accent-rail-core);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 14%, transparent),
+    0 4px 12px color-mix(in oklab, var(--palette-accent) 28%, transparent);
+}
+
+.impact-panel::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 1px;
+  z-index: 0;
+  height: 10px;
+  background: var(--accent-rail-bloom);
+  filter: blur(8px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+html.dark .impact-panel::before {
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 10%, transparent),
+    0 5px 14px color-mix(in oklab, var(--palette-accent) 32%, transparent);
+}
+
+html.dark .impact-panel::after {
+  opacity: 0.5;
 }
 
 .impact-panel__grid {
@@ -149,33 +172,43 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  padding: 1.25rem 1.35rem;
-  border-radius: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 1.125rem;
   background: var(--color-surface);
   box-shadow: var(--shadow-neu);
   border: 1px solid transparent;
   transition:
-    box-shadow 220ms ease,
-    transform 220ms ease;
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .cert-tile:hover {
   box-shadow: var(--shadow-rail-card-hover);
 }
 
-html.dark .impact-panel,
+html.dark .impact-panel {
+  border-color: rgb(255 255 255 / 0.03);
+}
+
+/* Dark Soft-UI — same token geometry as light (raised tile, inset seal) */
 html.dark .cert-tile {
-  border-color: var(--palette-hairline);
+  background: var(--color-surface);
+  border-color: rgb(255 255 255 / 0.03);
+}
+
+html.dark .cert-tile:hover {
+  border-color: color-mix(in oklab, var(--color-accent) 22%, transparent);
 }
 
 html.dark .client-cell-logo {
   background: var(--palette-logo-plate);
-  border-color: color-mix(in oklab, white 14%, transparent);
-  box-shadow: var(--shadow-neu);
+  border-color: rgb(255 255 255 / 0.06);
+  box-shadow: var(--shadow-neu-sm);
 }
 
 html.dark .client-cell-logo:hover {
-  background: color-mix(in oklab, var(--palette-logo-plate) 94%, var(--color-accent) 6%);
+  background: color-mix(in oklab, var(--palette-logo-plate) 94%, #ef4444 6%);
   box-shadow: var(--shadow-rail-card-hover);
 }
 
@@ -194,17 +227,25 @@ html.dark .client-cell-logo:hover {
   position: relative;
 }
 
-html.dark .cert-seal {
-  background: color-mix(in oklab, var(--color-accent) 18%, var(--palette-graphite-surface));
-  border-color: color-mix(in oklab, var(--color-accent) 28%, transparent);
-}
-
+/* Dashed orbit ring around the icon — same in light and dark */
 .cert-seal::before {
   content: "";
   position: absolute;
   inset: -5px;
   border-radius: inherit;
   border: 1px dashed color-mix(in oklab, var(--color-accent) 42%, transparent);
+  pointer-events: none;
+}
+
+html.dark .cert-seal {
+  color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface));
+  border-color: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  box-shadow: var(--shadow-neu-inset);
+}
+
+html.dark .cert-seal::before {
+  border-color: color-mix(in oklab, var(--color-accent) 48%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

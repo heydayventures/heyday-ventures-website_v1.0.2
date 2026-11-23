@@ -3,8 +3,8 @@
   --ef-accent: var(--color-accent);
   --ef-sky-a: var(--palette-bg);
   --ef-sky-b: var(--palette-bg-secondary);
-  --ef-dot: rgb(20 20 20 / 0.07);
-  --ef-halo: color-mix(in oklab, var(--color-accent) 8%, transparent);
+  --ef-dot: rgb(20 32 44 / 0.07);
+  --ef-halo: color-mix(in oklab, var(--color-secondary) 10%, transparent);
   --ef-struct: #ffffff;
   --ef-edge: #a9afbc;
   --ef-line: #788090;
@@ -21,9 +21,10 @@
   --ef-node-fill: #f3f4f7;
   --ef-window: #e1e4ea;
   --ef-screen: #15161b;
-  --ef-water: #3d8fd6;
-  --ef-data: #5b6474;
-  --ef-data-line: rgb(60 66 80 / 0.28);
+  --ef-water: color-mix(in oklab, var(--palette-secondary) 72%, #3d8fd6);
+  /* Telemetry = steel secondary (energy stays crimson via --ef-accent) */
+  --ef-data: var(--palette-secondary);
+  --ef-data-line: color-mix(in oklab, var(--palette-secondary) 32%, transparent);
   --ef-cloud: #ffffff;
   --ef-cloud-edge: #d3d7df;
   --ef-sun: #e8c56a;
@@ -49,7 +50,7 @@ html.dark .ef {
   --ef-sky-a: var(--palette-bg);
   --ef-sky-b: var(--palette-bg-secondary);
   --ef-dot: rgb(255 255 255 / 0.05);
-  --ef-halo: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  --ef-halo: color-mix(in oklab, var(--color-secondary) 18%, transparent);
   --ef-struct: var(--palette-surface);
   --ef-edge: var(--palette-border);
   --ef-line: color-mix(in oklab, var(--palette-text-muted) 70%, var(--palette-border));
@@ -66,9 +67,9 @@ html.dark .ef {
   --ef-node-fill: var(--palette-graphite-bg);
   --ef-window: var(--palette-surface);
   --ef-screen: #0b0b0e;
-  --ef-water: #5aa9e6;
-  --ef-data: #ffffff;
-  --ef-data-line: rgb(255 255 255 / 0.18);
+  --ef-water: color-mix(in oklab, var(--palette-secondary) 65%, #5aa9e6);
+  --ef-data: var(--palette-secondary-bright);
+  --ef-data-line: color-mix(in oklab, var(--palette-secondary) 38%, transparent);
   --ef-cloud: #2a2b33;
   --ef-cloud-edge: #383a45;
   --ef-sun: #d4b45a;

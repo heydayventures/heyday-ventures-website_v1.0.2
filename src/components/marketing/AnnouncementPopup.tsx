@@ -180,7 +180,7 @@ export function AnnouncementPopup({
             exit={reduce ? undefined : { opacity: 0, x: 12 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "neu-pressable fixed bottom-8 right-0 z-[80] inline-flex h-11 items-center gap-1.5 rounded-l-full rounded-r-none border-r-0 pl-3.5 pr-2.5 transition-[background-color,box-shadow,border-color,color] duration-500",
+              "neu-pressable fixed bottom-6 right-6 z-[80] inline-flex h-11 items-center gap-1.5 rounded-full pl-3.5 pr-3.5 transition-[background-color,box-shadow,border-color,color] duration-500",
               onGlass
                 ? "neu-raised-dark text-white hover:text-white"
                 : "neu-sm text-text-muted hover:text-accent",
