@@ -116,8 +116,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <div className="relative mt-auto w-full">
-      <BackToTopButton />
+    <div className="site-footer-anchor relative mt-auto w-full">
       <footer className="site-footer relative w-full overflow-hidden text-white">
       <div className="site-footer__rule accent-rail" aria-hidden />
       <div
@@ -232,6 +231,7 @@ export function SiteFooter() {
 
         <FooterBrandMark year={year} />
       </footer>
+      <BackToTopButton />
     </div>
   );
 }

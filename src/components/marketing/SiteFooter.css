@@ -22,6 +22,24 @@
 
   background-color: var(--ft-surface);
   color: var(--palette-graphite-text);
+
+  /* Semicircular scoop on the top edge, centred on the back-to-top button.
+     The button is a sibling, so this mask never clips it. The 1.5px feather
+     keeps the curve smooth on 1x and Retina. */
+  -webkit-mask-image: radial-gradient(
+    circle var(--btt-notch-r) at var(--btt-notch-x) 0px,
+    transparent calc(var(--btt-notch-r) - 0.75px),
+    black calc(var(--btt-notch-r) + 0.75px)
+  );
+  mask-image: radial-gradient(
+    circle var(--btt-notch-r) at var(--btt-notch-x) 0px,
+    transparent calc(var(--btt-notch-r) - 0.75px),
+    black calc(var(--btt-notch-r) + 0.75px)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 /* Top accent rail — uses shared .accent-rail (globals) */
@@ -139,115 +157,78 @@
 }
 
 /*
-  Back to top — circular accent badge straddling the footer's top edge.
-  The wrapper is a thin ring, tuned per theme so it stays a deliberate
-  rim on both backgrounds it crosses: a pale surface ring with a soft
-  hairline in light mode, and a lifted graphite ring with a faint light
-  edge in dark mode (a page-black ring would melt into a dark blob).
-  Footer accent hexes are used directly: this badge sits outside
-  <footer>, so the --ft-* tokens scoped to .site-footer do not reach it.
+  Back to top — geometry is shared with the footer mask.
+  --btt-right places the button; --btt-notch-x is that same inset plus
+  half the button, so the scooped edge stays centred on it at every width.
+  The button sits on the seam via top (not transform), so hover/active
+  transforms don't fight the centering. 8px of page shows through the cut.
 */
-.footer-back-to-top {
-  --btt-ring: var(--palette-surface);
-  --btt-ring-edge: rgb(15 28 41 / 0.1);
-  --btt-drop:
-    0 14px 28px rgb(15 28 41 / 0.26),
-    0 3px 8px rgb(15 28 41 / 0.16);
-
-  position: absolute;
-  top: 0;
-  right: clamp(1rem, 2.5vw, 2.25rem);
-  z-index: 30;
-  display: inline-flex;
-  width: 2.75rem;
-  height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(255 255 255 / 0.28);
-  border-radius: 999px;
-  color: #fff;
-  background:
-    radial-gradient(
-      circle at 32% 26%,
-      rgb(255 255 255 / 0.3),
-      transparent 56%
-    ),
-    linear-gradient(
-      145deg,
-      #f43f5e,
-      #e11d48 55%,
-      color-mix(in oklab, #e11d48 78%, black)
-    );
-  box-shadow:
-    0 0 0 4px var(--btt-ring),
-    0 0 0 5px var(--btt-ring-edge),
-    var(--btt-drop),
-    inset 0 1px 0 rgb(255 255 255 / 0.42),
-    inset 0 -3px 7px rgb(0 0 0 / 0.22);
-  transform: translateY(-50%);
-  cursor: pointer;
-  transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease;
-}
-
-html.dark .footer-back-to-top {
-  --btt-ring: #1e2530;
-  --btt-ring-edge: rgb(255 255 255 / 0.09);
-  --btt-drop:
-    0 16px 32px rgb(0 0 0 / 0.52),
-    0 3px 9px rgb(0 0 0 / 0.42);
+.site-footer-anchor {
+  --btt-size: 2.75rem;
+  --btt-right: clamp(1rem, 2.5vw, 2.25rem);
+  --btt-notch-r: calc(var(--btt-size) / 2 + 8px);
+  --btt-notch-x: calc(100% - var(--btt-right) - var(--btt-size) / 2);
 }
 
 @media (min-width: 40rem) {
-  .footer-back-to-top {
-    width: 3rem;
-    height: 3rem;
+  .site-footer-anchor {
+    --btt-size: 3rem;
   }
 }
 
-.footer-back-to-top svg {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.footer-back-to-top {
+  position: absolute;
+  top: calc(var(--btt-size) / -2);
+  right: var(--btt-right);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--btt-size);
+  height: var(--btt-size);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+  box-shadow:
+    0 6px 16px rgba(190, 18, 60, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .footer-back-to-top:hover {
-  --btt-drop:
-    0 20px 36px rgb(15 28 41 / 0.3),
-    0 5px 12px rgb(15 28 41 / 0.18);
-  transform: translateY(calc(-50% - 3px));
-}
-
-html.dark .footer-back-to-top:hover {
-  --btt-drop:
-    0 22px 40px rgb(0 0 0 / 0.58),
-    0 5px 12px rgb(0 0 0 / 0.46);
-}
-
-.footer-back-to-top:hover svg {
   transform: translateY(-2px);
+  background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+  box-shadow:
+    0 8px 20px rgba(190, 18, 60, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
 .footer-back-to-top:active {
-  transform: translateY(-50%) scale(0.94);
+  transform: translateY(0) scale(0.95);
+  box-shadow:
+    0 3px 8px rgba(190, 18, 60, 0.3),
+    inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .footer-back-to-top:focus-visible {
-  outline: 2px solid #f43f5e;
-  /* Outside the wrapper ring, so the ring stays visible inside it */
-  outline-offset: 7px;
+  outline: 2px solid var(--palette-accent, #e11d48);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-back-to-top,
-  .footer-back-to-top svg {
-    transition: none;
+  .footer-back-to-top {
+    transition:
+      background 180ms ease,
+      box-shadow 180ms ease;
   }
 
-  .footer-back-to-top:hover {
-    transform: translateY(-50%);
-  }
-
-  .footer-back-to-top:hover svg {
+  .footer-back-to-top:hover,
+  .footer-back-to-top:active {
     transform: none;
   }
 }
