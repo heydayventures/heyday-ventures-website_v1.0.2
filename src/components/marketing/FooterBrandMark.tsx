@@ -13,7 +13,7 @@ const LEGAL_LINKS = [
 /** Settled glyph color — matches reference (white particle mesh). */
 const PARTICLE_BASE = "#F3F7FB";
 /** Motion / gather heat — brand crimson highlights (e.g. residual glow on letters). */
-const FALLBACK_ACCENT = "#c8102e";
+const FALLBACK_ACCENT = "#e11d48";
 
 type FooterBrandMarkProps = {
   year: number;

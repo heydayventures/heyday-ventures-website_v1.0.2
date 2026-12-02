@@ -176,7 +176,7 @@ export function CookieConsentBanner() {
           >
             <div
               aria-hidden
-              className="h-1 w-full bg-gradient-to-r from-accent via-[#e23a52] to-accent"
+              className="h-1 w-full bg-gradient-to-r from-accent via-accent-hover to-accent"
             />
             <div className="px-[clamp(1rem,2.5vw,1.75rem)] py-5 sm:py-6">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-10">

@@ -217,6 +217,54 @@ function posterFromVideoSrc(src = '') {
   return path.replace(/\.(mp4|webm|mov|m4v)$/i, '-poster.jpg');
 }
 
+/**
+ * True when a still has blurred letterbox bars on the top and the bottom.
+ * A real sky is smooth on its own, so the top edge is not enough — the
+ * ground has to be flat as well. Calm horizons stay above the bottom cut.
+ */
+function stillHasEdgeBars(img) {
+  try {
+    const w = img.naturalWidth || img.width || 0;
+    const h = img.naturalHeight || img.height || 0;
+    if (w < 32 || h < 32) return false;
+    const band = Math.max(4, Math.round(h * 0.08));
+    const dw = 180;
+    const canvas = document.createElement('canvas');
+    canvas.width = dw;
+    canvas.height = band * 3;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return false;
+    const midY = Math.round((h - band) / 2);
+    ctx.drawImage(img, 0, 0, w, band, 0, 0, dw, band);
+    ctx.drawImage(img, 0, midY, w, band, 0, band, dw, band);
+    ctx.drawImage(img, 0, h - band, w, band, 0, band * 2, dw, band);
+    const { data } = ctx.getImageData(0, 0, dw, band * 3);
+    const energy = (y0, y1) => {
+      let sum = 0;
+      let n = 0;
+      for (let y = y0; y < y1; y += 2) {
+        const row = y * dw * 4;
+        for (let x = 0; x < dw - 2; x += 2) {
+          const i = row + x * 4;
+          const j = i + 8;
+          sum +=
+            Math.abs(data[i] - data[j]) +
+            Math.abs(data[i + 1] - data[j + 1]) +
+            Math.abs(data[i + 2] - data[j + 2]);
+          n += 1;
+        }
+      }
+      return n ? sum / n : 0;
+    };
+    const top = energy(0, band);
+    const mid = energy(band, band * 2);
+    const bot = energy(band * 2, band * 3);
+    return mid >= 6 && top < mid * 0.45 && bot < mid * 0.28;
+  } catch {
+    return false;
+  }
+}
+
 function hexToRgb(hex) {
   let h = (hex || '#000000').replace('#', '');
   if (h.length === 3) {
@@ -244,6 +292,9 @@ class MorphEngine {
     this.dragDir = 0;
     this.shownIndex = startIndex;
     this.tween = null;
+    /** Decoded stills, filled as each slide's file arrives. Same path for every index. */
+    this.readyMedia = this.items.map(() => null);
+    this.fetchMedia();
 
     // Full-screen triangle — MSAA buys nothing and costs fill-rate.
     this.renderer = new Renderer({
@@ -326,8 +377,69 @@ class MorphEngine {
     this.resize();
 
     this.boundLoop = this.loop.bind(this);
-    this.loadTextures();
+    this.mountReadyMedia();
     this.start();
+  }
+
+  /**
+   * Start every slide's download immediately, before the GL context exists.
+   * Posters and stills share one path; nothing waits on the visible slide.
+   */
+  fetchMedia() {
+    this.items.forEach((item, index) => {
+      const src = item.image;
+      const kind = this.mediaKind(src);
+      const poster = kind === 'video' ? item.poster || posterFromVideoSrc(src) : null;
+      if (kind === 'video' && !poster) {
+        this.readyMedia[index] = { kind, src };
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const url = poster || src;
+      img.onload = () => {
+        if (this.destroyed) return;
+        this.readyMedia[index] = {
+          kind,
+          src,
+          image: img,
+          width: img.naturalWidth || 1,
+          height: img.naturalHeight || 1
+        };
+        this.mountSlide(index);
+      };
+      img.onerror = () => {
+        if (this.destroyed) return;
+        this.readyMedia[index] = { kind, src };
+        this.mountSlide(index);
+      };
+      img.src = url;
+    });
+  }
+
+  mountReadyMedia() {
+    this.readyMedia.forEach((_, index) => this.mountSlide(index));
+  }
+
+  mountSlide(index) {
+    if (!this.program || this.destroyed) return;
+    const ready = this.readyMedia[index];
+    if (!ready || ready.mounted) return;
+    ready.mounted = true;
+    // A letterboxed poster is a different picture than the video frame.
+    // Cover math will not hide bars that are baked into the still, so keep
+    // the slide on the flat clear color until the first real frame.
+    const hideStill = ready.kind === 'video' && ready.image && stillHasEdgeBars(ready.image);
+    if (ready.image && !hideStill) {
+      this.applyTexture(
+        index,
+        ready.image,
+        ready.width,
+        ready.height,
+        ready.kind === 'gif'
+      );
+    }
+    if (ready.kind === 'video') this.loadVideoSlide(index, ready.src);
   }
 
   mediaKind(src = '') {
@@ -415,10 +527,8 @@ class MorphEngine {
     this.videoPending[index] = true;
     this.frameDirty[index] = false;
     this.lastVideoTime[index] = -1;
-    if (video.videoWidth > 1 && video.videoHeight > 1) {
-      this.sizes[index] = [video.videoWidth, video.videoHeight];
-      this.bindSlide(index);
-    }
+    // Keep the still's cover size until the first frame is uploaded.
+    // Changing uCurrentSize first would re-crop the poster for a frame.
     this.startVideoFramePump(index, video);
     if (index === this.current || index === this.nextIndex) {
       this.syncMediaPlayback();
@@ -459,7 +569,7 @@ class MorphEngine {
     });
   }
 
-  loadVideoSlide(index, src, done) {
+  loadVideoSlide(index, src) {
     const video = document.createElement('video');
     video.crossOrigin = 'anonymous';
     video.muted = true;
@@ -470,11 +580,6 @@ class MorphEngine {
     video.setAttribute('playsinline', '');
     video.setAttribute('webkit-playsinline', '');
     let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      done();
-    };
     const onReady = () => {
       if (settled || this.destroyed) return;
       if (video.videoWidth < 2 || video.readyState < 2) return;
@@ -483,80 +588,19 @@ class MorphEngine {
       video.removeEventListener('canplay', onReady);
       video.removeEventListener('playing', onReady);
       this.attachVideo(index, video);
-      done();
     };
     video.addEventListener('loadeddata', onReady);
     video.addEventListener('canplay', onReady);
     video.addEventListener('playing', onReady);
-    video.addEventListener('error', finish, { once: true });
+    video.addEventListener(
+      'error',
+      () => {
+        settled = true;
+      },
+      { once: true }
+    );
     video.src = src;
     video.load();
-    if (index === this.current) video.play().catch(() => {});
-  }
-
-  /** Load the visible slide first, then the rest once it has decoded. */
-  loadTextures() {
-    const order = [
-      this.current,
-      ...this.items.map((_, i) => i).filter(i => i !== this.current)
-    ];
-    const loadAt = cursor => {
-      if (cursor >= order.length || this.destroyed) return;
-      const index = order[cursor];
-      const item = this.items[index];
-      const src = item.image;
-      const kind = this.mediaKind(src);
-      const next = () => {
-        if (cursor === 0 && 'requestIdleCallback' in window) {
-          window.requestIdleCallback(() => loadAt(cursor + 1), { timeout: 1500 });
-        } else {
-          loadAt(cursor + 1);
-        }
-      };
-
-      if (kind === 'video') {
-        const poster = item.poster || posterFromVideoSrc(src);
-        const startVideo = () => this.loadVideoSlide(index, src, next);
-        if (!poster) {
-          startVideo();
-          return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.decoding = 'async';
-        img.onload = () => {
-          if (this.destroyed) return;
-          this.applyTexture(
-            index,
-            img,
-            img.naturalWidth || 1,
-            img.naturalHeight || 1,
-            false
-          );
-          startVideo();
-        };
-        img.onerror = startVideo;
-        img.src = poster;
-        return;
-      }
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.decoding = 'async';
-      img.src = src;
-      img.onload = () => {
-        this.applyTexture(
-          index,
-          img,
-          img.naturalWidth || 1,
-          img.naturalHeight || 1,
-          kind === 'gif'
-        );
-        next();
-      };
-      img.onerror = next;
-    };
-    loadAt(0);
   }
 
   start() {

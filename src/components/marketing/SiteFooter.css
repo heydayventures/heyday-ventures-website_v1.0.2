@@ -3,7 +3,9 @@
   Tokens come from --palette-graphite-* so brand colors stay centralized.
 */
 .site-footer {
-  --ft-surface: #16191e;
+  --ft-surface: var(--palette-graphite-surface);
+  --ft-accent: #e11d48;
+  --ft-accent-hover: #f43f5e;
   /* Soft-UI pair — same dual-tone as dark page neu */
   --ft-neu-shadow: #0c0e11;
   --ft-neu-highlight: #20242b;
@@ -124,7 +126,7 @@
   height: clamp(6.5rem, 12vw, 14rem);
   /* Settled particles are white; crimson is motion heat via highlightColor */
   color: #F3F7FB;
-  --particle-accent: var(--palette-accent, #c8102e);
+  --particle-accent: var(--palette-accent, #e11d48);
   /* Avoid clipping particle radius / glow on the end letter. */
   overflow: visible;
 }
@@ -133,6 +135,120 @@
   .site-footer__particles {
     min-height: 5.5rem;
     height: 5.5rem;
+  }
+}
+
+/*
+  Back to top — circular accent badge straddling the footer's top edge.
+  The wrapper is a thin ring, tuned per theme so it stays a deliberate
+  rim on both backgrounds it crosses: a pale surface ring with a soft
+  hairline in light mode, and a lifted graphite ring with a faint light
+  edge in dark mode (a page-black ring would melt into a dark blob).
+  Footer accent hexes are used directly: this badge sits outside
+  <footer>, so the --ft-* tokens scoped to .site-footer do not reach it.
+*/
+.footer-back-to-top {
+  --btt-ring: var(--palette-surface);
+  --btt-ring-edge: rgb(15 28 41 / 0.1);
+  --btt-drop:
+    0 14px 28px rgb(15 28 41 / 0.26),
+    0 3px 8px rgb(15 28 41 / 0.16);
+
+  position: absolute;
+  top: 0;
+  right: clamp(1rem, 2.5vw, 2.25rem);
+  z-index: 30;
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  color: #fff;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      rgb(255 255 255 / 0.3),
+      transparent 56%
+    ),
+    linear-gradient(
+      145deg,
+      #f43f5e,
+      #e11d48 55%,
+      color-mix(in oklab, #e11d48 78%, black)
+    );
+  box-shadow:
+    0 0 0 4px var(--btt-ring),
+    0 0 0 5px var(--btt-ring-edge),
+    var(--btt-drop),
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 -3px 7px rgb(0 0 0 / 0.22);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
+}
+
+html.dark .footer-back-to-top {
+  --btt-ring: #1e2530;
+  --btt-ring-edge: rgb(255 255 255 / 0.09);
+  --btt-drop:
+    0 16px 32px rgb(0 0 0 / 0.52),
+    0 3px 9px rgb(0 0 0 / 0.42);
+}
+
+@media (min-width: 40rem) {
+  .footer-back-to-top {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+.footer-back-to-top svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-back-to-top:hover {
+  --btt-drop:
+    0 20px 36px rgb(15 28 41 / 0.3),
+    0 5px 12px rgb(15 28 41 / 0.18);
+  transform: translateY(calc(-50% - 3px));
+}
+
+html.dark .footer-back-to-top:hover {
+  --btt-drop:
+    0 22px 40px rgb(0 0 0 / 0.58),
+    0 5px 12px rgb(0 0 0 / 0.46);
+}
+
+.footer-back-to-top:hover svg {
+  transform: translateY(-2px);
+}
+
+.footer-back-to-top:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.footer-back-to-top:focus-visible {
+  outline: 2px solid #f43f5e;
+  /* Outside the wrapper ring, so the ring stays visible inside it */
+  outline-offset: 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-back-to-top,
+  .footer-back-to-top svg {
+    transition: none;
+  }
+
+  .footer-back-to-top:hover {
+    transform: translateY(-50%);
+  }
+
+  .footer-back-to-top:hover svg {
+    transform: none;
   }
 }
 
@@ -162,7 +278,7 @@
 
 /* Interactive raised control: presses inward on hover/active */
 .footer-neu-btn {
-  color: #f43f5e;
+  color: var(--ft-accent-hover);
   background: var(--ft-surface);
   border: 1px solid var(--ft-hairline);
   box-shadow: var(--ft-raised);
@@ -173,7 +289,7 @@
 }
 
 .footer-neu-btn:hover {
-  color: #fb7185;
+  color: color-mix(in oklab, var(--ft-accent-hover) 62%, white);
   box-shadow: var(--ft-raised-hover);
   transform: scale(0.98);
 }

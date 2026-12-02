@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import type { MouseEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import {
@@ -18,25 +18,14 @@ export function ThemeToggle({
 }) {
   const { theme, toggleTheme, ready } = useTheme();
   const reduce = useReducedMotion();
-  const btnRef = useRef<HTMLButtonElement>(null);
   const isDark = theme === "dark";
 
-  function onToggle() {
-    const el = btnRef.current;
-    if (!el) {
-      toggleTheme();
-      return;
-    }
-    const rect = el.getBoundingClientRect();
-    toggleTheme({
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-    });
+  function onToggle(e: MouseEvent<HTMLButtonElement>) {
+    toggleTheme(e.currentTarget);
   }
 
   return (
     <button
-      ref={btnRef}
       type="button"
       onClick={onToggle}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
@@ -67,7 +56,7 @@ export function ThemeToggle({
                   : { opacity: 0, scale: 0.88, rotate: 16 }
               }
               transition={{
-                duration: 0.7,
+                duration: 0.4,
                 ease: [0.45, 0.05, 0.25, 1],
               }}
             >
@@ -89,7 +78,7 @@ export function ThemeToggle({
                   : { opacity: 0, scale: 0.88, rotate: -16 }
               }
               transition={{
-                duration: 0.7,
+                duration: 0.4,
                 ease: [0.45, 0.05, 0.25, 1],
               }}
             >

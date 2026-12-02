@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { BackToTopButton } from "@/components/marketing/BackToTopButton";
 import { FooterBrandMark } from "@/components/marketing/FooterBrandMark";
 import "./SiteFooter.css";
 
 const COMPANY_LINKS = [
   { href: "/about", label: "About Us" },
   { href: "/careers", label: "Careers" },
-  { href: "/downloads", label: "Resource library" },
   { href: "/news", label: "News" },
   { href: "/blogs", label: "Blogs" },
-  { href: "/contact", label: "Contact us" },
 ] as const;
 
 const SOLUTION_LINKS = [
@@ -24,7 +23,7 @@ const SOLUTION_LINKS = [
 ] as const;
 
 const HQ_ADDRESS =
-  "31/25 - 31/30 | 33rd Floor, Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh - 201301 | India";
+  "33rd Floor, Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh - 201301 | India";
 
 const HQ_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   "Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301, India",
@@ -83,7 +82,7 @@ function FooterSocial({
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="footer-neu-btn inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:text-accent"
+      className="footer-neu-btn inline-flex size-10 items-center justify-center rounded-full text-white/70"
     >
       {children}
     </a>
@@ -117,7 +116,9 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="site-footer relative mt-auto w-full overflow-hidden text-white">
+    <div className="relative mt-auto w-full">
+      <BackToTopButton />
+      <footer className="site-footer relative w-full overflow-hidden text-white">
       <div className="site-footer__rule accent-rail" aria-hidden />
       <div
         aria-hidden
@@ -132,7 +133,7 @@ export function SiteFooter() {
         */}
         <div className="grid gap-7 md:grid-cols-2 md:gap-x-8 md:gap-y-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)_minmax(0,0.65fr)_minmax(0,1.7fr)] lg:gap-8">
           <div className="min-w-0 md:max-w-none">
-            <p className="type-kicker text-[11px] text-accent">
+            <p className="type-kicker text-[11px] text-[var(--ft-accent-hover)]">
               Our technology. Your success.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-white/60 lg:text-[0.9375rem]">
@@ -180,7 +181,7 @@ export function SiteFooter() {
                       <MapPin size={14} />
                     </span>
                     <span>
-                      <span className="mb-0.5 block type-kicker text-[10px] text-[#f43f5e]">
+                      <span className="mb-0.5 block type-kicker text-[10px] text-[var(--ft-accent-hover)]">
                         Headquarters
                       </span>
                       {HQ_ADDRESS}
@@ -196,7 +197,7 @@ export function SiteFooter() {
                       <Mail size={14} />
                     </span>
                     <span className="min-w-0">
-                      <span className="mb-0.5 block type-kicker text-[10px] text-[#f43f5e]">
+                      <span className="mb-0.5 block type-kicker text-[10px] text-[var(--ft-accent-hover)]">
                         Email
                       </span>
                       <span className="break-all font-medium text-white/85">
@@ -216,7 +217,7 @@ export function SiteFooter() {
                       <Phone size={14} />
                     </span>
                     <span>
-                      <span className="mb-0.5 block type-kicker text-[10px] text-[#f43f5e]">
+                      <span className="mb-0.5 block type-kicker text-[10px] text-[var(--ft-accent-hover)]">
                         Toll free
                       </span>
                       <span className="font-medium text-white/85">{TOLL_FREE}</span>
@@ -229,7 +230,8 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <FooterBrandMark year={year} />
-    </footer>
+        <FooterBrandMark year={year} />
+      </footer>
+    </div>
   );
 }

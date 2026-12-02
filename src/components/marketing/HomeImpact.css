@@ -208,7 +208,7 @@ html.dark .client-cell-logo {
 }
 
 html.dark .client-cell-logo:hover {
-  background: color-mix(in oklab, var(--palette-logo-plate) 94%, #ef4444 6%);
+  background: color-mix(in oklab, var(--palette-logo-plate) 94%, var(--palette-accent) 6%);
   box-shadow: var(--shadow-rail-card-hover);
 }
 

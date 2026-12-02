@@ -1,15 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-
-const MorphSlider = dynamic(() => import("@/components/MorphSlider"), {
-  ssr: false,
-  loading: () => <div className="absolute inset-0 bg-bg" aria-hidden />,
-});
+import MorphSlider from "@/components/MorphSlider";
 
 type HeroSlide = {
   image: string;
@@ -24,7 +19,7 @@ type HeroSlide = {
 const SLIDE_MEDIA = [
   {
     image: "/hero/hero-weather.mp4?v=17",
-    poster: "/hero/hero-weather-poster.jpg?v=17",
+    poster: "/hero/hero-weather-poster.jpg?v=18",
     // Mast sits slightly right/high — bias cover so sensors aren't clipped.
     coverFocus: [0.54, 0.42] as [number, number],
   },

@@ -241,7 +241,7 @@ html.dark .admin-login__logo--dark {
 }
 
 html.dark .admin-login__error {
-  color: color-mix(in oklab, #fecdd3 70%, white);
+  color: color-mix(in oklab, var(--palette-accent-ink) 70%, white);
 }
 
 .admin-login__submit {

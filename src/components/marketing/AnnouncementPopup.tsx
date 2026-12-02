@@ -108,7 +108,7 @@ export function AnnouncementPopup({
           >
             <div
               aria-hidden
-              className="h-1.5 w-full bg-gradient-to-r from-accent via-[#e23a52] to-accent"
+              className="h-1.5 w-full bg-gradient-to-r from-accent via-accent-hover to-accent"
             />
             <div className="relative p-4 pt-3">
               <button

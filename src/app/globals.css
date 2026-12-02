@@ -7,34 +7,34 @@
 
 /*
   ── Brand palettes (single source of truth) ─────────────────────────────
-  Cool Blue Mist  = light
-  Graphite Crimson = dark
+  Crisp Slate Mist = light
+  Deep Carbon Crimson = dark
   Crimson = brand signal (CTA / kicker / active)
   Steel cyan = engineering secondary (telemetry / data / cool wash)
   Change these; --color-* / shadows below follow automatically.
 */
 :root {
-  /* Cool Blue Mist — deeper elevated bands for clearer section rhythm */
-  --palette-bg: #eef4fa;
-  --palette-bg-secondary: #e0ebf4;
-  /* Soft mist-white (not pure #fff) so dual-tone neu shadows can read */
-  --palette-surface: #f6f9fc;
-  --palette-navbar: #f6f9fc;
-  --palette-text: #142433;
-  --palette-text-muted: #5a6d82;
-  --palette-text-subtle: #8494a6;
-  --palette-border: #d2dee9;
+  /* Crisp Slate Mist — deeper bands for section rhythm, lifted plate */
+  --palette-bg: #e8eff6;
+  --palette-bg-secondary: #dce6f0;
+  /* Soft plate (not pure #fff) so dual-tone neu shadows can read */
+  --palette-surface: #f7fafd;
+  --palette-navbar: #f7fafd;
+  --palette-text: #0f1c29;
+  --palette-text-muted: #52657a;
+  --palette-text-subtle: #6a7d92;
+  --palette-border: #d3deea;
 
   /* Crimson ladder: ink → base → hover → bright (+ muted wash) */
-  --palette-accent-ink: #9f0d24;
-  --palette-accent: #c8102e;
+  --palette-accent-ink: #9f1239;
+  --palette-accent: #be123c;
   --palette-accent-hover: #e11d48;
   --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 52%, white);
   --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 12%, transparent);
 
   /* Steel cyan — data / telemetry / cool atmosphere */
-  --palette-secondary: #2f7a96;
-  --palette-secondary-hover: #3d92b0;
+  --palette-secondary: #236b8e;
+  --palette-secondary-hover: #3d8eb0;
   --palette-secondary-bright: color-mix(in oklab, var(--palette-secondary-hover) 48%, white);
   --palette-secondary-muted: color-mix(in oklab, var(--palette-secondary) 14%, transparent);
 
@@ -44,22 +44,22 @@
   --palette-info: var(--palette-secondary);
 
   /* Derived chrome */
-  --palette-hairline: color-mix(in oklab, var(--palette-text) 10%, transparent);
+  --palette-hairline: rgba(15, 28, 41, 0.08);
   --palette-neu-light: #ffffff;
   --palette-neu-dark: color-mix(in oklab, #2a4058 20%, var(--palette-bg-secondary));
   /*
-    Soft-UI pair tuned to Cool Blue Mist:
+    Soft-UI pair tuned to Crisp Slate Mist:
     sink = steel-slate into the mist ground, lift = bright plate highlight.
   */
   --palette-neu-shadow: color-mix(in oklab, #4a6782 36%, transparent);
   --palette-neu-highlight: #ffffff;
 
-  /* Always-on graphite chrome (footer / over-photo glass) — cool cast */
-  --palette-graphite-bg: #14181c;
-  --palette-graphite-secondary: #1a2128;
-  --palette-graphite-surface: #232a32;
-  --palette-graphite-navbar: #1c2228;
-  --palette-graphite-border: #343d48;
+  /* Always-on graphite chrome (footer / over-photo glass) — Deep Carbon */
+  --palette-graphite-bg: #0d1015;
+  --palette-graphite-secondary: #12161c;
+  --palette-graphite-surface: #161b22;
+  --palette-graphite-navbar: #161b22;
+  --palette-graphite-border: rgba(255, 255, 255, 0.08);
   --palette-graphite-text: #f4f4f5;
 
   /* Light plate for dark marks (client logos stay readable in both themes) */
@@ -89,26 +89,29 @@
 html.dark {
   /*
     Mirror light Soft-UI: cooler ground vs slightly lifted plate so the
-    floating header / raised chrome can read (same relationship as mist vs #f6f9fc).
+    floating header / raised chrome can read (same relationship as mist vs #f7fafd).
   */
-  --palette-bg: #12151a;
-  --palette-bg-secondary: #16191e;
-  --palette-surface: #1a1e24;
-  --palette-navbar: #1a1e24;
-  --palette-text: #f8fafc;
-  --palette-text-muted: #94a3b8;
-  --palette-text-subtle: #7b8798;
+  --palette-bg: #0d1015;
+  --palette-bg-secondary: #12161c;
+  --palette-surface: #161b22;
+  --palette-navbar: #161b22;
+  --palette-text: #e6edf3;
+  --palette-text-muted: #8b98a9;
+  --palette-text-subtle: #7d8da0;
   --palette-border: rgb(255 255 255 / 0.06);
 
-  /* Brighter rose on dark so kickers / icons stay legible in recessed wells */
-  --palette-accent-ink: #fda4af;
-  --palette-accent: #ef4444;
-  --palette-accent-hover: #f87171;
-  --palette-accent-bright: #fb7185;
-  --palette-accent-muted: color-mix(in oklab, #ef4444 18%, transparent);
+  /*
+    Ink stays a light rose: #e11d48 on #0d1015 is about 4.1:1, under 4.5:1
+    for small text. Filled CTAs keep the base accent (white on it is about 4.7:1).
+  */
+  --palette-accent-ink: #fecdd3;
+  --palette-accent: #e11d48;
+  --palette-accent-hover: #f43f5e;
+  --palette-accent-bright: color-mix(in oklab, var(--palette-accent-hover) 62%, white);
+  --palette-accent-muted: color-mix(in oklab, var(--palette-accent) 18%, transparent);
 
-  --palette-secondary: #4aa3c2;
-  --palette-secondary-hover: #6bb8d4;
+  --palette-secondary: #3b9ec2;
+  --palette-secondary-hover: #5eb6d4;
   --palette-secondary-bright: color-mix(in oklab, var(--palette-secondary-hover) 40%, white);
   --palette-secondary-muted: color-mix(in oklab, var(--palette-secondary) 18%, transparent);
 
@@ -116,7 +119,7 @@ html.dark {
   --palette-warning: #d9a03a;
   --palette-info: var(--palette-secondary);
 
-  --palette-hairline: rgb(255 255 255 / 0.03);
+  --palette-hairline: rgba(255, 255, 255, 0.08);
   --palette-neu-light: #2a3038;
   --palette-neu-dark: #050608;
   /* Soft dual-tone — translucent like light, not hard solid blocks */
@@ -124,11 +127,11 @@ html.dark {
   --palette-neu-highlight: color-mix(in oklab, #2a3038 55%, transparent);
 
   /* Footer glass still uses graphite; Soft-UI mid-page uses surface above */
-  --palette-graphite-bg: #12151a;
-  --palette-graphite-secondary: #16191e;
-  --palette-graphite-surface: #1a1e24;
-  --palette-graphite-navbar: #1a1e24;
-  --palette-graphite-border: rgb(255 255 255 / 0.06);
+  --palette-graphite-bg: #0d1015;
+  --palette-graphite-secondary: #12161c;
+  --palette-graphite-surface: #161b22;
+  --palette-graphite-navbar: #161b22;
+  --palette-graphite-border: rgba(255, 255, 255, 0.08);
 }
 
 @theme {
@@ -408,6 +411,8 @@ html.theme-revealing {
   html {
     color-scheme: light;
     scroll-behavior: smooth;
+    /* clip avoids a hidden root scrollport; leave overflow-y alone */
+    overflow-x: clip;
   }
 
   html.dark {
@@ -460,9 +465,9 @@ html.theme-revealing {
       -8px -9px 18px var(--palette-neu-highlight),
       inset 0 1px 0 color-mix(in oklab, white 11%, transparent);
     --shadow-accent:
-      0 6px 18px color-mix(in oklab, #be123c 42%, transparent);
+      0 6px 18px color-mix(in oklab, var(--palette-accent) 42%, transparent);
     --shadow-accent-hover:
-      0 8px 22px color-mix(in oklab, #e11d48 48%, transparent);
+      0 8px 22px color-mix(in oklab, var(--palette-accent-hover) 48%, transparent);
   }
 
   /* Sticky header clearance for in-page anchors / section tops */
@@ -570,21 +575,34 @@ body {
     border: 1px solid transparent;
   }
 
-  /* Header controls (search, theme, menu) on the Soft-UI capsule */
+  /* Header controls on the Soft-UI capsule — specular plate */
   .neu-chrome {
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-chrome-sm);
-    border: 1px solid transparent;
+    background: linear-gradient(145deg, #f8fafd, #e4ecf4);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow:
+      8px 10px 22px rgba(42, 64, 88, 0.16),
+      2px 3px 5px rgba(42, 64, 88, 0.14),
+      -5px -6px 14px rgba(255, 255, 255, 0.92),
+      inset 1px 1px 1px rgba(255, 255, 255, 0.95);
   }
 
+  .neu-chrome:focus-visible {
+    outline: 2px solid var(--palette-accent);
+    outline-offset: 3px;
+  }
+
+  /* Glass pill over hero media and the graphite footer */
   .neu-raised-dark {
-    background: color-mix(in oklab, white 6%, transparent);
-    border: 1px solid color-mix(in oklab, white 24%, transparent);
-    box-shadow:
-      0 4px 12px color-mix(in oklab, black 28%, transparent),
-      inset 0 1px 0 color-mix(in oklab, white 12%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .neu-raised-dark:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.92);
+    outline-offset: 3px;
   }
 
   .neu-inset {
@@ -612,25 +630,41 @@ body {
   html.dark .neu-raised,
   html.dark .neu-rail-card,
   html.dark .neu-bar,
-  html.dark .neu-chrome,
   html.dark .neu-inset,
   html.dark .neu-panel {
     border-color: rgb(255 255 255 / 0.03);
   }
 
+  html.dark .neu-chrome {
+    background: linear-gradient(145deg, #1e242d, #151920);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.45),
+      -2px -2px 6px rgba(255, 255, 255, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
   /* CTA Soft-UI on dark: rose gradient + inner top highlight */
   html.dark .neu-cta {
-    background: linear-gradient(180deg, #e11d48 0%, #be123c 100%);
+    background: linear-gradient(
+      180deg,
+      var(--palette-accent) 0%,
+      color-mix(in oklab, var(--palette-accent) 78%, black) 100%
+    );
     border: 1px solid rgb(255 255 255 / 0.08);
     box-shadow:
-      0 6px 18px color-mix(in oklab, #be123c 40%, transparent),
+      0 6px 18px color-mix(in oklab, var(--palette-accent) 40%, transparent),
       inset 0 1px 1px rgb(255 255 255 / 0.25);
   }
 
   html.dark .neu-cta:hover {
-    background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+    background: linear-gradient(
+      180deg,
+      var(--palette-accent-hover) 0%,
+      var(--palette-accent) 100%
+    );
     box-shadow:
-      0 8px 22px color-mix(in oklab, #e11d48 48%, transparent),
+      0 8px 22px color-mix(in oklab, var(--palette-accent-hover) 48%, transparent),
       inset 0 1px 1px rgb(255 255 255 / 0.28);
   }
 
@@ -642,7 +676,7 @@ body {
 
   html.dark .neu-nav-active {
     background-color: var(--color-surface);
-    color: #f87171;
+    color: var(--palette-accent-hover);
     border-color: transparent;
     box-shadow: var(--shadow-neu-sm);
   }
@@ -715,6 +749,36 @@ body {
     background-color: color-mix(in oklab, black 12%, var(--color-surface));
   }
 
+  /* Recessed plate — wins over the generic pressable inset */
+  .neu-chrome:active,
+  .neu-pressable.neu-chrome:active {
+    background: linear-gradient(145deg, #e4ecf4, #f8fafd);
+    box-shadow:
+      inset 4px 4px 8px rgba(42, 64, 88, 0.22),
+      inset -3px -3px 6px rgba(255, 255, 255, 0.85);
+    transform: scale(0.96);
+  }
+
+  html.dark .neu-chrome:active,
+  html.dark .neu-pressable.neu-chrome:active {
+    background: linear-gradient(145deg, #151920, #1e242d);
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow:
+      inset 4px 4px 10px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transform: scale(0.96);
+  }
+
+  /* Glass recess — no outer drop shadow and no Soft-UI inset token */
+  .neu-raised-dark:active,
+  .neu-pressable.neu-raised-dark:active,
+  html.dark .neu-raised-dark:active,
+  html.dark .neu-pressable.neu-raised-dark:active {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+    transform: scale(0.96);
+  }
+
   .thin-scroll {
     scrollbar-width: thin;
   }
@@ -722,6 +786,15 @@ body {
   .thin-scroll::-webkit-scrollbar {
     width: 4px;
   }
+}
+
+/*
+  Tailwind's utility pipeline drops backdrop-filter inside @layer utilities.
+  Keep the glass blur here so it still reaches the browser, with the prefix.
+*/
+.neu-raised-dark {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 /* Motion — CSS-only so SSR content paints before hydration */

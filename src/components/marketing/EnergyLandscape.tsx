@@ -412,8 +412,8 @@ export function EnergyLandscape() {
                 <stop offset="1" className="ef-stop-panel-b" />
               </linearGradient>
               <linearGradient id="ef-brand" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#c00d1a" />
-                <stop offset="1" stopColor="#ff3b45" />
+                <stop offset="0" stopColor="var(--palette-accent)" />
+                <stop offset="1" stopColor="var(--palette-accent-hover)" />
               </linearGradient>
               <linearGradient id="ef-beam" x1="0" y1="1" x2="0" y2="0">
                 <stop offset="0" className="ef-stop-beam" />

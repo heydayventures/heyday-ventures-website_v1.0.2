@@ -10,24 +10,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { flushSync } from "react-dom";
 
 export type Theme = "light" | "dark";
-
-export type ThemeToggleOrigin = { x: number; y: number };
 
 type ThemeContextValue = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
-  toggleTheme: (origin?: ThemeToggleOrigin) => void;
+  toggleTheme: (source?: HTMLElement) => void;
   ready: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "heyday-theme";
-/* Long, even wipe so the theme change eases in instead of popping. */
-const REVEAL_MS = 1600;
+const REVEAL_MS = 1250;
+const REVEAL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -35,10 +32,17 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = theme;
 }
 
-function revealRadius(x: number, y: number) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  return Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+function revealGeometry(el: HTMLElement) {
+  const rect = el.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const vw = Math.max(window.innerWidth, vv?.width ?? 0);
+  const vh = Math.max(window.innerHeight, vv?.height ?? 0);
+  const end = Math.ceil(
+    Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)),
+  );
+  return { x, y, end };
 }
 
 function supportsViewTransition() {
@@ -66,10 +70,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const commitTheme = useCallback((next: Theme) => {
     themeRef.current = next;
-    flushSync(() => {
-      setThemeState(next);
-      applyTheme(next);
-    });
+    applyTheme(next);
+    setThemeState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
   }, []);
 
@@ -81,82 +83,59 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [commitTheme],
   );
 
-  const toggleTheme = useCallback(
-    (origin?: ThemeToggleOrigin) => {
-      if (busy.current) return;
-      const next: Theme = themeRef.current === "dark" ? "light" : "dark";
+  const toggleTheme = useCallback((source?: HTMLElement) => {
+    if (busy.current) return;
+    const next: Theme = themeRef.current === "dark" ? "light" : "dark";
 
-      if (!origin || !supportsViewTransition()) {
-        commitTheme(next);
-        return;
-      }
+    if (!source || !supportsViewTransition()) {
+      commitTheme(next);
+      return;
+    }
 
-      const root = document.documentElement;
-      const { x, y } = origin;
-      const end = revealRadius(x, y);
+    const root = document.documentElement;
+    const { x, y, end } = revealGeometry(source);
 
-      root.classList.add("theme-revealing");
-      root.style.setProperty("--theme-reveal-x", `${x}px`);
-      root.style.setProperty("--theme-reveal-y", `${y}px`);
-      busy.current = true;
+    root.classList.add("theme-revealing");
+    root.style.setProperty("--theme-reveal-x", `${x}px`);
+    root.style.setProperty("--theme-reveal-y", `${y}px`);
+    busy.current = true;
+    themeRef.current = next;
 
-      const transition = document.startViewTransition(() => {
-        commitTheme(next);
+    const transition = document.startViewTransition(() => {
+      applyTheme(next);
+      window.localStorage.setItem(STORAGE_KEY, next);
+    });
+    setThemeState(next);
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          [
+            { clipPath: `circle(0px at ${x}px ${y}px)` },
+            { clipPath: `circle(${end}px at ${x}px ${y}px)` },
+          ],
+          {
+            duration: REVEAL_MS,
+            easing: REVEAL_EASE,
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        /* VT cancelled / unsupported mid-flight */
       });
 
-      transition.ready
-        .then(() => {
-          const ease = "cubic-bezier(0.4, 0, 0.16, 1)";
-          // Same circular bloom, one continuous ease so the edge doesn't hitch.
-          root.animate(
-            [
-              {
-                clipPath: `circle(0px at ${x}px ${y}px)`,
-                filter: "brightness(0.96) saturate(0.96)",
-                opacity: 0.96,
-              },
-              {
-                clipPath: `circle(${end}px at ${x}px ${y}px)`,
-                filter: "brightness(1) saturate(1)",
-                opacity: 1,
-              },
-            ],
-            {
-              duration: REVEAL_MS,
-              easing: ease,
-              pseudoElement: "::view-transition-new(root)",
-            },
-          );
-          // Old theme eases out gently so the edge never feels like a hard cut
-          root.animate(
-            [
-              { opacity: 1, filter: "brightness(1)" },
-              { opacity: 0.78, filter: "brightness(0.97)" },
-            ],
-            {
-              duration: REVEAL_MS,
-              easing: ease,
-              pseudoElement: "::view-transition-old(root)",
-            },
-          );
-        })
-        .catch(() => {
-          /* VT cancelled / unsupported mid-flight */
-        });
-
-      transition.finished
-        .catch(() => {
-          /* ignore */
-        })
-        .finally(() => {
-          root.classList.remove("theme-revealing");
-          root.style.removeProperty("--theme-reveal-x");
-          root.style.removeProperty("--theme-reveal-y");
-          busy.current = false;
-        });
-    },
-    [commitTheme],
-  );
+    transition.finished
+      .catch(() => {
+        /* ignore */
+      })
+      .finally(() => {
+        root.classList.remove("theme-revealing");
+        root.style.removeProperty("--theme-reveal-x");
+        root.style.removeProperty("--theme-reveal-y");
+        busy.current = false;
+      });
+  }, [commitTheme]);
 
   const value = useMemo(
     () => ({ theme, setTheme, toggleTheme, ready }),
