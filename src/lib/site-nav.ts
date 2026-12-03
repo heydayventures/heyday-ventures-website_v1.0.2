@@ -9,6 +9,10 @@ export type NavLeaf = {
   hint?: string;
   href: string;
   badge?: "New";
+  /** Short monospace scope chip, e.g. "On-prem / cloud". */
+  tag?: string;
+  /** Protocol / capability chips shown in the left-rail snapshot. */
+  specs?: readonly string[];
 };
 
 export type ProductMenuGroup = {
@@ -26,44 +30,66 @@ export type ProductMenuSection = {
 
 export const PRODUCT_MENU: readonly ProductMenuSection[] = [
   {
-    id: "field",
-    eyebrow: "Field hardware",
+    id: "catalog",
+    eyebrow: "Product line",
     groups: [
       {
-        id: "weather",
-        title: "Weather sensors",
-        href: "/products/weather-sensors",
+        id: "plant-control",
+        title: "Plant control & edge",
+        href: "/products/sun-scada",
         items: [
           {
             id: "wms",
             label: "Weather Monitoring Station",
             hint: "Irradiance · wind · temperature · humidity",
-            href: "/products/weather-sensors",
+            href: "/products/weather-monitoring-station",
           },
-        ],
-      },
-      {
-        id: "logging",
-        title: "Data logging",
-        href: "/products/dataloggers",
-        items: [
           {
             id: "dataloggers",
             label: "Dataloggers",
             hint: "Multi-protocol acquisition · local buffering",
             href: "/products/dataloggers",
           },
+          {
+            id: "sun-scada",
+            label: "SUN-SCADA",
+            hint: "Supervisory control for solar plants",
+            href: "/products/sun-scada",
+            tag: "On-prem / cloud",
+            specs: ["Modbus TCP/IP", "IEC 61850", "OPC UA", "1s Polling"],
+          },
+          {
+            id: "cms",
+            label: "Central Monitoring System",
+            hint: "Multi-site fleet oversight",
+            href: "/products/cms",
+            tag: "Fleet",
+          },
         ],
       },
-    ],
-  },
-  {
-    id: "intelligence",
-    eyebrow: "Analytics & forecasting",
-    groups: [
       {
-        id: "analytics",
-        title: "Performance analytics",
+        id: "energy-storage",
+        title: "Energy & storage",
+        href: "/products/ems",
+        items: [
+          {
+            id: "ems",
+            label: "Energy Management System",
+            hint: "Generation, load & storage dispatch",
+            href: "/products/ems",
+          },
+          {
+            id: "bess",
+            label: "BESS",
+            hint: "Battery monitoring & control",
+            href: "/products/bess",
+            specs: ["SOC/SOH Balancing", "Thermal Telemetry", "Peak Shaving"],
+          },
+        ],
+      },
+      {
+        id: "analytics-mobile",
+        title: "Analytics & mobile",
         href: "/products/pv-analyzer",
         items: [
           {
@@ -72,70 +98,13 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
             hint: "String & inverter baselines · loss diagnostics",
             href: "/products/pv-analyzer",
           },
-        ],
-      },
-      {
-        id: "forecasting",
-        title: "Forecasting",
-        href: "/products/sky-insight",
-        items: [
           {
             id: "sky-forecast",
             label: "Sky Forecast",
             hint: "Day-ahead & intraday solar forecasts",
-            href: "/products/sky-insight",
+            href: "/products/sky-forecast",
+            specs: ["15-min Intraday", "Irradiance Nowcasting", "DSM Deviation"],
           },
-        ],
-      },
-    ],
-  },
-  {
-    id: "software",
-    eyebrow: "Software platforms",
-    groups: [
-      {
-        id: "control",
-        title: "Plant control",
-        href: "/products/sun-scada",
-        items: [
-          {
-            id: "sun-scada",
-            label: "SUN-SCADA",
-            hint: "Supervisory control for solar plants",
-            href: "/products/sun-scada",
-          },
-          {
-            id: "cms",
-            label: "Central Monitoring System",
-            hint: "Multi-site fleet oversight",
-            href: "/products/central-monitoring-system",
-          },
-        ],
-      },
-      {
-        id: "energy",
-        title: "Energy & storage",
-        href: "/products/energy-management-system",
-        items: [
-          {
-            id: "ems",
-            label: "Energy Management System",
-            hint: "Generation, load & storage dispatch",
-            href: "/products/energy-management-system",
-          },
-          {
-            id: "bess",
-            label: "BESS",
-            hint: "Battery monitoring & control",
-            href: "/products/bess",
-          },
-        ],
-      },
-      {
-        id: "mobile",
-        title: "Mobile",
-        href: "/products/mobile-apps",
-        items: [
           {
             id: "mobile-apps",
             label: "Android & iOS Application",
@@ -227,7 +196,13 @@ export type Solution = {
   /** Short line shown in the menu and on cards. */
   summary: string;
   description: string;
-  items: { id: string; label: string; body: string }[];
+  items: {
+    id: string;
+    label: string;
+    body: string;
+    tag?: string;
+    specs?: readonly string[];
+  }[];
 };
 
 export const SOLUTIONS: readonly Solution[] = [
@@ -239,9 +214,9 @@ export const SOLUTIONS: readonly Solution[] = [
       "SCADA, plant control, monitoring, analytics, maintenance and storage management working as one system for utility and hybrid plants.",
     items: [
       { id: "scada", label: "SCADA", body: "Real-time supervisory control, alarms and historian for solar plants." },
-      { id: "ppc", label: "PPC", body: "Power plant controller for grid-code compliant active and reactive power control." },
-      { id: "cms", label: "CMS", body: "Central monitoring across sites with fleet-level KPIs and escalation." },
-      { id: "advance-analytics", label: "Advance Analytics", body: "Loss attribution, baselines and performance diagnostics." },
+      { id: "ppc", label: "PPC", body: "Power plant controller for grid-code compliant active and reactive power control.", tag: "Grid-code", specs: ["Active/Reactive Power", "IEEE 1547", "CEA Grid Code"] },
+      { id: "cms", label: "CMS", body: "Central monitoring across sites with fleet-level KPIs and escalation.", tag: "Fleet" },
+      { id: "advance-analytics", label: "Advanced Analytics", body: "Loss attribution, baselines and performance diagnostics." },
       { id: "ams-cmms", label: "AMS/CMMS", body: "Asset and maintenance management — work orders, spares and SLAs." },
       { id: "ems-bess", label: "EMS-BESS", body: "Energy management and battery dispatch for hybrid sites." },
     ],
@@ -253,9 +228,9 @@ export const SOLUTIONS: readonly Solution[] = [
     description:
       "Remote monitoring, metering and reporting for feeder-level and farm-level solar plants and solar pumps under the PM-KUSUM scheme.",
     items: [
-      { id: "component-a", label: "Component A", body: "Decentralised grid-connected plants up to 2 MW." },
-      { id: "component-b", label: "Component B", body: "Standalone solar agricultural pumps with RMS." },
-      { id: "component-c", label: "Component C", body: "Solarisation of grid-connected pumps and feeders." },
+      { id: "component-a", label: "Grid-connected plants", body: "Decentralised grid-connected plants up to 2 MW.", tag: "≤ 2 MW grid" },
+      { id: "component-b", label: "Standalone solar pumps", body: "Standalone solar agricultural pumps with RMS.", tag: "Off-grid pumps" },
+      { id: "component-c", label: "Feeder solarisation", body: "Solarisation of grid-connected pumps and feeders.", tag: "Feeder solar" },
     ],
   },
   {
@@ -291,7 +266,7 @@ export const SOLUTIONS: readonly Solution[] = [
     items: [
       { id: "remote-monitoring", label: "Remote Asset Monitoring", body: "Condition and status of distributed equipment." },
       { id: "energy-metering", label: "Energy Metering", body: "Sub-metering and consumption analytics." },
-      { id: "gateways", label: "IoT Gateways", body: "Edge acquisition with secure cloud forwarding." },
+      { id: "gateways", label: "IoT Gateways", body: "Edge acquisition with secure cloud forwarding.", tag: "Edge" },
     ],
   },
   {
@@ -332,6 +307,8 @@ function solutionMenuGroup(slug: (typeof MEGA_SOLUTION_SLUGS)[number]): ProductM
       label: item.label,
       hint: item.body,
       href: `/solutions/${solution.slug}#${item.id}`,
+      tag: item.tag,
+      specs: item.specs,
     })),
   };
 }
@@ -374,21 +351,21 @@ export const INDUSTRIES: readonly Industry[] = [
     image: unsplash("photo-1509391366360-2e959784a276"),
     products: [
       { label: "SUN-SCADA", href: "/products/sun-scada" },
-      { label: "Weather Sensors", href: "/products/weather-sensors" },
+      { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
       { label: "PV Analyzer", href: "/products/pv-analyzer" },
     ],
   },
   {
     slug: "energy-management",
-    label: "Energy management",
+    label: "Energy & storage",
     summary: "Hybrid plants, storage and site energy.",
     description:
       "Coordinate generation, load and storage with EMS and BESS software that speaks the same language as the plant.",
     image: unsplash("photo-1473341304170-971dccb5ac1e"),
     products: [
-      { label: "Energy Management System", href: "/products/energy-management-system" },
+      { label: "Energy Management System", href: "/products/ems" },
       { label: "BESS", href: "/products/bess" },
-      { label: "Central Monitoring", href: "/products/central-monitoring-system" },
+      { label: "Central Monitoring", href: "/products/cms" },
     ],
   },
   {
@@ -399,9 +376,9 @@ export const INDUSTRIES: readonly Industry[] = [
       "Met masts, wind resource sensing and fleet monitoring for wind and wind-solar hybrid portfolios.",
     image: unsplash("photo-1548337138-e87d889cc369"),
     products: [
-      { label: "Weather Sensors", href: "/products/weather-sensors" },
+      { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
       { label: "Dataloggers", href: "/products/dataloggers" },
-      { label: "Central Monitoring", href: "/products/central-monitoring-system" },
+      { label: "Central Monitoring", href: "/products/cms" },
     ],
   },
   {
@@ -412,7 +389,7 @@ export const INDUSTRIES: readonly Industry[] = [
       "Field weather, soil and pumping telemetry that helps growers and agrivoltaic sites plan with confidence.",
     image: unsplash("photo-1625246333195-78d9c38ad449"),
     products: [
-      { label: "Weather Sensors", href: "/products/weather-sensors" },
+      { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
       { label: "Dataloggers", href: "/products/dataloggers" },
       { label: "Mobile Apps", href: "/products/mobile-apps" },
     ],
@@ -425,8 +402,8 @@ export const INDUSTRIES: readonly Industry[] = [
       "Calibrated automatic weather stations and data pipelines for meteorological networks and research.",
     image: unsplash("photo-1504608524841-42fe6f032b4b"),
     products: [
-      { label: "Weather Sensors", href: "/products/weather-sensors" },
-      { label: "Sky Forecast", href: "/products/sky-insight" },
+      { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
+      { label: "Sky Forecast", href: "/products/sky-forecast" },
       { label: "Dataloggers", href: "/products/dataloggers" },
     ],
   },
@@ -438,8 +415,8 @@ export const INDUSTRIES: readonly Industry[] = [
       "Rugged sensing, secure monitoring and resilient power visibility for defence sites and field operations.",
     image: unsplash("photo-1508614589041-895b88991e3e"),
     products: [
-      { label: "Weather Sensors", href: "/products/weather-sensors" },
-      { label: "Energy Management System", href: "/products/energy-management-system" },
+      { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
+      { label: "Energy Management System", href: "/products/ems" },
       { label: "SUN-SCADA", href: "/products/sun-scada" },
     ],
   },

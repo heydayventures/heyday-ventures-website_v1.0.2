@@ -53,7 +53,7 @@ export const SITE_EVENTS: SiteEvent[] = [
     date: "Jul 2025",
     place: "Johannesburg",
     blurb: "Exhibited — forecasting and central monitoring for multi-site fleets.",
-    href: "/products/sky-insight",
+    href: "/products/sky-forecast",
     image:
       "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=1200&auto=format&fit=crop",
     tag: "Exhibition",
@@ -65,7 +65,7 @@ export const SITE_EVENTS: SiteEvent[] = [
     date: "Oct 2025",
     place: "Greater Noida",
     blurb: "Exhibited — dataloggers, weather stations, and EMS walkthroughs.",
-    href: "/products/weather-sensors",
+    href: "/products/weather-monitoring-station",
     image:
       "https://images.unsplash.com/photo-1591115765373-5207764f72e7?q=80&w=1200&auto=format&fit=crop",
     tag: "Exhibition",

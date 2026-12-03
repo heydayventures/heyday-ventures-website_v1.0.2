@@ -1,0 +1,395 @@
+/* ==========================================================================
+   Weather monitoring station — single-mast instrument diagram
+   Crimson marks the selected discipline, steel marks telemetry, everything
+   else is neutral structure. Colours come from existing palette tokens.
+   ========================================================================== */
+
+.ws {
+  --ws-backdrop: var(--color-surface);
+  --ws-dot: rgb(20 32 44 / 0.08);
+  --ws-earth: color-mix(in oklab, var(--palette-bg-secondary) 75%, transparent);
+  --ws-horizon: var(--palette-border);
+  --ws-struct: #ffffff;
+  --ws-edge: #9aa2b1;
+  --ws-line: #7a8394;
+  --ws-glass: color-mix(in oklab, var(--palette-secondary) 14%, #ffffff);
+  --ws-cell: #3b4762;
+  --ws-data: var(--palette-secondary);
+  --ws-data-dim: color-mix(in oklab, var(--palette-secondary) 22%, transparent);
+  --ws-accent: var(--color-accent);
+  --ws-accent-soft: var(--color-accent-muted);
+  --ws-text: var(--color-text);
+  --ws-muted: var(--color-text-muted);
+  --ws-tag: var(--color-bg);
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--ws-backdrop);
+  color: var(--color-text);
+}
+
+:where(.dark) .ws {
+  --ws-dot: rgb(255 255 255 / 0.05);
+  --ws-earth: color-mix(in oklab, var(--palette-bg-secondary) 80%, black);
+  --ws-struct: color-mix(in oklab, var(--palette-surface) 70%, white 6%);
+  --ws-edge: color-mix(in oklab, var(--palette-text-muted) 60%, transparent);
+  --ws-line: color-mix(in oklab, var(--palette-text-muted) 70%, var(--palette-border));
+  --ws-glass: color-mix(in oklab, var(--palette-secondary) 30%, var(--palette-surface));
+  --ws-cell: #2a3350;
+}
+
+html.dark .ws {
+  border-color: rgb(255 255 255 / 0.08);
+}
+
+.ws__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ws-backdrop {
+  fill: var(--ws-backdrop);
+}
+
+.ws-grid__dot {
+  fill: var(--ws-dot);
+}
+
+.ws-earth {
+  fill: var(--ws-earth);
+}
+
+.ws-ground {
+  stroke: var(--ws-horizon);
+  stroke-width: 2;
+}
+
+/* ---------- structure ---------- */
+
+.ws-mast__pole {
+  stroke: var(--ws-line);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.ws-rod {
+  stroke: var(--ws-line);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.ws-mast__arm,
+.ws-mast__bracket {
+  stroke: var(--ws-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.ws-mast__foot,
+.ws-body,
+.ws-logger__box {
+  fill: var(--ws-struct);
+  stroke: var(--ws-edge);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ws-stroke {
+  stroke: var(--ws-line);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.ws-stroke--post {
+  stroke-width: 4;
+}
+
+.ws-glass {
+  fill: var(--ws-glass);
+  stroke: var(--ws-edge);
+  stroke-width: 1.8;
+}
+
+.ws-glass--inner {
+  fill: none;
+  opacity: 0.7;
+}
+
+.ws-ring {
+  fill: none;
+  stroke: var(--ws-line);
+  stroke-width: 7;
+  stroke-linecap: butt;
+}
+
+.ws-tube {
+  stroke: var(--ws-line);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.ws-cell {
+  fill: var(--ws-cell);
+  stroke: var(--ws-edge);
+  stroke-width: 1.6;
+}
+
+.ws-cell--soiled {
+  opacity: 0.55;
+}
+
+.ws-cell__line {
+  stroke: color-mix(in oklab, #ffffff 40%, transparent);
+  stroke-width: 1.4;
+}
+
+.ws-probe {
+  fill: var(--ws-line);
+}
+
+.ws-lead {
+  fill: none;
+  stroke: var(--ws-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Selected instrument: its hardware picks up a crimson edge. */
+.ws-inst.is-hot .ws-body,
+.ws-inst.is-hot .ws-glass,
+.ws-inst.is-hot .ws-cell {
+  stroke: var(--ws-accent);
+}
+
+.ws-inst.is-hot .ws-ring,
+.ws-inst.is-hot .ws-tube,
+.ws-inst.is-hot .ws-stroke {
+  stroke: var(--ws-accent);
+}
+
+/* ---------- cables ---------- */
+
+.ws-cable__base {
+  fill: none;
+  stroke: var(--ws-data-dim);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ws-cable__flow {
+  fill: none;
+  stroke: var(--ws-data);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 8 220;
+  opacity: 0.45;
+  animation: ws-flow 6s linear infinite;
+}
+
+.ws-cable.is-hot .ws-cable__base {
+  stroke: color-mix(in oklab, var(--ws-accent) 30%, transparent);
+}
+
+.ws-cable.is-hot .ws-cable__flow {
+  stroke: var(--ws-accent);
+  stroke-width: 2.6;
+  opacity: 1;
+  animation-duration: 3s;
+}
+
+/* ---------- logger ---------- */
+
+.ws-logger__seam,
+.ws-logger__vent {
+  stroke: var(--ws-edge);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.ws-logger__vent {
+  opacity: 0.7;
+}
+
+.ws-logger__led--power {
+  fill: var(--color-success);
+}
+
+.ws-logger__led--link {
+  fill: var(--ws-data);
+  animation: ws-blink 2.2s ease-in-out infinite;
+}
+
+.ws-logger__tag {
+  fill: var(--ws-muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- callouts ---------- */
+
+.ws-leader {
+  fill: none;
+  stroke: var(--ws-edge);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 4;
+}
+
+.ws-callout__dot {
+  fill: var(--ws-data);
+  stroke: var(--ws-struct);
+  stroke-width: 2;
+}
+
+.ws-callout__halo {
+  fill: none;
+  stroke: var(--ws-accent);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ws-tag {
+  fill: var(--ws-tag);
+  stroke: var(--color-hairline);
+  stroke-width: 1.5;
+}
+
+.ws-tag__title {
+  fill: var(--ws-text);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ws-tag__sub {
+  fill: var(--ws-muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+
+.ws-callout.is-hot .ws-leader {
+  stroke: var(--ws-accent);
+  stroke-dasharray: none;
+  stroke-width: 1.6;
+}
+
+.ws-callout.is-hot .ws-callout__dot {
+  fill: var(--ws-accent);
+}
+
+.ws-callout.is-hot .ws-callout__halo {
+  animation: ws-ping 2.6s ease-out infinite;
+}
+
+.ws-callout.is-hot .ws-tag {
+  fill: var(--ws-accent-soft);
+  stroke: color-mix(in oklab, var(--ws-accent) 55%, transparent);
+}
+
+.ws-callout.is-hot .ws-tag__title {
+  fill: var(--ws-accent);
+}
+
+/* ---------- small motion ---------- */
+
+.ws-rotor {
+  transform-origin: 720px 86px;
+  animation: ws-spin 1.8s linear infinite;
+}
+
+.ws-tracker {
+  transform-origin: 614px 238px;
+  animation: ws-track 9s ease-in-out infinite alternate;
+}
+
+.ws-drop {
+  stroke: var(--ws-data);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: ws-drop 1.8s ease-in infinite;
+}
+
+@keyframes ws-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ws-track {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes ws-flow {
+  from {
+    stroke-dashoffset: 228;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ws-blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ws-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.4);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes ws-drop {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws *,
+  .ws *::before,
+  .ws *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ws-cable__flow {
+    stroke-dasharray: none;
+  }
+}

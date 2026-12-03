@@ -15,20 +15,20 @@ import { cn } from "@/lib/utils";
 import "./HomeExploreMarquee.css";
 
 const PRODUCT_IMAGES: Record<string, string> = {
-  "weather-sensors":
+  "weather-monitoring-station":
     "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=70&w=800&auto=format&fit=crop",
   dataloggers:
     "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=70&w=800&auto=format&fit=crop",
   "pv-analyzer":
     "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?q=70&w=800&auto=format&fit=crop",
-  "sky-insight":
+  "sky-forecast":
     "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=70&w=800&auto=format&fit=crop",
   "sun-scada":
     "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=70&w=800&auto=format&fit=crop",
-  "energy-management-system":
+  "ems":
     "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=70&w=800&auto=format&fit=crop",
   bess: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=70&w=800&auto=format&fit=crop",
-  "central-monitoring-system":
+  "cms":
     "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=70&w=800&auto=format&fit=crop",
   "mobile-apps":
     "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=70&w=800&auto=format&fit=crop",

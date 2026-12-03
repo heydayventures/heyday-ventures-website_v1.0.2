@@ -1,0 +1,28 @@
+.spotlight {
+  --spot-radius: 1rem;
+  position: relative;
+  height: 100%;
+  border-radius: var(--spot-radius);
+}
+
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in oklab, var(--color-accent) 11%, transparent),
+    transparent 62%
+  );
+  transition: opacity 260ms ease;
+}
+
+@media (hover: hover) {
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}

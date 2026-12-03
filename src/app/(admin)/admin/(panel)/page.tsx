@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default async function AdminDashboardPage() {
   const session = await auth();
 
-  let counts = { pages: 0, media: 0, announcements: 0, unread: 0 };
+  let counts = { pages: 0, media: 0, announcements: 0, unread: 0, openQuotes: 0 };
   try {
     const [pages, media, announcements, unread] = await Promise.all([
       prisma.page.count(),
@@ -18,9 +18,14 @@ export default async function AdminDashboardPage() {
       prisma.announcement.count(),
       prisma.contactSubmission.count({ where: { isRead: false } }),
     ]);
-    counts = { pages, media, announcements, unread };
+    counts = { pages, media, announcements, unread, openQuotes: 0 };
   } catch {
     // DB may be offline during local setup
+  }
+  try {
+    counts.openQuotes = await prisma.bomQuoteRequest.count({ where: { status: "NEW" } });
+  } catch {
+    // Catalog tables may still be unmigrated.
   }
 
   const cards = [
@@ -35,6 +40,11 @@ export default async function AdminDashboardPage() {
       label: "Unread submissions",
       value: counts.unread,
       href: "/admin/submissions",
+    },
+    {
+      label: "Open quotes",
+      value: counts.openQuotes,
+      href: "/admin/quotes",
     },
   ];
 

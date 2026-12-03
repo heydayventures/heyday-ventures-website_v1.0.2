@@ -17,8 +17,8 @@ const SOLUTION_LINKS = [
     href: "/solutions/unified-renewable-solution",
     label: "Unified Renewable Solution",
   },
-  { href: "/products/weather-sensors", label: "Weather Sensors" },
-  { href: "/products/sky-insight", label: "Sky Forecast" },
+  { href: "/products/weather-monitoring-station", label: "Weather Sensors" },
+  { href: "/products/sky-forecast", label: "Sky Forecast" },
   { href: "/products/pv-analyzer", label: "PV Analyzer" },
 ] as const;
 

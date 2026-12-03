@@ -1,30 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X, type LucideIcon } from "lucide-react";
 import {
   COMPANY_MENU,
   INDUSTRIES,
   PRODUCT_MENU,
   SOLUTION_MENU,
+  type NavLeaf,
   type ProductMenuSection,
 } from "@/lib/site-nav";
 import {
   COMPANY_GROUP_ICONS,
   COMPANY_ITEM_ICONS,
-  INDUSTRY_ICONS,
   PRODUCT_GROUP_ICONS,
   PRODUCT_ITEM_ICONS,
-  QUICK_LINK_ICONS,
   SOLUTION_ICONS,
-  SOLUTION_ITEM_ICONS,
   navIcon,
 } from "@/lib/nav-icons";
 import "./HeaderMegaOverlay.css";
 
 export type HeaderMenuId = "products" | "solutions" | "industries" | "company";
+
+const MENU_ORDER: readonly HeaderMenuId[] = [
+  "products",
+  "solutions",
+  "industries",
+  "company",
+];
 
 const MENU_COPY: Record<
   HeaderMenuId,
@@ -35,7 +40,6 @@ const MENU_COPY: Record<
     lede: "Field sensing, data logging, analytics and the software platforms that run solar and hybrid plants.",
     links: [
       { href: "/products", label: "All products & specs" },
-      { href: "/downloads", label: "Datasheets & downloads" },
       { href: "/contact", label: "Request a demo" },
     ],
   },
@@ -58,29 +62,24 @@ const MENU_COPY: Record<
   company: {
     title: "Company",
     lede: "Solar sensing, SCADA and analytics from Noida — who we are and what we publish.",
-    links: [
-      { href: "/about", label: "About us" },
-      { href: "/careers", label: "Careers" },
-      { href: "/contact", label: "Contact us" },
-      { href: "/downloads", label: "Resource library" },
-    ],
+    links: [{ href: "/contact", label: "Talk to an engineer" }],
   },
 };
 
-function MenuGlyph({
-  icon: Icon,
-  size = "md",
-}: {
-  icon: LucideIcon;
-  size?: "sm" | "md";
-}) {
+const FOCUSABLE =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function MenuGlyph({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span
-      className={size === "sm" ? "hm-icon hm-icon--sm" : "hm-icon"}
-      aria-hidden
-    >
-      <Icon size={size === "sm" ? 14 : 18} strokeWidth={1.75} />
+    <span className="hm-icon neu-chrome" aria-hidden>
+      <Icon size={18} strokeWidth={1.75} />
     </span>
+  );
+}
+
+function InlineIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <Icon size={16} strokeWidth={1.75} className="hm-inline-icon" aria-hidden />
   );
 }
 
@@ -88,21 +87,32 @@ function LinkGridPane({
   sections,
   groupIcons,
   itemIcons,
+  showItemIcons = true,
   onNavigate,
+  dense = false,
+  reduce,
+  activeId,
+  onPreview,
 }: {
   sections: readonly ProductMenuSection[];
   groupIcons: Record<string, LucideIcon>;
-  itemIcons: Record<string, LucideIcon>;
+  itemIcons?: Record<string, LucideIcon>;
+  /** Products and Company keep a bare inline icon. Solutions omit it. */
+  showItemIcons?: boolean;
   onNavigate: () => void;
+  dense?: boolean;
+  reduce: boolean;
+  activeId: string | null;
+  onPreview: (leaf: NavLeaf | null) => void;
 }) {
   return (
-    <div className="space-y-10">
+    <div className={dense ? "space-y-6" : "space-y-8"}>
       {sections.map((section) => (
         <section key={section.id} aria-labelledby={`hm-${section.id}`}>
           <p id={`hm-${section.id}`} className="hm-eyebrow">
             {section.eyebrow}
           </p>
-          <div className="mt-4 grid gap-x-8 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-4 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {section.groups.map((group) => (
               <div key={group.id}>
                 <Link
@@ -111,32 +121,63 @@ function LinkGridPane({
                   className="hm-group-title group"
                 >
                   <MenuGlyph icon={navIcon(groupIcons, group.id)} />
-                  {group.title}
+                  <span className="hm-group-title__text">{group.title}</span>
                   <ArrowUpRight size={16} aria-hidden className="hm-arrow" />
                 </Link>
-                <ul className="mt-3 space-y-1">
-                  {group.items.map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        href={item.href}
-                        onClick={onNavigate}
-                        className="hm-leaf"
-                      >
-                        <span className="hm-item-row">
-                          <MenuGlyph
-                            size="sm"
-                            icon={navIcon(itemIcons, item.id)}
-                          />
-                          <span>
-                            <span className="hm-leaf__label">{item.label}</span>
-                            {item.hint ? (
-                              <span className="hm-leaf__hint">{item.hint}</span>
+                <ul className={dense ? "mt-2 space-y-0.5" : "mt-3 space-y-1"}>
+                  {group.items.map((item) => {
+                    const hot = activeId === item.id;
+                    return (
+                      <li key={item.id}>
+                        <Link
+                          href={item.href}
+                          onClick={onNavigate}
+                          className={
+                            dense
+                              ? `hm-leaf hm-leaf--dense${hot && reduce ? " hm-leaf--hot" : ""}`
+                              : `hm-leaf${hot && reduce ? " hm-leaf--hot" : ""}`
+                          }
+                          onMouseEnter={() => onPreview(item)}
+                          onFocus={() => onPreview(item)}
+                          onBlur={(event) => {
+                            const next = event.relatedTarget;
+                            const layout = event.currentTarget.closest(".hm-layout");
+                            if (next instanceof Node && layout?.contains(next)) return;
+                            onPreview(null);
+                          }}
+                        >
+                          {hot && !reduce ? (
+                            <motion.span
+                              layoutId="mega-menu-item-pill"
+                              className="hm-leaf__pill"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 34,
+                                mass: 0.6,
+                              }}
+                            />
+                          ) : null}
+                          <span className="hm-item-row">
+                            {showItemIcons && itemIcons ? (
+                              <InlineIcon icon={navIcon(itemIcons, item.id)} />
                             ) : null}
+                            <span>
+                              <span className="hm-leaf__label">
+                                {item.label}
+                                {item.tag ? (
+                                  <span className="hm-tag">[{item.tag}]</span>
+                                ) : null}
+                              </span>
+                              {item.hint ? (
+                                <span className="hm-leaf__hint">{item.hint}</span>
+                              ) : null}
+                            </span>
                           </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
@@ -147,42 +188,9 @@ function LinkGridPane({
   );
 }
 
-function ProductsPane({ onNavigate }: { onNavigate: () => void }) {
-  return (
-    <LinkGridPane
-      sections={PRODUCT_MENU}
-      groupIcons={PRODUCT_GROUP_ICONS}
-      itemIcons={PRODUCT_ITEM_ICONS}
-      onNavigate={onNavigate}
-    />
-  );
-}
-
-function SolutionsPane({ onNavigate }: { onNavigate: () => void }) {
-  return (
-    <LinkGridPane
-      sections={SOLUTION_MENU}
-      groupIcons={SOLUTION_ICONS}
-      itemIcons={SOLUTION_ITEM_ICONS}
-      onNavigate={onNavigate}
-    />
-  );
-}
-
-function CompanyPane({ onNavigate }: { onNavigate: () => void }) {
-  return (
-    <LinkGridPane
-      sections={COMPANY_MENU}
-      groupIcons={COMPANY_GROUP_ICONS}
-      itemIcons={COMPANY_ITEM_ICONS}
-      onNavigate={onNavigate}
-    />
-  );
-}
-
 function IndustriesPane({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
       {INDUSTRIES.map((industry) => (
         <li key={industry.slug}>
           <Link
@@ -192,11 +200,10 @@ function IndustriesPane({ onNavigate }: { onNavigate: () => void }) {
           >
             <span className="hm-industry__media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={industry.image} alt="" loading="lazy" decoding="async" />
+              <img src={industry.image} alt="" decoding="async" />
             </span>
             <span className="hm-industry__title">
-              <MenuGlyph icon={navIcon(INDUSTRY_ICONS, industry.slug)} />
-              {industry.label}
+              <span className="hm-industry__name">{industry.label}</span>
               <ArrowUpRight size={16} aria-hidden className="hm-arrow" />
             </span>
             <span className="hm-leaf__hint">{industry.summary}</span>
@@ -207,97 +214,301 @@ function IndustriesPane({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+function FeaturedResource({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <Link href="/downloads" onClick={onNavigate} className="hm-feature">
+      <span className="hm-eyebrow">Featured engineering resource</span>
+      <span className="hm-feature__title">
+        Grid-Code Compliant PPC &amp; BESS Dispatch Architecture — Technical Guide
+      </span>
+      <span className="hm-feature__cta">Open resource library</span>
+    </Link>
+  );
+}
+
 export function HeaderMegaOverlay({
   menu,
   onClose,
+  onPanelPointerEnter,
 }: {
   menu: HeaderMenuId | null;
   onClose: () => void;
+  /** Cancels a pending hover-intent tab switch once the pointer reaches the drawer. */
+  onPanelPointerEnter?: () => void;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() ?? false;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  const prevMenu = useRef<HeaderMenuId | null>(null);
+  const direction = useRef(1);
+  const [activeLeaf, setActiveLeaf] = useState<NavLeaf | null>(null);
+
+  if (menu && menu !== prevMenu.current) {
+    if (prevMenu.current) {
+      direction.current =
+        MENU_ORDER.indexOf(menu) >= MENU_ORDER.indexOf(prevMenu.current) ? 1 : -1;
+    }
+    prevMenu.current = menu;
+  }
+  if (!menu) prevMenu.current = null;
 
   useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const links: HTMLLinkElement[] = [];
+    for (const industry of INDUSTRIES) {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = industry.image;
+      document.head.appendChild(link);
+      links.push(link);
+    }
+    return () => {
+      for (const link of links) link.remove();
     };
+  }, []);
+
+  useEffect(() => {
+    setActiveLeaf(null);
+  }, [menu]);
+
+  useEffect(() => {
+    if (!menu) {
+      wasOpen.current = false;
+      return;
+    }
+    if (wasOpen.current) return;
+    wasOpen.current = true;
+    const frame = requestAnimationFrame(() => {
+      panelRef.current?.querySelector<HTMLButtonElement>(".hm-close")?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [menu]);
+
+  const menuOpen = menu !== null;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const measure = () => {
+      const header = document.querySelector("header");
+      const bottom = header?.getBoundingClientRect().bottom ?? 84;
+      document.documentElement.style.setProperty(
+        "--hm-anchor",
+        `${Math.round(bottom)}px`,
+      );
+    };
+    measure();
+    const frame = requestAnimationFrame(measure);
+    const header = document.querySelector("header");
+    header?.addEventListener("transitionend", measure);
+    window.addEventListener("resize", measure);
+
     const root = document.documentElement;
     const prevOverflow = root.style.overflow;
-    // Keep the layout from shifting when the scrollbar disappears.
     const gutter = window.innerWidth - root.clientWidth;
     root.style.overflow = "hidden";
     if (gutter > 0) root.style.paddingRight = `${gutter}px`;
-    window.addEventListener("keydown", onKey);
+
     return () => {
+      cancelAnimationFrame(frame);
+      header?.removeEventListener("transitionend", measure);
+      window.removeEventListener("resize", measure);
       root.style.overflow = prevOverflow;
       root.style.paddingRight = "";
-      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.removeProperty("--hm-anchor");
     };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const trigger = document.querySelector<HTMLButtonElement>(
+      `[data-mega-trigger="${menu}"]`,
+    );
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        trigger?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusable = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (el) => !el.hasAttribute("disabled") && el.tabIndex !== -1,
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [menu, onClose]);
+
+  const copy = menu ? MENU_COPY[menu] : null;
+  const showSnapshot = Boolean(activeLeaf?.specs?.length);
 
   return (
     <AnimatePresence>
-      {menu ? (
+      {menu && copy ? (
         <motion.div
           key="header-mega"
-          id="header-mega"
-          role="region"
-          aria-label={`${MENU_COPY[menu].title} menu`}
+          className="hm-overlay"
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="hm-overlay"
+          transition={{ duration: reduce ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          onClick={onClose}
         >
-          <div className="hm-overlay__scroll thin-scroll">
-            <motion.div
-              key={menu}
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              className="site-shell grid gap-8 pb-16 lg:grid-cols-[17rem_1fr] lg:gap-12"
-            >
-              <aside className="hm-aside">
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="hm-title">{MENU_COPY[menu].title}</h2>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label={`Close ${MENU_COPY[menu].title.toLowerCase()} menu`}
-                    className="neu-pressable neu-raised inline-flex size-10 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-accent"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-                <p className="mt-4 text-sm leading-relaxed text-text-muted">
-                  {MENU_COPY[menu].lede}
-                </p>
-                <ul className="mt-6 space-y-3">
-                  {MENU_COPY[menu].links.map((link) => (
-                    <li key={link.href + link.label}>
-                      <Link
-                        href={link.href}
-                        onClick={onClose}
-                        className="hm-quick"
-                      >
-                        <MenuGlyph
-                          size="sm"
-                          icon={navIcon(QUICK_LINK_ICONS, link.label)}
-                        />
-                        <span>{link.label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </aside>
+          <div
+            ref={panelRef}
+            id="header-mega"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${copy.title} menu`}
+            className="hm-drawer"
+            onClick={(event) => event.stopPropagation()}
+            onPointerEnter={onPanelPointerEnter}
+          >
+            <div className="hm-drawer__body thin-scroll">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={menu}
+                  className="hm-layout"
+                  onMouseLeave={() => setActiveLeaf(null)}
+                  initial={
+                    reduce ? false : { opacity: 0, x: direction.current * 8 }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    reduce
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction.current * -8 }
+                  }
+                  transition={{
+                    duration: reduce ? 0.12 : 0.28,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <aside className="hm-aside">
+                    <div className="hm-aside__sticky">
+                      <div className="hm-aside__head">
+                        <h2 className="hm-title" id={`hm-title-${menu}`}>
+                          {copy.title}
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          aria-label={`Close ${copy.title.toLowerCase()} menu`}
+                          className="hm-close neu-pressable neu-raised"
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {showSnapshot && activeLeaf ? (
+                          <motion.div
+                            key={activeLeaf.id}
+                            className="hm-snapshot"
+                            initial={reduce ? false : { opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={reduce ? undefined : { opacity: 0 }}
+                            transition={{ duration: reduce ? 0 : 0.16 }}
+                          >
+                            <p className="hm-eyebrow">Technical snapshot</p>
+                            <p className="hm-snapshot__title">{activeLeaf.label}</p>
+                            <ul className="hm-specs">
+                              {activeLeaf.specs?.map((spec) => (
+                                <li key={spec}>{spec}</li>
+                              ))}
+                            </ul>
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="rail-default"
+                            initial={reduce ? false : { opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={reduce ? undefined : { opacity: 0 }}
+                            transition={{ duration: reduce ? 0 : 0.16 }}
+                          >
+                            <p className="mt-3 text-sm leading-relaxed text-text-muted">
+                              {copy.lede}
+                            </p>
+                            <ul className="mt-5 space-y-3">
+                              {copy.links.map((link) => (
+                                <li key={link.href + link.label}>
+                                  <Link
+                                    href={link.href}
+                                    onClick={onClose}
+                                    className="hm-quick"
+                                  >
+                                    <span>{link.label}</span>
+                                    <span className="hm-quick__arrow" aria-hidden>
+                                      →
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                            {menu === "company" ? (
+                              <FeaturedResource onNavigate={onClose} />
+                            ) : null}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </aside>
 
-              <div className="min-w-0 lg:border-l lg:border-border lg:pl-12">
-                {menu === "products" ? <ProductsPane onNavigate={onClose} /> : null}
-                {menu === "solutions" ? <SolutionsPane onNavigate={onClose} /> : null}
-                {menu === "industries" ? <IndustriesPane onNavigate={onClose} /> : null}
-                {menu === "company" ? <CompanyPane onNavigate={onClose} /> : null}
-              </div>
-            </motion.div>
+                  <div className="hm-main">
+                    <LayoutGroup id="mega-menu">
+                      {menu === "products" ? (
+                        <LinkGridPane
+                          sections={PRODUCT_MENU}
+                          groupIcons={PRODUCT_GROUP_ICONS}
+                          itemIcons={PRODUCT_ITEM_ICONS}
+                          onNavigate={onClose}
+                          reduce={reduce}
+                          activeId={activeLeaf?.id ?? null}
+                          onPreview={setActiveLeaf}
+                        />
+                      ) : null}
+                      {menu === "solutions" ? (
+                        <LinkGridPane
+                          sections={SOLUTION_MENU}
+                          groupIcons={SOLUTION_ICONS}
+                          showItemIcons={false}
+                          onNavigate={onClose}
+                          dense
+                          reduce={reduce}
+                          activeId={activeLeaf?.id ?? null}
+                          onPreview={setActiveLeaf}
+                        />
+                      ) : null}
+                      {menu === "industries" ? (
+                        <IndustriesPane onNavigate={onClose} />
+                      ) : null}
+                      {menu === "company" ? (
+                        <LinkGridPane
+                          sections={COMPANY_MENU}
+                          groupIcons={COMPANY_GROUP_ICONS}
+                          itemIcons={COMPANY_ITEM_ICONS}
+                          onNavigate={onClose}
+                          reduce={reduce}
+                          activeId={activeLeaf?.id ?? null}
+                          onPreview={setActiveLeaf}
+                        />
+                      ) : null}
+                    </LayoutGroup>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </motion.div>
       ) : null}

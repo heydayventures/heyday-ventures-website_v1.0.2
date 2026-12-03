@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Boxes,
+  ClipboardList,
   FileText,
   ImageIcon,
   Inbox,
@@ -23,6 +25,8 @@ const LINKS: Array<{
   { href: "/admin/media", label: "Media", icon: ImageIcon },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { href: "/admin/submissions", label: "Submissions", icon: Inbox },
+  { href: "/admin/quotes", label: "Quotes", icon: ClipboardList },
+  { href: "/admin/products", label: "Products", icon: Boxes },
 ];
 
 export function AdminSidebar({ email }: { email?: string | null }) {

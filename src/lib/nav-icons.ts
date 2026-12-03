@@ -1,53 +1,30 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
-  BarChart3,
   BatteryCharging,
   BatteryFull,
   BookOpen,
   Briefcase,
   Building2,
-  Cable,
   CircuitBoard,
-  CloudRain,
   CloudSun,
   Cpu,
   Database,
   Download,
   Droplets,
-  Factory,
-  FileText,
-  FlaskConical,
   Gauge,
-  Headphones,
   Layers,
-  LayoutDashboard,
   LayoutGrid,
-  Lightbulb,
   LineChart,
-  Mail,
-  MessageSquare,
   Monitor,
   Newspaper,
   Package,
   PenLine,
   Phone,
-  Plug,
-  PlugZap,
   Radio,
-  Router,
   Satellite,
-  Shield,
-  SlidersHorizontal,
   Smartphone,
-  SquareStack,
   Sun,
-  Tractor,
-  Users,
-  Waves,
-  Wheat,
-  Wind,
-  Wrench,
   Zap,
 } from "lucide-react";
 
@@ -59,6 +36,9 @@ export const PRODUCT_GROUP_ICONS: Record<string, LucideIcon> = {
   control: Monitor,
   energy: BatteryCharging,
   mobile: Smartphone,
+  "plant-control": Cpu,
+  "energy-storage": BatteryCharging,
+  "analytics-mobile": LineChart,
 };
 
 export const PRODUCT_ITEM_ICONS: Record<string, LucideIcon> = {
@@ -82,39 +62,6 @@ export const SOLUTION_ICONS: Record<string, LucideIcon> = {
   "infrastructure-solutions": Building2,
 };
 
-export const SOLUTION_ITEM_ICONS: Record<string, LucideIcon> = {
-  scada: Monitor,
-  ppc: SlidersHorizontal,
-  cms: LayoutDashboard,
-  "advance-analytics": BarChart3,
-  "ams-cmms": Wrench,
-  "ems-bess": BatteryCharging,
-  "component-a": Factory,
-  "component-b": Tractor,
-  "component-c": Plug,
-  "acdb-dcdb": SquareStack,
-  "lt-panels": Cable,
-  "scada-panels": CircuitBoard,
-  "solar-pumping": Droplets,
-  "level-flow": Waves,
-  "water-quality": FlaskConical,
-  "remote-monitoring": Radio,
-  "energy-metering": Gauge,
-  gateways: Router,
-  "street-lighting": Lightbulb,
-  "ev-charging": PlugZap,
-  "site-security": Shield,
-};
-
-export const INDUSTRY_ICONS: Record<string, LucideIcon> = {
-  solar: Sun,
-  "energy-management": Zap,
-  wind: Wind,
-  agriculture: Wheat,
-  meteorological: CloudRain,
-  defence: Shield,
-};
-
 export const COMPANY_LINK_ICONS: Record<string, LucideIcon> = {
   about: Building2,
   careers: Briefcase,
@@ -132,21 +79,6 @@ export const COMPANY_GROUP_ICONS: Record<string, LucideIcon> = {
 
 export const COMPANY_ITEM_ICONS: Record<string, LucideIcon> = {
   ...COMPANY_LINK_ICONS,
-};
-
-export const QUICK_LINK_ICONS: Record<string, LucideIcon> = {
-  "All products & specs": Package,
-  "Datasheets & downloads": FileText,
-  "Request a demo": MessageSquare,
-  "All solutions": Layers,
-  "Plan your stack": Headphones,
-  "All industries": Factory,
-  "Talk to an engineer": Users,
-  "About us": Building2,
-  Careers: Briefcase,
-  "Contact us": Mail,
-  "Resource library": Download,
-  News: Newspaper,
 };
 
 export function navIcon(

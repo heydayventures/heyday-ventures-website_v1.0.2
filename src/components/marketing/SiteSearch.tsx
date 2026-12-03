@@ -36,6 +36,18 @@ export function SiteSearch({ glass = false }: { glass?: boolean }) {
   const showResults = query.trim().length > 0 || lookingFor !== null;
 
   useEffect(() => {
+    if (!open) {
+      delete document.documentElement.dataset.siteSearchOpen;
+      return;
+    }
+    document.documentElement.dataset.siteSearchOpen = "true";
+    window.dispatchEvent(new Event("heyday-site-search-open"));
+    return () => {
+      delete document.documentElement.dataset.siteSearchOpen;
+    };
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {

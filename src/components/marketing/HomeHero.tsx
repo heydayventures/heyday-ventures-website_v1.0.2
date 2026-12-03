@@ -61,7 +61,7 @@ export function HomeHero({
         description:
           "Irradiance, wind, temperature and site sensors feeding a Heyday datalogger — the inputs every forecast depends on.",
         ctaLabel: ctaLabel || "Explore",
-        ctaHref: ctaHref || "/products/weather-sensors",
+        ctaHref: ctaHref || "/products/weather-monitoring-station",
       },
       {
         image: SLIDE_MEDIA[1].image,
@@ -79,7 +79,7 @@ export function HomeHero({
         description:
           "EMS and BESS that charge on surplus, dispatch on demand, and keep generation and load in step.",
         ctaLabel: "Explore",
-        ctaHref: "/products/energy-management-system",
+        ctaHref: "/products/ems",
       },
       {
         image: SLIDE_MEDIA[3].image,

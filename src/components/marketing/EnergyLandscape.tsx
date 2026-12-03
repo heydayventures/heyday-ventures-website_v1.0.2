@@ -41,10 +41,10 @@ const STAGES: Stage[] = [
     x1: 250,
     body: "A weather station and Heyday datalogger capture the site conditions that every forecast and KPI depends on.",
     links: [
-      { label: "Weather Sensors", href: "/products/weather-sensors" },
+      { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
       { label: "Dataloggers", href: "/products/dataloggers" },
     ],
-    cta: { label: "Field hardware", href: "/products/weather-sensors" },
+    cta: { label: "Field hardware", href: "/products/weather-monitoring-station" },
   },
   {
     id: "generate",
@@ -55,9 +55,9 @@ const STAGES: Stage[] = [
     body: "Inverters convert plant output, and solar and wind performance is analysed against an expected baseline so every lost kWh has a cause.",
     links: [
       { label: "PV Analyzer", href: "/products/pv-analyzer" },
-      { label: "Sky Forecast", href: "/products/sky-insight" },
+      { label: "Sky Forecast", href: "/products/sky-forecast" },
     ],
-    cta: { label: "Advance Analytics", href: "/solutions/unified-renewable-solution#advance-analytics" },
+    cta: { label: "Advanced Analytics", href: "/solutions/unified-renewable-solution#advance-analytics" },
   },
   {
     id: "transmit",
@@ -81,7 +81,7 @@ const STAGES: Stage[] = [
     body: "Battery systems charge on surplus and dispatch on demand, coordinated with generation and load.",
     links: [
       { label: "BESS", href: "/products/bess" },
-      { label: "Energy Management System", href: "/products/energy-management-system" },
+      { label: "Energy Management System", href: "/products/ems" },
     ],
     cta: { label: "EMS-BESS", href: "/solutions/unified-renewable-solution#ems-bess" },
   },
@@ -94,7 +94,7 @@ const STAGES: Stage[] = [
     body: "Field data flows up into one SCADA and fleet view; setpoints and commands flow back down to the plant.",
     links: [
       { label: "SUN-SCADA", href: "/products/sun-scada" },
-      { label: "Central Monitoring System", href: "/products/central-monitoring-system" },
+      { label: "Central Monitoring System", href: "/products/cms" },
       { label: "Mobile Apps", href: "/products/mobile-apps" },
     ],
     cta: { label: "Unified Renewable Solution", href: "/solutions/unified-renewable-solution" },

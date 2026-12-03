@@ -1,0 +1,16 @@
+.scroll-expand {
+  display: flex;
+  justify-content: center;
+}
+
+.scroll-expand__panel {
+  overflow: hidden;
+  will-change: width;
+}
+
+/* The panel drives its own width; on a phone it is always full width. */
+@media (max-width: 767px) {
+  .scroll-expand__panel {
+    width: 100% !important;
+  }
+}

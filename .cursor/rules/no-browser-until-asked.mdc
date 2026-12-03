@@ -1,0 +1,10 @@
+---
+description: Do not use the browser until the user explicitly asks
+alwaysApply: true
+---
+
+# No browser until asked
+
+Do not open, navigate, click, screenshot, or otherwise control the browser until the user explicitly asks for a browser action in that conversation.
+
+This includes IDE browser tools and desktop browser control. Verify UI changes another way only if a check does not drive the browser.

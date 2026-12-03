@@ -1,0 +1,31 @@
+.scroll-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.scroll-stack__item {
+  position: sticky;
+}
+
+.scroll-stack__card {
+  transform-origin: center top;
+  will-change: transform;
+}
+
+/* Reduced motion: a plain column, no pinning. */
+.scroll-stack--plain .scroll-stack__item {
+  position: static;
+}
+
+/* Pinning needs vertical room it does not have on a phone. */
+@media (max-width: 767px) {
+  .scroll-stack__item {
+    position: static;
+  }
+
+  .scroll-stack__card {
+    transform: none !important;
+  }
+}

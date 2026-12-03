@@ -70,7 +70,7 @@ const PAGES: SearchHit[] = [
   {
     href: "/careers",
     title: "Careers",
-    description: "Join the team building energy technology.",
+    description: "SCADA, sensing, analytics and commissioning roles in Noida.",
     group: "Pages",
     tag: "Page",
   },

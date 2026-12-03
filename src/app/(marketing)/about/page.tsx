@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/marketing/PageHero";
 import { MarketingCta } from "@/components/marketing/MarketingCta";
 import { Reveal } from "@/components/motion/Reveal";
+import { AnimatedContent } from "@/components/motion/AnimatedContent";
 import { HOME_IMPACT_STATS } from "@/lib/home-impact";
 import { metadataForPageSlug } from "@/lib/seo";
 import {
@@ -187,12 +188,12 @@ export default function AboutPage() {
                 <span className="about-mission__node" aria-hidden>
                   {index + 1}
                 </span>
-                <Reveal delay={index * 0.06}>
+                <AnimatedContent delay={Math.min(index, 5) * 0.06} distance={30} scale={0.97}>
                   <article className="about-mission__card">
                     <h3 className="about-mission__title">{item.title}</h3>
                     <p className="about-mission__body">{item.body}</p>
                   </article>
-                </Reveal>
+                </AnimatedContent>
               </li>
             ))}
           </ol>
@@ -222,13 +223,13 @@ export default function AboutPage() {
 
           <div className="about-values">
             {ABOUT_VALUES.items.map((value, index) => (
-              <Reveal key={value.id} delay={index * 0.05}>
+              <AnimatedContent key={value.id} delay={Math.min(index, 5) * 0.05} distance={24}>
                 <article className="about-values__row">
                   <span className="about-values__index">{value.id}</span>
                   <h3 className="about-values__title">{value.title}</h3>
                   <p className="about-values__body">{value.body}</p>
                 </article>
-              </Reveal>
+              </AnimatedContent>
             ))}
           </div>
         </div>

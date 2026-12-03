@@ -27,7 +27,7 @@ export const PRODUCT_NAV: ProductNavItem[] = [
       {
         id: "weather-monitoring-station",
         label: "Weather Monitoring Station",
-        href: "/products/weather-sensors",
+        href: "/products/weather-monitoring-station",
       },
     ],
   },
@@ -50,7 +50,7 @@ export const PRODUCT_NAV: ProductNavItem[] = [
       {
         id: "energy-management-system",
         label: "Energy Management System",
-        href: "/products/energy-management-system",
+        href: "/products/ems",
       },
       {
         id: "bess",
@@ -60,7 +60,7 @@ export const PRODUCT_NAV: ProductNavItem[] = [
       {
         id: "central-monitoring-system",
         label: "Central Monitoring System",
-        href: "/products/central-monitoring-system",
+        href: "/products/cms",
       },
       {
         id: "mobile-apps",
@@ -79,13 +79,13 @@ export const PRODUCT_NAV: ProductNavItem[] = [
     id: "sky-forecast",
     label: "Sky Forecast",
     subtitle: "Solar forecasting",
-    href: "/products/sky-insight",
+    href: "/products/sky-forecast",
   },
 ];
 
 export const PRODUCTS: Product[] = [
   {
-    slug: "weather-sensors",
+    slug: "weather-monitoring-station",
     title: "Weather Sensors | Weather Monitoring Station",
     shortTitle: "Weather Sensors",
     blurb: "Precision meteorological sensing for energy and site operations.",
@@ -130,7 +130,7 @@ export const PRODUCTS: Product[] = [
     group: "analytics",
   },
   {
-    slug: "sky-insight",
+    slug: "sky-forecast",
     title: "Sky Forecast | Solar Forecasting",
     shortTitle: "Sky Forecast",
     blurb: "Solar forecasting intelligence for dispatch and planning.",
@@ -160,7 +160,7 @@ export const PRODUCTS: Product[] = [
     group: "software",
   },
   {
-    slug: "energy-management-system",
+    slug: "ems",
     title: "Energy Management System",
     shortTitle: "Energy Management System",
     blurb: "Coordinate generation, load, and storage for efficient site energy use.",
@@ -190,7 +190,7 @@ export const PRODUCTS: Product[] = [
     group: "software",
   },
   {
-    slug: "central-monitoring-system",
+    slug: "cms",
     title: "Central Monitoring System",
     shortTitle: "Central Monitoring System",
     blurb: "Multi-site oversight for fleets and regional operations centers.",

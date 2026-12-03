@@ -2,26 +2,26 @@
 export const ADMIN_PAGE_CATALOG = [
   { slug: "home", title: "Home", group: "Site" },
   {
-    slug: "products/weather-sensors",
+    slug: "products/weather-monitoring-station",
     title: "Weather Sensors",
     group: "Products",
   },
   { slug: "products/dataloggers", title: "Dataloggers", group: "Products" },
   { slug: "products/pv-analyzer", title: "PV Analyzer", group: "Products" },
   {
-    slug: "products/sky-insight",
+    slug: "products/sky-forecast",
     title: "Sky Forecast",
     group: "Products",
   },
   { slug: "products/sun-scada", title: "SUN-SCADA", group: "Products" },
   {
-    slug: "products/energy-management-system",
+    slug: "products/ems",
     title: "Energy Management System",
     group: "Products",
   },
   { slug: "products/bess", title: "BESS", group: "Products" },
   {
-    slug: "products/central-monitoring-system",
+    slug: "products/cms",
     title: "Central Monitoring System",
     group: "Products",
   },

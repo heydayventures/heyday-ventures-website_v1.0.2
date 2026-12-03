@@ -141,3 +141,61 @@ model ContactSubmission {
   createdAt DateTime @default(now())
   isRead    Boolean  @default(false)
 }
+
+enum ProductArchetype {
+  WMS
+  DATALOGGER
+  SOFTWARE
+  PARTNER
+}
+
+enum QuoteStatus {
+  NEW
+  REVIEWED
+}
+
+model ProductCategory {
+  id        String           @id @default(cuid())
+  slug      String           @unique @db.VarChar(191)
+  title     String           @db.VarChar(255)
+  summary   String           @db.Text
+  archetype ProductArchetype
+  sortOrder Int              @default(0)
+  products  Product[]
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  slug           String          @unique @db.VarChar(191)
+  categoryId     String
+  category       ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name           String          @db.VarChar(255)
+  sku            String          @db.VarChar(191)
+  manufacturer   String          @db.VarChar(255)
+  isInHouse      Boolean         @default(false)
+  subDiscipline  String          @db.VarChar(64)
+  summary        String          @db.Text
+  specs          Json
+  protocolBadges Json
+  stages         Json?
+  datasheetUrl   String?         @db.VarChar(2048)
+  sortOrder      Int             @default(0)
+  published      Boolean         @default(true)
+
+  @@index([categoryId, sortOrder])
+  @@index([subDiscipline])
+}
+
+model BomQuoteRequest {
+  id        String      @id @default(cuid())
+  name      String      @db.VarChar(255)
+  email     String      @db.VarChar(255)
+  company   String?     @db.VarChar(255)
+  phone     String?     @db.VarChar(64)
+  message   String      @db.Text
+  lines     Json
+  source    String?     @db.VarChar(512)
+  status    QuoteStatus @default(NEW)
+  isRead    Boolean     @default(false)
+  createdAt DateTime    @default(now())
+}

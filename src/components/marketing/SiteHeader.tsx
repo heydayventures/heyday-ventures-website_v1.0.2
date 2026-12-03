@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -160,6 +160,24 @@ export function SiteHeader({
     (id: HeaderMenuId) => setMenu((current) => (current === id ? null : id)),
     [],
   );
+  const intentTimer = useRef<number | null>(null);
+  const cancelMenuIntent = useCallback(() => {
+    if (intentTimer.current !== null) {
+      window.clearTimeout(intentTimer.current);
+      intentTimer.current = null;
+    }
+  }, []);
+  const intentMenu = useCallback(
+    (id: HeaderMenuId) => {
+      cancelMenuIntent();
+      intentTimer.current = window.setTimeout(() => {
+        intentTimer.current = null;
+        setMenu(id);
+      }, 120);
+    },
+    [cancelMenuIntent],
+  );
+  useEffect(() => cancelMenuIntent, [cancelMenuIntent]);
 
   // The desktop menus have no trigger below `lg`; don't strand one open.
   useEffect(() => {
@@ -232,7 +250,11 @@ export function SiteHeader({
 
   return (
     <>
-    <HeaderMegaOverlay menu={menu} onClose={closeMenu} />
+    <HeaderMegaOverlay
+      menu={menu}
+      onClose={closeMenu}
+      onPanelPointerEnter={cancelMenuIntent}
+    />
     <div
       className={cn(
         "pointer-events-none fixed z-50 flex justify-center",
@@ -305,6 +327,8 @@ export function SiteHeader({
               blended={blended}
               activeMenu={menu}
               onMenuToggle={toggleMenu}
+              onMenuIntent={intentMenu}
+              onMenuIntentCancel={cancelMenuIntent}
               onNavigate={closeMenu}
             />
           </div>

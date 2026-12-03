@@ -6,6 +6,44 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/products/weather-sensors",
+        destination: "/products/weather-monitoring-station",
+        permanent: true,
+      },
+      {
+        source: "/products/central-monitoring-system",
+        destination: "/products/cms",
+        permanent: true,
+      },
+      {
+        source: "/products/energy-management-system",
+        destination: "/products/ems",
+        permanent: true,
+      },
+      {
+        source: "/products/sky-insight",
+        destination: "/products/sky-forecast",
+        permanent: true,
+      },
+      // Categories with their own page are no longer a filtered grid.
+      // Next carries ?category= through to the destination; those pages ignore it.
+      {
+        source: "/products",
+        has: [{ type: "query", key: "category", value: "weather-monitoring-station" }],
+        destination: "/products/weather-monitoring-station",
+        permanent: false,
+      },
+      {
+        source: "/products",
+        has: [{ type: "query", key: "category", value: "dataloggers" }],
+        destination: "/products/dataloggers",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

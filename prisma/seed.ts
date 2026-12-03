@@ -1,4 +1,5 @@
 import { PrismaClient, type BlockType } from "@prisma/client";
+import { seedProducts } from "./seed-products";
 
 const prisma = new PrismaClient();
 
@@ -228,6 +229,7 @@ async function main() {
     },
   });
 
+  await seedProducts(prisma);
   console.log("Seed complete for white/crimson site IA.");
 }
 
