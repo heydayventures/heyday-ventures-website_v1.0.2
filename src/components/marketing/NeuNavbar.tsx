@@ -78,8 +78,6 @@ export function NeuNavbar({
   blended = false,
   activeMenu = null,
   onMenuToggle,
-  onMenuIntent,
-  onMenuIntentCancel,
   onNavigate,
   className,
 }: {
@@ -88,11 +86,8 @@ export function NeuNavbar({
   /** Transparent over hero — no inset track until scrolled. */
   blended?: boolean;
   activeMenu?: HeaderMenuId | null;
+  /** Toggles a mega menu open/closed, or switches it to this tab. Click-only. */
   onMenuToggle?: (menu: HeaderMenuId) => void;
-  /** Open or switch a menu after a short hover dwell. Does not toggle closed. */
-  onMenuIntent?: (menu: HeaderMenuId) => void;
-  /** Drop a pending hover-intent switch (pointer left the trigger). */
-  onMenuIntentCancel?: () => void;
   /** Close an open mega menu (e.g. Home while Products is expanded). */
   onNavigate?: () => void;
   className?: string;
@@ -157,12 +152,6 @@ export function NeuNavbar({
               aria-expanded={menuOpen}
               aria-controls={menuOpen ? "header-mega" : undefined}
               onClick={() => onMenuToggle(menu)}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") onMenuIntent?.(menu);
-              }}
-              onPointerLeave={(event) => {
-                if (event.pointerType === "mouse") onMenuIntentCancel?.();
-              }}
               className={base}
             >
               {activeChrome}

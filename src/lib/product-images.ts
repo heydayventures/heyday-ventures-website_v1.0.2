@@ -58,11 +58,6 @@ export const PRODUCT_IMAGES: Readonly<Record<string, ProductImage>> = {
     alt: "BARANI MeteoRain rain gauge mounted on a mast arm",
     credit: "BARANI DESIGN Technologies",
   },
-  "si-rs485tc-t-mb": {
-    src: "/products/imt-si-rs485tc-t-mb.webp",
-    alt: "IMT Si-RS485TC-T-MB silicon irradiance sensor",
-    credit: "IMT Technology",
-  },
   "ta-ext-rs485-mb": {
     src: "/products/imt-ta-ext-rs485-mb.webp",
     alt: "IMT Ta-ext-RS485-MB ambient temperature sensor",

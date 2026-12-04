@@ -229,12 +229,9 @@ function FeaturedResource({ onNavigate }: { onNavigate: () => void }) {
 export function HeaderMegaOverlay({
   menu,
   onClose,
-  onPanelPointerEnter,
 }: {
   menu: HeaderMenuId | null;
   onClose: () => void;
-  /** Cancels a pending hover-intent tab switch once the pointer reaches the drawer. */
-  onPanelPointerEnter?: () => void;
 }) {
   const reduce = useReducedMotion() ?? false;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -374,7 +371,6 @@ export function HeaderMegaOverlay({
             aria-label={`${copy.title} menu`}
             className="hm-drawer"
             onClick={(event) => event.stopPropagation()}
-            onPointerEnter={onPanelPointerEnter}
           >
             <div className="hm-drawer__body thin-scroll">
               <AnimatePresence mode="wait" initial={false}>

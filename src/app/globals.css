@@ -700,6 +700,12 @@ body {
       background-color 180ms ease;
   }
 
+  /* Fallback crisp ring for pressable triggers with no neu-chrome/neu-raised-dark plate (mega-menu nav triggers while blended/transparent). */
+  .neu-pressable:focus-visible {
+    outline: 2px solid var(--palette-accent);
+    outline-offset: 3px;
+  }
+
   /*
     Accent rail — crimson only, faded edges / denser mid, soft light under-shadow.
     Use on a block element (footer) or mirror via ::before / ::after on a panel.

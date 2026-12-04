@@ -62,7 +62,7 @@ html.dark .ef {
   --ef-cell: #3c4560;
   --ef-blade: #c9ccd6;
   --ef-blade-edge: transparent;
-  --ef-wire: color-mix(in oklab, var(--palette-border) 70%, black);
+  --ef-wire: color-mix(in oklab, var(--palette-text-muted) 55%, var(--palette-border));
   --ef-ground: var(--palette-graphite-bg);
   --ef-horizon: var(--palette-border);
   --ef-bus: var(--palette-graphite-secondary);

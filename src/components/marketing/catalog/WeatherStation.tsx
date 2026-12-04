@@ -17,15 +17,21 @@ import type { CatalogProduct } from "@/lib/catalog";
 import { SplitText } from "@/components/motion/SplitText";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 
-const DISCIPLINES = [
+/**
+ * Filter tabs. `products` names the catalog sub-discipline whose sensors the
+ * tab lists, when it differs from the tab's own id: a DHI station uses the
+ * same pyranometers as GHI/GTI, but only the shaded one lights up on the mast.
+ */
+const DISCIPLINES: readonly { id: string; label: string; pin: string; products?: string }[] = [
   { id: "pyranometer", label: "Pyranometer", pin: "GHI" },
+  { id: "dhi", label: "DHI", pin: "DHI", products: "pyranometer" },
   { id: "dni", label: "DNI", pin: "DNI" },
+  { id: "cloud-cover", label: "Cloud cover", pin: "Cloud" },
   { id: "rain", label: "Rain", pin: "Rain" },
-  { id: "reference-cell", label: "Reference cell", pin: "POA" },
   { id: "module-temp", label: "Module temp", pin: "Module" },
   { id: "ambient-temp", label: "Ambient temp", pin: "Ambient" },
   { id: "soiling", label: "Soiling", pin: "Soiling" },
-] as const;
+];
 
 
 function stationHref(discipline: string, compare: string[]) {
@@ -51,7 +57,9 @@ export function WeatherStation({
   const reduce = useReducedMotion();
   const { sentinelRef, stuck } = useStuck(84);
   const active = DISCIPLINES.find((item) => item.id === discipline) ?? DISCIPLINES[0];
-  const inDiscipline = products.filter((product) => product.subDiscipline === active.id);
+  const inDiscipline = products.filter(
+    (product) => product.subDiscipline === (active.products ?? active.id),
+  );
   const columns = compare
     .map((slug) => inDiscipline.find((product) => product.slug === slug))
     .filter((product): product is CatalogProduct => Boolean(product))
@@ -60,14 +68,14 @@ export function WeatherStation({
 
   return (
     <>
-      <section className="site-shell pb-2 pt-28 sm:pt-32">
+      <section className="site-shell pb-2 pt-20 sm:pt-24 lg:pt-20">
         <p className="type-kicker text-xs text-accent">Weather station</p>
         <SplitText
           text={title}
-          className="mt-4 max-w-3xl font-display text-[clamp(2.1rem,5vw,3.5rem)] font-semibold leading-[0.98] tracking-tight text-text"
+          className="mt-3 max-w-3xl font-display text-[clamp(1.9rem,4.2vw,3.1rem)] font-semibold leading-[0.98] tracking-tight text-text"
         />
-        <p className="mt-5 max-w-2xl text-base text-text-muted sm:text-lg">{summary}</p>
-        <ScrollExpand className="mt-8 sm:mt-10">
+        <p className="mt-3 max-w-2xl text-base text-text-muted sm:text-lg">{summary}</p>
+        <ScrollExpand className="mt-5 sm:mt-6">
           <WeatherScene activeDiscipline={active.id} activeLabel={active.label} />
         </ScrollExpand>
       </section>

@@ -48,7 +48,6 @@ function silhouetteFor(subDiscipline: string, categorySlug: string): Silhouette 
   if (subDiscipline === "forecast") return "sky";
   if (subDiscipline === "dni") return "dni";
   if (subDiscipline === "rain") return "rain";
-  if (subDiscipline === "reference-cell") return "cell";
   if (subDiscipline === "module-temp" || subDiscipline === "ambient-temp") return "probe";
   if (subDiscipline === "soiling") return "soiling";
   return "pyranometer";
@@ -69,7 +68,6 @@ function bayLabel(subDiscipline: string, slug: string) {
     pyranometer: "Pyranometer",
     dni: "DNI",
     rain: "Rain",
-    "reference-cell": "Reference",
     "module-temp": "Module temp",
     "ambient-temp": "Ambient",
     soiling: "Soiling",

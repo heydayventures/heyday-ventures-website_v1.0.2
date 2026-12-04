@@ -21,9 +21,10 @@ const PRODUCT_PAGES = new Set([
 
 const WMS_DISCIPLINES = new Set([
   "pyranometer",
+  "dhi",
   "dni",
+  "cloud-cover",
   "rain",
-  "reference-cell",
   "module-temp",
   "ambient-temp",
   "soiling",
