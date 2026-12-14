@@ -13,6 +13,8 @@ export const CAREER_TRACKS: readonly {
   { id: "field", label: "Field" },
 ] as const;
 
+export const CAREER_TITLE = "Build the systems solar plants run on";
+
 export const CAREER_INTRO =
   "Engineering roles across sensing, SCADA, analytics and commissioning — based in Noida, working on plants that are already in the field.";
 

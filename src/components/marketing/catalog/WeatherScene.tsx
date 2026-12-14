@@ -1,6 +1,10 @@
 "use client";
 
+import type { KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
+import { sensorDisciplineHref } from "@/lib/catalog";
 import "./WeatherScene.css";
+
 
 /**
  * One weather monitoring station, drawn as an instrument diagram: a single
@@ -122,7 +126,7 @@ const INSTRUMENTS: Instrument[] = [
     title: "Cloud cover sensor",
     sub: "Sky imager",
     discipline: "cloud-cover",
-    node: [CLOUD_X - 29, 436],
+    node: [CLOUD_X - 15, PAD_TOP - 30],
     side: "left",
     tagY: 468,
     cable: `M${CLOUD_X} ${PAD_TOP} L${CLOUD_X} 552 L704 552 L704 490`,
@@ -243,21 +247,26 @@ export function WeatherScene({
   activeDiscipline,
   activeLabel,
 }: {
-  activeDiscipline: string;
-  activeLabel: string;
-}) {
-  const isHot = (item: Instrument) => item.discipline === activeDiscipline;
+  /** Instrument to light up (the sensor detail page); none on the station page. */
+  activeDiscipline?: string;
+  activeLabel?: string;
+} = {}) {
+  const isHot = (item: Instrument) => Boolean(activeDiscipline) && item.discipline === activeDiscipline;
   const hot = (id: string) =>
     INSTRUMENTS.some((item) => item.id === id && isHot(item)) ? " is-hot" : "";
 
+  /** Tapping an instrument's label opens that measurement's sensor cards. */
+  const router = useRouter();
+  const select = (discipline: string) => router.push(sensorDisciplineHref(discipline));
+
   return (
-    <div className="ws" data-active={activeDiscipline}>
+    <div className="ws" data-active={activeDiscipline || undefined}>
       <svg
         className="ws__svg"
         viewBox={`${VIEW_X} 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label={`Weather monitoring station: a mast carrying a cup anemometer and wind vane, a GHI pyranometer, a tilted GTI pyranometer, a DNI pyrheliometer on a tracker and an ambient temperature and humidity sensor in a radiation shield; beside it a concrete pad holds a rain gauge and a cloud cover sensor, with a DHI pyranometer under a shadow ring and a soiling sensor on a shared footing nearby, all wired to a Heyday datalogger. ${activeLabel} is selected.`}
+        role="group"
+        aria-label={`Weather monitoring station: a mast carrying a cup anemometer and wind vane, a GHI pyranometer, a tilted GTI pyranometer, a DNI pyrheliometer on a tracker and an ambient temperature and humidity sensor in a radiation shield; beside it a concrete pad holds a rain gauge and a cloud cover sensor, with a DHI pyranometer under a shadow ring and a soiling sensor on a shared footing nearby, all wired to a Heyday datalogger.${activeLabel ? ` ${activeLabel} is selected.` : ""}`}
       >
         <defs>
           <linearGradient id="ws-soil" x1="0" y1="0" x2="0" y2="1">
@@ -484,24 +493,36 @@ export function WeatherScene({
           </g>
         </g>
 
-        {/* ---------- cloud cover sensor: sky camera under a sun-shade arc, on the pad ---------- */}
-        <g className={`ws-inst${hot("cloud")}`} aria-hidden transform={`translate(${CLOUD_X - 912} 0)`}>
-          <line className="ws-stroke ws-stroke--post" x1="912" y1="474" x2="912" y2={PAD_TOP} />
-          <rect className="ws-body" x="904" y={PAD_TOP - 4} width="16" height="4" rx="1" />
-          {/* mounting plate */}
-          <rect className="ws-body" x="900" y="436" width="24" height="38" rx="2" />
-          {/* lower electronics box */}
-          <rect className="ws-body" x="903" y="460" width="18" height="11" rx="1.5" />
-          <rect className="ws-glass" x="907" y="463" width="10" height="4" rx="1" />
-          {/* horizontal tube with end caps */}
-          <line className="ws-tube" x1="882" y1="436" x2="942" y2="436" />
-          <circle className="ws-body" cx="881" cy="436" r="3" />
-          <circle className="ws-body" cx="943" cy="436" r="3" />
-          {/* sky camera on the tube */}
-          <rect className="ws-body" x="902" y="424" width="20" height="11" rx="1.5" />
-          <rect className="ws-glass" x="906" y="427" width="12" height="4" rx="1" />
-          {/* sun-shade arc */}
-          <path className="ws-ring" d="M884 436 A28 38 0 0 1 940 436" />
+        {/* ---------- cloud cover sensor: a passive detector box on the pad — a glass
+             dome over its optics on one side, a round sun/sky sensor on the other ---------- */}
+        <g className={`ws-inst${hot("cloud")}`} aria-hidden>
+          {/* enclosure, flush on the pad */}
+          <rect
+            className="ws-body"
+            x={CLOUD_X - 29}
+            y={PAD_TOP - 20}
+            width="58"
+            height="20"
+            rx="2.5"
+          />
+          <line className="ws-concrete__lip" x1={CLOUD_X - 27} y1={PAD_TOP - 18.5} x2={CLOUD_X + 27} y2={PAD_TOP - 18.5} />
+          {/* glass dome over the optics, left of centre */}
+          <path
+            className="ws-glass"
+            d={`M${CLOUD_X - 25} ${PAD_TOP - 20} a10 10 0 0 1 20 0 Z`}
+          />
+          <path
+            className="ws-glass ws-glass--inner"
+            d={`M${CLOUD_X - 19} ${PAD_TOP - 20} a4 4 0 0 1 8 0 Z`}
+          />
+          {/* small circuit board under the dome */}
+          <rect className="ws-cell" x={CLOUD_X - 18} y={PAD_TOP - 15} width="8" height="6" rx="1" />
+          {/* round sky sensor, right of centre */}
+          <circle className="ws-ring" cx={CLOUD_X + 17} cy={PAD_TOP - 20} r="6.5" />
+          <circle className="ws-glass" cx={CLOUD_X + 17} cy={PAD_TOP - 20} r="4" />
+          {/* cable gland on the left face */}
+          <line className="ws-stroke" x1={CLOUD_X - 29} y1={PAD_TOP - 8} x2={CLOUD_X - 36} y2={PAD_TOP - 6} />
+          <circle className="ws-body" cx={CLOUD_X - 37} cy={PAD_TOP - 6} r="2.2" />
         </g>
 
         {/* ---------- soiling sensor ---------- */}
@@ -518,7 +539,24 @@ export function WeatherScene({
             const tagX = item.side === "left" ? LEFT_TAG_X : RIGHT_TAG_X;
             const [nx, ny] = item.node;
             return (
-              <g key={item.id} className={`ws-callout${isHot(item) ? " is-hot" : ""}`}>
+              <g
+                key={item.id}
+                className={`ws-callout${isHot(item) ? " is-hot" : ""}${item.discipline ? " is-link" : ""}`}
+                {...(item.discipline
+                  ? {
+                      role: "link",
+                      tabIndex: 0,
+                      "aria-label": `Show sensors: ${item.title}`,
+                      onClick: () => select(item.discipline!),
+                      onKeyDown: (event: KeyboardEvent) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          select(item.discipline!);
+                        }
+                      },
+                    }
+                  : {})}
+              >
                 <polyline className="ws-leader" points={leaderPoints(item)} />
                 <circle className="ws-callout__halo" cx={nx} cy={ny} r="16" />
                 <circle className="ws-callout__dot" cx={nx} cy={ny} r="4.5" />

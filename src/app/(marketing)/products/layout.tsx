@@ -1,5 +1,7 @@
-import { BomProvider } from "@/components/marketing/catalog/BomProvider";
 import { CatalogCommandPalette } from "@/components/marketing/catalog/CatalogCommandPalette";
+import { CompareProvider } from "@/components/marketing/catalog/compare/CompareProvider";
+import { CompareTray } from "@/components/marketing/catalog/compare/CompareTray";
+import "@/components/marketing/catalog/compare/compare.css";
 import { getCatalog } from "@/lib/catalog-server";
 
 export default async function ProductsLayout({ children }: { children: React.ReactNode }) {
@@ -17,9 +19,12 @@ export default async function ProductsLayout({ children }: { children: React.Rea
     })),
   );
 
+  // The quote list (BomProvider) lives in the marketing layout so the header
+  // badge works on every page; the palette stays catalog-only.
   return (
-    <BomProvider>
+    <CompareProvider>
       <CatalogCommandPalette products={products}>{children}</CatalogCommandPalette>
-    </BomProvider>
+      <CompareTray />
+    </CompareProvider>
   );
 }

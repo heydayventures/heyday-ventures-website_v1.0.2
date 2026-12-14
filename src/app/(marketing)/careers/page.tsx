@@ -1,119 +1,150 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/marketing/PageHero";
-import { MarketingCta } from "@/components/marketing/MarketingCta";
+import { ArrowRight, BarChart3, Cpu, HardHat, MonitorCog } from "lucide-react";
 import { CareersApply } from "@/components/marketing/CareersApply";
 import { CareersBoard } from "@/components/marketing/CareersBoard";
 import { Reveal } from "@/components/motion/Reveal";
-import { AnimatedContent } from "@/components/motion/AnimatedContent";
-import { ScrollStack } from "@/components/motion/ScrollStack";
 import {
   CAREER_DISCIPLINES,
   CAREER_FACTS,
   CAREER_INTRO,
+  CAREER_OPENINGS,
   CAREER_PROCESS,
+  CAREER_TITLE,
 } from "@/lib/careers";
 import { metadataForPageSlug } from "@/lib/seo";
+import "@/components/marketing/CompanyPages.css";
 import "@/components/marketing/CareersPage.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return metadataForPageSlug("careers", {
+  const meta = await metadataForPageSlug("careers", {
     title: "Careers",
     description:
-      "Engineering roles at Heyday Ventures — SCADA, sensing, solar analytics and commissioning, based in Noida.",
+      "Engineering roles at Heyday Ventures in Noida: SCADA software, embedded systems, PV performance analytics and commissioning.",
   });
+  return { ...meta, alternates: { canonical: "/careers" } };
 }
 
+const DISCIPLINE_ICON = {
+  sense: Cpu,
+  control: MonitorCog,
+  analyse: BarChart3,
+  field: HardHat,
+} as const;
+
 export default function CareersPage() {
+  const count = CAREER_OPENINGS.length;
   return (
     <>
-      <PageHero title="Careers" description={CAREER_INTRO}>
-        <div className="careers-hero__actions">
-          <MarketingCta href="#open-roles" label="View open roles" />
-          <a href="#apply" className="careers-hero__ghost">
-            Send a profile
-          </a>
-        </div>
-      </PageHero>
-
-      <section className="careers-section bg-elevated" aria-label="At a glance">
-        <div className="site-shell careers-section__inner">
-          <AnimatedContent distance={28} scale={0.98}>
-            <ul className="careers-facts">
-              {CAREER_FACTS.map((fact) => (
-                <li key={fact.id} className="careers-facts__item">
-                  <p className="type-kicker text-[11px] text-text-muted">{fact.label}</p>
-                  <p className="careers-facts__value">{fact.value}</p>
-                  <p className="careers-facts__hint">{fact.hint}</p>
-                </li>
-              ))}
-            </ul>
-          </AnimatedContent>
+      {/* Hero */}
+      <section className="co-hero site-shell" aria-labelledby="careers-title">
+        <div className="cr-hero">
+          <div>
+            <p className="co-kicker">Careers at Heyday</p>
+            <h1 id="careers-title" className="co-title">
+              {CAREER_TITLE}
+            </h1>
+            <p className="co-lede">{CAREER_INTRO}</p>
+            <div className="co-actions">
+              <a href="#open-roles" className="co-btn co-btn--primary">
+                See {count} open {count === 1 ? "role" : "roles"} <ArrowRight size={16} aria-hidden />
+              </a>
+              <a href="#apply" className="co-btn">
+                Send a profile
+              </a>
+            </div>
+          </div>
+          <dl className="cr-facts">
+            {CAREER_FACTS.map((fact) => (
+              <div key={fact.id} className="cr-facts__row">
+                <dt>{fact.label}</dt>
+                <dd>
+                  <strong>{fact.value}</strong>
+                  <span>{fact.hint}</span>
+                </dd>
+              </div>
+            ))}
+            <div className="cr-facts__row">
+              <dt>Open now</dt>
+              <dd>
+                <strong>
+                  {count} {count === 1 ? "role" : "roles"}
+                </strong>
+                <span>Software, hardware, analytics and field</span>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section className="careers-section bg-bg" aria-labelledby="career-tracks">
-        <div className="site-shell careers-section__inner">
+      {/* The work */}
+      <section className="co-section co-section--tint" aria-labelledby="career-tracks">
+        <div className="site-shell">
           <Reveal>
-            <div className="careers-section__head">
-              <p className="type-kicker text-xs text-accent">The work</p>
-              <h2 id="career-tracks" className="careers-section__title">
+            <header className="co-head">
+              <p className="co-kicker">The work</p>
+              <h2 id="career-tracks" className="co-h2">
                 Four places the stack needs people
               </h2>
-              <p className="careers-section__lede">
-                Weather on the roof and alarms in the control room are the same system.
-                Roles sit on one of these four parts of it.
+              <p className="co-sublede">
+                The weather on the roof and the alarms in the control room are one system. Every role sits on one
+                part of it.
               </p>
-            </div>
+            </header>
           </Reveal>
-          <ScrollStack className="careers-stack" topOffset={7.5} stagger={1.5} scaleStep={0.03}>
-            {CAREER_DISCIPLINES.map((track) => (
-              <article key={track.id} className="careers-track careers-track--stacked">
-                <span className="careers-track__index">{track.index}</span>
-                <h3>{track.title}</h3>
-                <p>{track.body}</p>
-              </article>
-            ))}
-          </ScrollStack>
+          <ul className="cr-tracks">
+            {CAREER_DISCIPLINES.map((track) => {
+              const Icon = DISCIPLINE_ICON[track.id];
+              return (
+                <li key={track.id} className="co-card cr-track">
+                  <div className="cr-track__top">
+                    <span className="co-icon" aria-hidden>
+                      <Icon size={20} />
+                    </span>
+                    <span className="cr-track__index">{track.index}</span>
+                  </div>
+                  <h3>{track.title}</h3>
+                  <p>{track.body}</p>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <section
-        id="open-roles"
-        className="careers-section bg-elevated"
-        aria-labelledby="open-roles-title"
-      >
-        <div className="site-shell careers-section__inner">
+      {/* Open roles */}
+      <section id="open-roles" className="co-section cr-anchor" aria-labelledby="open-roles-title">
+        <div className="site-shell">
           <Reveal>
-            <div className="careers-section__head">
-              <p className="type-kicker text-xs text-accent">Open roles</p>
-              <h2 id="open-roles-title" className="careers-section__title">
-                Current requisitions
+            <header className="co-head">
+              <p className="co-kicker">Open roles</p>
+              <h2 id="open-roles-title" className="co-h2">
+                Current openings
               </h2>
-              <p className="careers-section__lede">
-                Four roles, hired directly from Noida. Open a requisition for the
-                scope, then send the application at the bottom of the page.
+              <p className="co-sublede">
+                {count} {count === 1 ? "role" : "roles"}, hired directly from Noida. Open one for the scope, then
+                apply in one step.
               </p>
-            </div>
+            </header>
           </Reveal>
           <CareersBoard />
         </div>
       </section>
 
-      <section className="careers-section bg-bg" aria-labelledby="career-process">
-        <div className="site-shell careers-section__inner">
+      {/* Process */}
+      <section className="co-section co-section--tint" aria-labelledby="career-process">
+        <div className="site-shell">
           <Reveal>
-            <div className="careers-section__head">
-              <p className="type-kicker text-xs text-accent">How we hire</p>
-              <h2 id="career-process" className="careers-section__title">
-                A short loop, on the work itself
+            <header className="co-head">
+              <p className="co-kicker">How we hire</p>
+              <h2 id="career-process" className="co-h2">
+                A short loop, about the work itself
               </h2>
-            </div>
+            </header>
           </Reveal>
-          <AnimatedContent distance={32} scale={0.98}>
-          <ol className="careers-steps">
+          <ol className="co-steps">
             {CAREER_PROCESS.map((step, index) => (
-              <li key={step.id} className="careers-step">
-                <span className="careers-step__index">
+              <li key={step.id} className="co-step">
+                <span className="co-step__node" aria-hidden>
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3>{step.title}</h3>
@@ -121,24 +152,28 @@ export default function CareersPage() {
               </li>
             ))}
           </ol>
-          </AnimatedContent>
         </div>
       </section>
 
-      <section id="apply" className="careers-section bg-elevated" aria-labelledby="apply-title">
-        <div className="site-shell careers-section__inner">
-          <div className="careers-apply">
-            <div className="careers-apply__aside">
-              <p className="type-kicker text-xs text-accent">Apply</p>
-              <h2 id="apply-title" className="careers-section__title">
-                Send a profile
-              </h2>
-              <p>
-                Tell us which requisition fits, and point us at work we can read.
-                If none of the four match, choose general interest — we keep it
-                with the hiring notes.
-              </p>
-            </div>
+      {/* Apply */}
+      <section id="apply" className="co-section co-section--last cr-anchor" aria-labelledby="apply-title">
+        <div className="site-shell cr-apply">
+          <div className="cr-apply__aside">
+            <p className="co-kicker">Apply</p>
+            <h2 id="apply-title" className="co-h2">
+              Send us your profile
+            </h2>
+            <p className="co-sublede">
+              Pick the opening that fits, or choose general interest if none of them do. We keep every profile with the
+              hiring notes.
+            </p>
+            <ul className="cr-apply__tips">
+              <li>Link to work we can read: a repository, a portfolio, a paper or your LinkedIn.</li>
+              <li>Tell us about one system you know well, and your part in it.</li>
+              <li>We reply to every application at the email you give us.</li>
+            </ul>
+          </div>
+          <div className="cr-apply__card">
             <CareersApply />
           </div>
         </div>

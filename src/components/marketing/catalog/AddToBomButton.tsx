@@ -8,12 +8,15 @@ export function AddToBomButton({
   sku,
   name,
   onAdded,
+  variant = "chip",
 }: {
   productId: string;
   sku: string;
   name: string;
   /** Called after a successful add — lets a host dialog close itself. */
   onAdded?: () => void;
+  /** "primary" is the big hero button on detail pages. */
+  variant?: "chip" | "primary";
 }) {
   const { add, lines, setOpen } = useBom();
   const inBom = lines.some((line) => line.productId === productId);
@@ -39,20 +42,28 @@ export function AddToBomButton({
     onAdded?.();
   }
 
-  const label = inBom ? "✓ In BOM" : justAdded ? "✓ Added" : "+ Add to BOM";
+  const label = inBom ? "✓ In quote" : justAdded ? "✓ Added" : "+ Add to quote";
 
   return (
     <>
       <button
         type="button"
-        className={inBom ? "catalog-card__add catalog-card__add--in" : "catalog-card__add"}
+        className={
+          variant === "primary"
+            ? inBom
+              ? "pdp-btn pdp-btn--primary is-in"
+              : "pdp-btn pdp-btn--primary"
+            : inBom
+              ? "catalog-card__add catalog-card__add--in"
+              : "catalog-card__add"
+        }
         onClick={onClick}
-        title={inBom ? `${name} is in your BOM — open the BOM` : `Add ${name} to your BOM`}
+        title={inBom ? `${name} is in your quote list — open it` : `Add ${name} to your quote list`}
       >
         {label}
       </button>
       <span className="sr-only" role="status">
-        {justAdded ? `${name} added to your bill of materials.` : ""}
+        {justAdded ? `${name} added to your quote list.` : ""}
       </span>
     </>
   );

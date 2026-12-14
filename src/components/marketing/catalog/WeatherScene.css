@@ -557,3 +557,18 @@ html.dark .ws {
     stroke-dasharray: none;
   }
 }
+
+/* Labels of instruments with sensors in the catalog open their tab. */
+.ws-callout.is-link {
+  cursor: pointer;
+}
+.ws-callout.is-link:hover .ws-tag,
+.ws-callout.is-link:focus-visible .ws-tag {
+  stroke: var(--ws-accent);
+}
+.ws-callout.is-link:focus-visible {
+  outline: none;
+}
+.ws-callout.is-link:focus-visible .ws-tag {
+  stroke-width: 2;
+}

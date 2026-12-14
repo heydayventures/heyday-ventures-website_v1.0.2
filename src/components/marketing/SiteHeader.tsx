@@ -163,10 +163,10 @@ export function SiteHeader({
     [],
   );
 
-  // The desktop menus have no trigger below `lg`; don't strand one open.
+  // The desktop menus have no trigger below `xl`; don't strand one open.
   useEffect(() => {
     if (!menu) return;
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1280px)");
     const onChange = () => {
       if (!mq.matches) setMenu(null);
     };
@@ -301,7 +301,9 @@ export function SiteHeader({
             <BrandLogo priority onDark={onDark} />
           </Link>
 
-          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+          {/* Logo + five menus + actions need ~1,130 px, so the desktop nav starts at
+              xl (1280). Below that it overflowed onto the logo and icons. */}
+          <div className="hidden min-w-0 flex-1 justify-center xl:flex">
             <NeuNavbar
               onDark={onDark}
               blended={blended}
@@ -327,7 +329,7 @@ export function SiteHeader({
             <button
               type="button"
               className={cn(
-                "neu-pressable inline-flex size-9 items-center justify-center rounded-full lg:hidden",
+                "neu-pressable inline-flex size-9 items-center justify-center rounded-full xl:hidden",
                 onDark
                   ? "neu-raised-dark text-white"
                   : blended
@@ -344,7 +346,7 @@ export function SiteHeader({
         </div>
 
         {open ? (
-          <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-[clamp(1rem,4vw,1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+          <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-[clamp(1rem,4vw,1.5rem)] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 xl:hidden">
             <button
               type="button"
               aria-expanded={productsOpen}

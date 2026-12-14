@@ -96,12 +96,44 @@ export const PRODUCT_IMAGES: Readonly<Record<string, ProductImage>> = {
     fit: "contain",
   },
   "sky-forecast": {
-    src: "/products/reuniwatt-sky-insight.webp",
-    alt: "Reuniwatt Sky InSight all-sky imager with its components labelled",
-    credit: "Reuniwatt",
+    src: "/products/reuniwatt-sky-insight-site.webp",
+    alt: "Reuniwatt Sky InSight all-sky imager installed by Heyday Ventures on a solar plant, above a Heyday remote panel",
+    credit: "Heyday Ventures",
+    width: 1600,
+    height: 1000,
+  },
+  "pv-analyzer": {
+    src: "/products/entec-e1500.webp",
+    alt: "Entec E-1500 Smart I-V Curve Tracer beside the E-Sens wireless irradiance and temperature sensor",
+    credit: "Entec Solar",
+    width: 1600,
+    height: 1000,
+    fit: "contain",
   },
 };
 
 export function productImage(slug: string): ProductImage | null {
   return PRODUCT_IMAGES[slug] ?? null;
+}
+
+/**
+ * Extra angles for a product's detail-page gallery (side, on the mast,
+ * wiring), shown after its main photo. Add entries as photography arrives;
+ * a product with none still gets a one-photo gallery, and one with no photo
+ * at all falls back to its line drawing.
+ */
+export const PRODUCT_GALLERY: Readonly<Record<string, readonly ProductImage[]>> = {
+  "sky-forecast": [
+    {
+      src: "/products/reuniwatt-sky-insight.webp",
+      alt: "Reuniwatt Sky InSight all-sky imager with its components labelled",
+      credit: "Reuniwatt",
+      fit: "contain",
+    },
+  ],
+};
+
+export function productGallery(slug: string): ProductImage[] {
+  const main = productImage(slug);
+  return main ? [main, ...(PRODUCT_GALLERY[slug] ?? [])] : [...(PRODUCT_GALLERY[slug] ?? [])];
 }

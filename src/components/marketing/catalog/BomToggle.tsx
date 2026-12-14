@@ -12,11 +12,11 @@ export function BomToggle() {
       onClick={() => setOpen(true)}
       aria-label={
         count === 0
-          ? "Open the bill of materials — empty"
-          : `Open the bill of materials — ${count} ${count === 1 ? "line" : "lines"}, ${totalUnits} ${totalUnits === 1 ? "unit" : "units"}`
+          ? "Open the quote list — empty"
+          : `Open the quote list — ${count} ${count === 1 ? "line" : "lines"}, ${totalUnits} ${totalUnits === 1 ? "unit" : "units"}`
       }
     >
-      BOM
+      Quote
       <span aria-hidden>{count}</span>
     </button>
   );

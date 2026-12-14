@@ -1,190 +1,121 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { productImage } from "@/lib/product-images";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { AddToBomButton } from "./AddToBomButton";
-import { BomToggle } from "./BomToggle";
-import { ProtocolBadges } from "./ProtocolBadges";
-import { SensorMatrix } from "./SensorMatrix";
+import { ArrowRight } from "lucide-react";
+import { WmsIcon } from "./WmsIcon";
 import { WeatherScene } from "./WeatherScene";
-import { useStuck } from "./useStuck";
-import { PhotoComingSoon } from "./PhotoComingSoon";
-import { AnimatedContent } from "@/components/motion/AnimatedContent";
+import { StationKits } from "./StationKits";
 import { ScrollExpand } from "@/components/motion/ScrollExpand";
-import type { CatalogProduct } from "@/lib/catalog";
-import { SplitText } from "@/components/motion/SplitText";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
+import { sensorDisciplineHref, type CatalogProduct } from "@/lib/catalog";
+import { WMS_MEASUREMENTS } from "@/lib/wms-measurements";
 
 /**
- * Filter tabs. `products` names the catalog sub-discipline whose sensors the
- * tab lists, when it differs from the tab's own id: a DHI station uses the
- * same pyranometers as GHI/GTI, but only the shaded one lights up on the mast.
+ * The weather station: the mast drawing, then one row per measurement. A row
+ * folds open on hover / focus with what it does on site and a link to its
+ * sensor cards (/products/sensors?type=…), like the product hub's groups.
  */
-const DISCIPLINES: readonly { id: string; label: string; pin: string; products?: string }[] = [
-  { id: "pyranometer", label: "Pyranometer", pin: "GHI" },
-  { id: "dhi", label: "DHI", pin: "DHI", products: "pyranometer" },
-  { id: "dni", label: "DNI", pin: "DNI" },
-  { id: "cloud-cover", label: "Cloud cover", pin: "Cloud" },
-  { id: "rain", label: "Rain", pin: "Rain" },
-  { id: "module-temp", label: "Module temp", pin: "Module" },
-  { id: "ambient-temp", label: "Ambient temp", pin: "Ambient" },
-  { id: "soiling", label: "Soiling", pin: "Soiling" },
-];
-
-
-function stationHref(discipline: string, compare: string[]) {
-  const params = new URLSearchParams();
-  params.set("discipline", discipline);
-  if (compare.length > 0) params.set("compare", compare.join(","));
-  return `/products/weather-monitoring-station?${params.toString()}`;
-}
-
 export function WeatherStation({
   title,
   summary,
   products,
-  discipline,
-  compare,
 }: {
   title: string;
   summary: string;
   products: CatalogProduct[];
-  discipline: string;
-  compare: string[];
 }) {
-  const reduce = useReducedMotion();
-  const { sentinelRef, stuck } = useStuck(84);
-  const active = DISCIPLINES.find((item) => item.id === discipline) ?? DISCIPLINES[0];
-  const inDiscipline = products.filter(
-    (product) => product.subDiscipline === (active.products ?? active.id),
-  );
-  const columns = compare
-    .map((slug) => inDiscipline.find((product) => product.slug === slug))
-    .filter((product): product is CatalogProduct => Boolean(product))
-    .slice(0, 3);
-  const compareFull = columns.length >= 3;
-
   return (
     <>
       <section className="site-shell pb-2 pt-20 sm:pt-24 lg:pt-20">
         <p className="type-kicker text-xs text-accent">Weather station</p>
-        <SplitText
-          text={title}
-          className="mt-3 max-w-3xl font-display text-[clamp(1.9rem,4.2vw,3.1rem)] font-semibold leading-[0.98] tracking-tight text-text"
-        />
+        <h1 className="mt-3 max-w-3xl font-display text-[clamp(1.9rem,4.2vw,3.1rem)] font-semibold leading-[0.98] tracking-tight text-text">{title}</h1>
         <p className="mt-3 max-w-2xl text-base text-text-muted sm:text-lg">{summary}</p>
         <ScrollExpand className="mt-5 sm:mt-6">
-          <WeatherScene activeDiscipline={active.id} activeLabel={active.label} />
+          <WeatherScene />
         </ScrollExpand>
       </section>
 
-      <div className="site-shell pb-16">
-        <div ref={sentinelRef} aria-hidden className="catalog-sticky-sentinel" />
-        <div className={stuck ? "catalog-discipline is-stuck" : "catalog-discipline"}>
-          <div className="catalog-discipline__bar">
-            <LayoutGroup id="wms-discipline">
-              <div className="catalog-switch" role="navigation" aria-label="Sensor discipline">
-                {DISCIPLINES.map((item) => {
-                  const on = item.id === active.id;
-                  return (
-                    <Link
-                      key={item.id}
-                      scroll={false} href={stationHref(item.id, [])}
-                      className="catalog-switch__link"
-                      aria-current={on ? "true" : undefined}
-                    >
-                      {on && !reduce ? (
-                        <motion.span
-                          layoutId="wms-discipline-pill"
-                          aria-hidden
-                          className="catalog-switch__pill"
-                          transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                        />
-                      ) : null}
-                      <span className="catalog-switch__label">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </LayoutGroup>
-            <BomToggle />
-          </div>
+      <section id="wms-sensors" className="site-shell scroll-mt-24 pb-16" aria-labelledby="wms-stack-title">
+        <div className="wms-stack__head">
+          <p className="type-kicker text-xs text-accent">Sensors by measurement</p>
+          <h2 id="wms-stack-title" className="pdp-h2">
+            Pick what you need to measure
+          </h2>
+          <p className="pdp-lead">Point at a measurement to see what it does on site, then open its sensors.</p>
         </div>
-
-        {inDiscipline.length === 0 ? (
-          <p className="catalog-empty">No sensors are listed for {active.label}.</p>
-        ) : (
-          <ul className="catalog-sensors">
-            {inDiscipline.map((product, index) => {
-              const selected = columns.some((column) => column.slug === product.slug);
-              const next = selected
-                ? columns.filter((column) => column.slug !== product.slug).map((column) => column.slug)
-                : [...columns.map((column) => column.slug), product.slug];
-              return (
-                <li key={product.slug}>
-                  <AnimatedContent
-                    className="catalog-grid__cell"
-                    delay={(index % 2) * 0.07}
-                    distance={26}
-                    scale={0.97}
-                    duration={0.55}
-                  >
-                  <SpotlightCard>
-                  <div className="catalog-card">
-                  {(() => {
-                    const photo = productImage(product.slug);
-                    return photo ? (
-                      <div className="catalog-card__photo">
-                        <Image
-                          src={photo.src}
-                          alt={photo.alt}
-                          width={960}
-                          height={600}
-                          sizes="(min-width: 800px) 50vw, 100vw"
-                        />
-                      </div>
-                    ) : (
-                      <div className="catalog-card__photo catalog-card__photo--soon">
-                        <PhotoComingSoon />
-                      </div>
-                    );
-                  })()}
-                  <p className="catalog-card__sku">{product.sku}</p>
-                  <h2>{product.name}</h2>
-                  <p className="catalog-card__oem">{product.manufacturer}</p>
-                  <p className="catalog-card__summary">{product.summary}</p>
-                  <ProtocolBadges badges={product.protocolBadges} />
-                  <div className="catalog-card__actions">
-                    {selected || !compareFull ? (
-                      <Link
-                        scroll={false} href={stationHref(active.id, next)}
-                        className="catalog-chip"
-                        aria-current={selected ? "true" : undefined}
-                      >
-                        {selected ? "Remove" : "Compare"}
-                      </Link>
-                    ) : (
-                      <span className="catalog-chip" aria-disabled="true">
-                        Compare
-                      </span>
-                    )}
-                    <AddToBomButton productId={product.slug} sku={product.sku} name={product.name} />
+        <ol className="wms-stack">
+          {WMS_MEASUREMENTS.map((item, index) => {
+            const count = products.filter((product) => product.subDiscipline === item.id).length;
+            const href = sensorDisciplineHref(item.id);
+            return (
+              <li key={item.id} id={`disc-${item.id}`} className="wms-disc">
+                <div className="wms-disc__head">
+                  <span className="wms-disc__art" aria-hidden>
+                    <WmsIcon kind={item.id} />
+                  </span>
+                  <span className="wms-disc__index" aria-hidden>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="wms-disc__text">
+                    <Link href={href} className="wms-disc__title">
+                      {item.name}
+                    </Link>
+                    <span>{item.measures}</span>
+                    <span className="wms-uses" aria-label={`Used for: ${item.uses.join(", ")}`}>
+                      <em aria-hidden>Used for</em>
+                      {item.uses.map((use) => (
+                        <i key={use} aria-hidden>
+                          {use}
+                        </i>
+                      ))}
+                    </span>
+                  </span>
+                  <span className="wms-disc__count">
+                    {count === 0 ? "Coming soon" : `${count} ${count === 1 ? "sensor" : "sensors"}`}
+                  </span>
+                </div>
+                <div className="wms-disc__more">
+                  <div>
+                    <div className="wms-disc__panel">
+                      <p className="wms-disc__onsite">
+                        <strong>On site</strong>
+                        {item.onSite}
+                      </p>
+                      {count === 0 ? (
+                        <Link
+                          href={`/contact?topic=datasheet&product=${encodeURIComponent(item.name)}`}
+                          className="wms-cta wms-cta--quiet"
+                          tabIndex={-1}
+                        >
+                          <span className="wms-cta__text">
+                            <strong>Ask about {item.label}</strong>
+                            <small>We&apos;ll suggest a sensor</small>
+                          </span>
+                          <span className="wms-cta__arrow" aria-hidden>
+                            <ArrowRight size={16} />
+                          </span>
+                        </Link>
+                      ) : (
+                        <Link href={href} className="wms-cta" tabIndex={-1}>
+                          <span className="wms-cta__text">
+                            <strong>Explore the range</strong>
+                            <small>
+                              {count} {count === 1 ? "model" : "models"} · compare &amp; quote
+                            </small>
+                          </span>
+                          <span className="wms-cta__arrow" aria-hidden>
+                            <ArrowRight size={16} />
+                          </span>
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                  </div>
-                  </SpotlightCard>
-                  </AnimatedContent>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <AnimatedContent distance={30} threshold={0.08}>
-          <SensorMatrix products={inDiscipline} compare={columns.map((product) => product.slug)} />
-        </AnimatedContent>
-      </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <StationKits />
+      </section>
     </>
   );
 }

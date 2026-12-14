@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { DataloggerStage } from "@/components/marketing/catalog/DataloggerStage";
-import { PvCurve } from "@/components/marketing/catalog/PvCurve";
-import { SkyScrubber } from "@/components/marketing/catalog/SkyScrubber";
+import { notFound, permanentRedirect } from "next/navigation";
+import { PartnerPdp } from "@/components/marketing/catalog/PartnerPdp";
+import { productImage } from "@/lib/product-images";
 import { SoftwareStage } from "@/components/marketing/catalog/SoftwareStage";
 import { WeatherStation } from "@/components/marketing/catalog/WeatherStation";
-import { staticCatalog, type CatalogCategory, type CatalogProduct } from "@/lib/catalog";
+import { sensorDisciplineHref, staticCatalog, type CatalogCategory, type CatalogProduct } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import "@/components/marketing/catalog/Catalog.css";
+import "@/components/marketing/catalog/pdp/pdp.css";
 
 const PRODUCT_PAGES = new Set([
   "sun-scada",
@@ -34,13 +34,11 @@ type CatalogSearch = {
   discipline?: string;
   compare?: string;
   model?: string;
-  stage?: string;
 };
 
 export function generateStaticParams() {
   return [
     { slug: "weather-monitoring-station" },
-    { slug: "dataloggers" },
     ...[...PRODUCT_PAGES].map((slug) => ({ slug })),
   ];
 }
@@ -56,12 +54,18 @@ export async function generateMetadata({
   await searchParams;
   const catalog = await getCatalog();
   const category = findCategory(catalog.categories, slug);
-  if (category && (slug === "weather-monitoring-station" || slug === "dataloggers")) {
+  if (category && slug === "weather-monitoring-station") {
     return { title: category.title, description: category.summary };
   }
   const product = findProduct(catalog.categories, slug);
   if (product && PRODUCT_PAGES.has(slug)) {
-    return { title: product.name, description: product.summary };
+    const photo = productImage(slug);
+    return {
+      title: `${product.name} · ${product.manufacturer}`,
+      description: product.summary,
+      alternates: { canonical: `/products/${slug}` },
+      openGraph: photo ? { images: [{ url: photo.src, alt: photo.alt }] } : undefined,
+    };
   }
   return { title: "Product" };
 }
@@ -78,52 +82,22 @@ export default async function ProductDetailPage({
   const catalog = await getCatalog();
 
   if (slug === "weather-monitoring-station") {
+    // Old ?discipline= links now open that measurement's sensor cards.
+    if (query.discipline && WMS_DISCIPLINES.has(query.discipline)) {
+      const compare = query.compare ? `&compare=${encodeURIComponent(query.compare)}` : "";
+      permanentRedirect(`${sensorDisciplineHref(query.discipline)}${compare}`);
+    }
     const category = categoryOrStatic(catalog.categories, slug);
-    const discipline =
-      query.discipline && WMS_DISCIPLINES.has(query.discipline) ? query.discipline : "pyranometer";
-    const allowed = new Set(
-      category.products
-        .filter((product) => product.subDiscipline === discipline)
-        .map((product) => product.slug),
-    );
-    const compare = (query.compare ?? "")
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item, index, all) => item && allowed.has(item) && all.indexOf(item) === index)
-      .slice(0, 3);
-    return (
-      <WeatherStation
-        title={category.title}
-        summary={category.summary}
-        products={category.products}
-        discipline={discipline}
-        compare={compare}
-      />
-    );
-  }
-
-  if (slug === "dataloggers") {
-    const category = categoryOrStatic(catalog.categories, slug);
-    const model = category.products.some((product) => product.slug === query.model)
-      ? query.model ?? ""
-      : (category.products.find((product) => product.slug === "hs-dl-370-pro")?.slug ??
-        category.products[0]?.slug ??
-        "");
-    return (
-      <DataloggerStage
-        title={category.title}
-        summary={category.summary}
-        products={category.products}
-        model={model}
-      />
-    );
+    return <WeatherStation title={category.title} summary={category.summary} products={category.products} />;
   }
 
   if (PRODUCT_PAGES.has(slug)) {
     const product = findProduct(catalog.categories, slug) ?? findProduct(staticCatalog().categories, slug);
     if (!product) notFound();
-    if (slug === "pv-analyzer") return <PvCurve product={product} stage={query.stage} />;
-    if (slug === "sky-forecast") return <SkyScrubber product={product} stage={query.stage} />;
+    if (slug === "pv-analyzer" || slug === "sky-forecast") {
+      const partners = findCategory(catalog.categories, "partner-instruments")?.products ?? [];
+      return <PartnerPdp product={product} siblings={partners} />;
+    }
     return <SoftwareStage product={product} />;
   }
 

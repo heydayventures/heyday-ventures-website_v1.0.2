@@ -2,15 +2,13 @@
 
 import Link from "next/link";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import type { CatalogProduct } from "@/lib/catalog";
+import { isConfirmedSpec, type CatalogProduct } from "@/lib/catalog";
 import { AddToBomButton } from "./AddToBomButton";
-import { BomToggle } from "./BomToggle";
 import { mountDinRail } from "./din-rail";
 import { OglViewport } from "./OglViewport";
 import { BorderBeam } from "./ui/BorderBeam";
 import { SlidingNumber } from "./ui/SlidingNumber";
 import { AnimatedContent } from "@/components/motion/AnimatedContent";
-import { SplitText } from "@/components/motion/SplitText";
 
 const MODEL_ORDER = ["hs-dl-330", "hs-dl-370-pro", "hs-dl-370-pro-analog"];
 
@@ -70,14 +68,11 @@ export function DataloggerStage({
 
   return (
     <>
-      <section className="site-shell pb-2 pt-28 sm:pt-32">
+      <section className="site-shell pb-2 pt-6 sm:pt-8">
         <div className="catalog-split">
           <div>
             <p className="type-kicker text-xs text-accent">Dataloggers</p>
-            <SplitText
-              text={title}
-              className="mt-4 font-display text-[clamp(2.1rem,5vw,3.5rem)] font-semibold leading-[0.98] tracking-tight text-text"
-            />
+            <h1 className="mt-4 font-display text-[clamp(2.1rem,5vw,3.5rem)] font-semibold leading-[0.98] tracking-tight text-text">{title}</h1>
             <p className="mt-5 max-w-xl text-base text-text-muted sm:text-lg">{summary}</p>
             <div className="catalog-logger__switch">
               <LayoutGroup id="logger-model">
@@ -87,7 +82,7 @@ export function DataloggerStage({
                     return (
                       <Link
                         key={product.slug}
-                        scroll={false} href={`/products/dataloggers?model=${product.slug}`}
+                        scroll={false} href={`/products/dataloggers/${product.slug}`}
                         className="catalog-switch__link"
                         aria-current={on ? "true" : undefined}
                       >
@@ -105,7 +100,6 @@ export function DataloggerStage({
                   })}
                 </div>
               </LayoutGroup>
-              <BomToggle />
             </div>
             {active ? (
               <>
@@ -170,14 +164,25 @@ export function DataloggerStage({
                 </thead>
                 <tbody>
                   {SPEC_ROWS.map((row) => (
-                    <tr key={row}>
+                    <tr
+                      key={row}
+                      className={
+                        new Set(ordered.map((product) => product.specs[row] ?? "")).size > 1
+                          ? "is-diff"
+                          : undefined
+                      }
+                    >
                       <th scope="row">{row}</th>
                       {ordered.map((product) => (
                         <td
                           key={product.slug}
                           className={product.slug === active?.slug ? "is-active" : undefined}
                         >
-                          <Callout value={product.specs[row] ?? "Confirm on datasheet"} />
+                          {isConfirmedSpec(product.specs[row] ?? "") ? (
+                            <Callout value={product.specs[row]} />
+                          ) : (
+                            <span className="catalog-table__none">Not published yet</span>
+                          )}
                         </td>
                       ))}
                     </tr>

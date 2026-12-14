@@ -16,7 +16,6 @@ type Stage = {
   href: string;
   /** Hub category this stage belongs to (drives the active state). */
   category: string;
-  cta: string;
 };
 
 const STAGES: Stage[] = [
@@ -27,7 +26,6 @@ const STAGES: Stage[] = [
     facts: "GHI · POA · rain · temperature · soiling",
     href: CATEGORY_PAGE["weather-monitoring-station"] ?? "/products/weather-monitoring-station",
     category: "weather-monitoring-station",
-    cta: "Open station",
   },
   {
     id: "edge",
@@ -36,7 +34,6 @@ const STAGES: Stage[] = [
     facts: "Isolated RS-485 · uplink · store-and-forward",
     href: CATEGORY_PAGE.dataloggers ?? "/products/dataloggers",
     category: "dataloggers",
-    cta: "Compare loggers",
   },
   {
     id: "local",
@@ -45,46 +42,56 @@ const STAGES: Stage[] = [
     facts: "SLD · strings · grid-code power control",
     href: "/products/sun-scada",
     category: "software",
-    cta: "Open SUN-SCADA",
   },
   {
     id: "fleet",
     label: "Fleet cloud",
-    detail: "CMS",
-    facts: "Many plants from one operations desk",
+    detail: "CMS / Mobile apps",
+    facts: "Many plants from one desk · alarms in the field",
     href: "/products/cms",
     category: "software",
-    cta: "Open CMS",
   },
 ];
 
 export function SignalChain({
   category,
-  counts = {},
+  kicker = "Edge to cloud",
+  title = "One reading, four hops",
+  summary,
 }: {
   category?: string;
-  /** Product counts per hub category, shown under the stage. */
-  counts?: Record<string, number>;
+  kicker?: string;
+  title?: string;
+  summary?: string;
 }) {
   return (
     <section className="sigchain" aria-labelledby="sigchain-title">
       <header className="sigchain__head">
         <div>
-          <p className="sigchain__kicker">Edge to cloud</p>
+          <p className="sigchain__kicker">{kicker}</p>
           <h2 id="sigchain-title" className="sigchain__title">
-            One reading, four hops
+            {title}
           </h2>
+          {summary ? <p className="sigchain__summary">{summary}</p> : null}
         </div>
-        <ul className="sigchain__legend" aria-label="Legend">
-          <li>
-            <span className="sigchain__swatch sigchain__swatch--data" aria-hidden />
-            Readings up
-          </li>
-          <li>
-            <span className="sigchain__swatch sigchain__swatch--cmd" aria-hidden />
-            Setpoints down
-          </li>
-        </ul>
+        <dl className="sigchain__key" aria-label="Legend">
+          <div>
+            <dt className="sigchain__key-line sigchain__key-line--data" aria-hidden>
+              <i />
+            </dt>
+            <dd>
+              <strong>Readings</strong> flow up
+            </dd>
+          </div>
+          <div>
+            <dt className="sigchain__key-line sigchain__key-line--cmd" aria-hidden>
+              <i />
+            </dt>
+            <dd>
+              <strong>Setpoints</strong> flow down
+            </dd>
+          </div>
+        </dl>
       </header>
 
       <div className="sigchain__body">
@@ -106,13 +113,6 @@ export function SignalChain({
         <ol className="sigchain__stages">
           {STAGES.map((stage, index) => {
             const active = category === stage.category;
-            const count = counts[stage.category];
-            const countLabel =
-              stage.category === "software"
-                ? null
-                : count
-                  ? `${count} ${stage.id === "edge" ? (count === 1 ? "model" : "models") : count === 1 ? "sensor" : "sensors"}`
-                  : null;
             return (
               <li key={stage.id} style={{ "--i": index } as CSSProperties}>
                 <Link
@@ -129,12 +129,6 @@ export function SignalChain({
                     <strong className="sigchain__label">{stage.label}</strong>
                     <span className="sigchain__detail">{stage.detail}</span>
                     <span className="sigchain__facts">{stage.facts}</span>
-                    <span className="sigchain__foot">
-                      {countLabel ? <span className="sigchain__count">{countLabel}</span> : null}
-                      <span className="sigchain__go">
-                        {stage.cta} <span aria-hidden>→</span>
-                      </span>
-                    </span>
                   </span>
                 </Link>
               </li>

@@ -12,9 +12,11 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-products": "tsx prisma/seed-products.ts",
+    "db:unpublish-retired": "tsx scripts/unpublish-retired-products.ts",
     "db:studio": "prisma studio",
     "admin:create": "tsx scripts/create-admin.ts",
-    "pack:deploy": "powershell -ExecutionPolicy Bypass -File scripts/pack-deploy.ps1"
+    "pack:deploy": "powershell -ExecutionPolicy Bypass -File scripts/pack-deploy.ps1",
+    "db:sync-partners": "tsx scripts/sync-partner-devices.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

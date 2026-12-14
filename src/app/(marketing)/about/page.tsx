@@ -1,292 +1,339 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { PageHero } from "@/components/marketing/PageHero";
-import { MarketingCta } from "@/components/marketing/MarketingCta";
-import { Reveal } from "@/components/motion/Reveal";
-import { AnimatedContent } from "@/components/motion/AnimatedContent";
-import { HOME_IMPACT_STATS } from "@/lib/home-impact";
-import { metadataForPageSlug } from "@/lib/seo";
 import {
-  ABOUT_INTRO,
+  ArrowRight,
+  BadgeCheck,
+  LifeBuoy,
+  MapPinned,
+  MessagesSquare,
+  Phone,
+  ReceiptText,
+  ShieldCheck,
+  UserRound,
+  Wrench,
+} from "lucide-react";
+import { JsonLd } from "@/components/marketing/JsonLd";
+import { Reveal } from "@/components/motion/Reveal";
+import {
+  ABOUT_APPROACH,
+  ABOUT_CREDENTIALS,
+  ABOUT_HERO,
+  ABOUT_LEADERS,
   ABOUT_MISSION,
-  ABOUT_PRESENCE,
-  ABOUT_STORY,
-  ABOUT_TEAM,
+  ABOUT_PARTNERS,
+  ABOUT_SUPPORT,
   ABOUT_VALUES,
   ABOUT_VISION,
+  type AboutValueIcon,
 } from "@/lib/about";
+import { COMPANY } from "@/lib/company";
+import { metadataForPageSlug } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site";
+import "@/components/marketing/CompanyPages.css";
 import "@/components/marketing/AboutPage.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return metadataForPageSlug("about", {
+  const meta = await metadataForPageSlug("about", {
     title: "About Us",
     description:
-      "Vision, mission, values and the teams behind Heyday Ventures — sensing, SCADA and energy technology from Noida.",
+      "Heyday Ventures is a solar PV product specialist in Noida: weather monitoring stations, SCADA, PV analyzers and forecasting, supplied and supported by engineers.",
   });
+  return { ...meta, alternates: { canonical: "/about" } };
 }
 
+const SUPPORT_ICON = { authorised: ShieldCheck, technical: Wrench, service: LifeBuoy, contact: UserRound } as const;
+
+const VALUE_ICON: Record<AboutValueIcon, typeof MapPinned> = {
+  local: MapPinned,
+  original: BadgeCheck,
+  engage: MessagesSquare,
+  pricing: ReceiptText,
+};
+
 export default function AboutPage() {
+  const site = getSiteUrl();
   return (
     <>
-      <PageHero title="About Us" description={ABOUT_INTRO}>
-        <div className="about-hero__actions">
-          <MarketingCta href="/contact" label="Talk to us" />
-          <Link href="/careers" className="about-hero__ghost">
-            Explore careers
-          </Link>
-        </div>
-      </PageHero>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          url: `${site}/about`,
+          name: "About Heyday Ventures",
+          mainEntity: {
+            "@type": "Organization",
+            name: COMPANY.name,
+            url: site,
+            logo: `${site}/brand/heyday-logo.png`,
+            email: COMPANY.email,
+            telephone: COMPANY.tollFree.e164,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: COMPANY.address.street,
+              addressLocality: COMPANY.address.locality,
+              addressRegion: COMPANY.address.region,
+              postalCode: COMPANY.address.postalCode,
+              addressCountry: COMPANY.address.country,
+            },
+            sameAs: [COMPANY.social.linkedin, COMPANY.social.instagram],
+            employee: ABOUT_LEADERS.map((leader) => ({
+              "@type": "Person",
+              name: leader.name,
+              jobTitle: leader.role,
+              image: `${site}${leader.photo}`,
+            })),
+          },
+        }}
+      />
 
-      <section className="about-section bg-elevated" aria-label="At a glance">
-        <div className="site-shell about-section__inner">
-          <Reveal>
-            <div className="about-snapshot">
-              <ul className="about-snapshot__grid">
-                {HOME_IMPACT_STATS.map((stat) => (
-                  <li key={stat.id} className="about-snapshot__item">
-                    <p className="type-kicker text-[11px] text-text-muted">
-                      {stat.label}
-                    </p>
-                    <p className="about-snapshot__metric">
-                      {stat.decimals > 0
-                        ? stat.target.toFixed(stat.decimals)
-                        : stat.target.toLocaleString("en-IN")}
-                      <span className="about-snapshot__unit">{stat.unit}</span>
-                    </p>
-                    <p className="about-snapshot__hint">{stat.hint}</p>
-                  </li>
-                ))}
-              </ul>
+      {/* Hero */}
+      <section className="co-hero site-shell" aria-labelledby="about-title">
+        <div className="ab-hero">
+          <div className="ab-hero__copy">
+            <p className="co-kicker">{ABOUT_HERO.kicker}</p>
+            <h1 id="about-title" className="co-title">
+              {ABOUT_HERO.title}
+            </h1>
+            <p className="co-lede">{ABOUT_HERO.lede}</p>
+            <div className="co-actions">
+              <Link href="/products" className="co-btn co-btn--primary">
+                Explore products <ArrowRight size={16} aria-hidden />
+              </Link>
+              <Link href="/contact" className="co-btn">
+                Talk to us
+              </Link>
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="about-section bg-bg" aria-labelledby="about-story">
-        <div className="site-shell about-section__inner">
-          <Reveal>
-            <div className="about-section__head">
-              <p className="type-kicker text-xs text-accent">
-                {ABOUT_STORY.kicker}
-              </p>
-              <h2 id="about-story" className="about-section__title">
-                {ABOUT_STORY.title}
-              </h2>
-            </div>
-          </Reveal>
-
-          <div className="about-story">
-            <Reveal>
-              <div className="about-story__media">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={ABOUT_STORY.image.src}
-                  alt={ABOUT_STORY.image.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.08}>
-              <div className="about-story__copy">
-                {ABOUT_STORY.body.map((paragraph) => (
-                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-                ))}
-                <ul className="about-story__pillars">
-                  {ABOUT_STORY.pillars.map((pillar) => (
-                    <li key={pillar.id} className="about-story__pillar">
-                      <span className="about-story__pillar-label">
-                        {pillar.label}
-                      </span>
-                      <p>{pillar.detail}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
           </div>
-
-          <Reveal delay={0.1}>
-            <ul className="about-presence mt-10 sm:mt-12">
-              {ABOUT_PRESENCE.map((item) => (
-                <li key={item.id} className="about-presence__item">
-                  <span className="about-presence__label">{item.label}</span>
-                  <span className="about-presence__value">{item.value}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+          <figure className="ab-hero__media">
+            <Image
+              src="/hero/hero-weather-poster.jpg"
+              alt="A weather monitoring station with wind, temperature and rain sensors in an open field"
+              fill
+              priority
+              sizes="(min-width: 1024px) 44vw, 100vw"
+            />
+            <figcaption className="ab-hero__badge">
+              <span className="ab-hero__badge-kicker">Turnkey weather stations</span>
+              <span>Specified, supplied and supported by our engineers, from the mast to the SCADA screen.</span>
+            </figcaption>
+          </figure>
         </div>
+
+        <ul className="ab-creds" aria-label="Heyday Ventures in brief">
+          {ABOUT_CREDENTIALS.map((item) => (
+            <li key={item.id}>
+              <strong>{item.value}</strong>
+              <span>{item.label}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section
-        className="about-section bg-elevated"
-        aria-labelledby="about-vision"
-      >
-        <div className="site-shell about-section__inner">
+      {/* Approach */}
+      <section className="co-section" aria-labelledby="about-approach">
+        <div className="site-shell">
           <Reveal>
-            <div className="about-section__head">
-              <p className="type-kicker text-xs text-accent">
-                {ABOUT_VISION.kicker}
-              </p>
-              <h2 id="about-vision" className="about-section__title">
-                Where we are headed
+            <header className="co-head">
+              <p className="co-kicker">{ABOUT_APPROACH.kicker}</p>
+              <h2 id="about-approach" className="co-h2">
+                {ABOUT_APPROACH.title}
               </h2>
-              <p className="about-section__accent">{ABOUT_VISION.headline}</p>
-              <p className="about-section__lede">{ABOUT_VISION.lede}</p>
-            </div>
+              <p className="co-sublede">{ABOUT_APPROACH.lede}</p>
+            </header>
           </Reveal>
-
-          <div className="about-vision__grid">
-            <Reveal>
-              <div className="about-vision__figure" aria-hidden>
-                {ABOUT_VISION.bands.map((band) => (
-                  <div
-                    key={band.id}
-                    className={`about-vision__band about-vision__band--${band.tone}`}
-                  >
-                    {band.label}
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.08}>
-              <ul className="about-vision__points">
-                {ABOUT_VISION.bands.map((band) => (
-                  <li key={band.id} className="about-vision__point">
-                    <span className="about-vision__point-label">
-                      {band.label}
-                    </span>
-                    <p>{band.detail}</p>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section className="about-section bg-bg" aria-labelledby="about-mission">
-        <div className="site-shell about-section__inner">
-          <Reveal>
-            <div className="about-section__head">
-              <p className="type-kicker text-xs text-accent">
-                {ABOUT_MISSION.kicker}
-              </p>
-              <h2 id="about-mission" className="about-section__title">
-                How we work
-              </h2>
-              <p className="about-section__lede">{ABOUT_MISSION.lede}</p>
-            </div>
-          </Reveal>
-
-          <ol className="about-mission">
-            {ABOUT_MISSION.items.map((item, index) => (
-              <li key={item.id} className="about-mission__item">
-                <span className="about-mission__node" aria-hidden>
-                  {index + 1}
+          <ol className="co-steps">
+            {ABOUT_APPROACH.steps.map((step, index) => (
+              <li key={step.id} className="co-step">
+                <span className="co-step__node" aria-hidden>
+                  {String(index + 1).padStart(2, "0")}
                 </span>
-                <AnimatedContent delay={Math.min(index, 5) * 0.06} distance={30} scale={0.97}>
-                  <article className="about-mission__card">
-                    <h3 className="about-mission__title">{item.title}</h3>
-                    <p className="about-mission__body">{item.body}</p>
-                  </article>
-                </AnimatedContent>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
               </li>
             ))}
           </ol>
+          <div className="ab-lines">
+            <span className="ab-lines__label">What we supply</span>
+            <ul>
+              {ABOUT_APPROACH.lines.map((line) => (
+                <li key={line.href}>
+                  <Link href={line.href}>
+                    {line.label}
+                    <ArrowRight size={13} aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      <section
-        className="about-section bg-elevated"
-        aria-labelledby="about-values"
-      >
-        <div className="site-shell about-section__inner">
+      {/* Vision & mission */}
+      <section className="co-section co-section--tint" aria-labelledby="about-vision">
+        <div className="site-shell">
           <Reveal>
-            <div className="about-section__head">
-              <p className="type-kicker text-xs text-accent">
-                {ABOUT_VALUES.kicker}
-              </p>
-              <h2 id="about-values" className="about-section__title">
-                What we stand for
+            <div className="ab-vision">
+              <p className="co-kicker">Our vision</p>
+              <h2 id="about-vision" className="ab-vision__quote">
+                {ABOUT_VISION}
               </h2>
-              <p className="about-section__lede">{ABOUT_VALUES.lede}</p>
             </div>
           </Reveal>
-
-          <div className="about-values__mark" aria-hidden>
-            <span className="about-values__diamond" />
-          </div>
-
-          <div className="about-values">
-            {ABOUT_VALUES.items.map((value, index) => (
-              <AnimatedContent key={value.id} delay={Math.min(index, 5) * 0.05} distance={24}>
-                <article className="about-values__row">
-                  <span className="about-values__index">{value.id}</span>
-                  <h3 className="about-values__title">{value.title}</h3>
-                  <p className="about-values__body">{value.body}</p>
-                </article>
-              </AnimatedContent>
-            ))}
+          <div className="ab-mission">
+            <p className="co-kicker">Our mission</p>
+            <ul>
+              {ABOUT_MISSION.map((item) => (
+                <li key={item.id} className="ab-mission__item">
+                  <h3>{item.verb}</h3>
+                  <p>{item.body}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="about-section bg-bg" aria-labelledby="about-team">
-        <div className="site-shell about-section__inner">
+      {/* Values */}
+      <section className="co-section" aria-labelledby="about-values">
+        <div className="site-shell ab-split">
           <Reveal>
-            <div className="about-section__head">
-              <p className="type-kicker text-xs text-accent">
-                {ABOUT_TEAM.kicker}
-              </p>
-              <h2 id="about-team" className="about-section__title">
-                The people behind the stack
+            <header className="co-head ab-split__head">
+              <p className="co-kicker">Our values</p>
+              <h2 id="about-values" className="co-h2">
+                How we behave when nobody is checking
               </h2>
-              <p className="about-section__lede">{ABOUT_TEAM.lede}</p>
-            </div>
+              <p className="co-sublede">
+                Four habits we hold ourselves to with every distributor, EPC and plant operator.
+              </p>
+            </header>
           </Reveal>
-
-          <div className="about-team">
-            {ABOUT_TEAM.members.map((member, index) => (
-              <Reveal key={member.id} delay={index * 0.05}>
-                <article className="about-team__card">
-                  <div className="about-team__top">
-                    <span className="about-team__avatar" aria-hidden>
-                      {member.name.slice(0, 1)}
-                    </span>
-                    <div>
-                      <h3 className="about-team__name">{member.name}</h3>
-                      <p className="about-team__role">{member.role}</p>
-                    </div>
-                  </div>
-                  <p className="about-team__bio">{member.bio}</p>
-                  <ul className="about-team__focus">
-                    {member.focus.map((chip) => (
-                      <li key={chip} className="about-team__chip">
-                        {chip}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+          <ul className="ab-values">
+            {ABOUT_VALUES.map((value) => {
+              const Icon = VALUE_ICON[value.icon];
+              return (
+                <li key={value.id} className="co-card ab-value">
+                  <span className="co-icon" aria-hidden>
+                    <Icon size={20} />
+                  </span>
+                  <h3>{value.title}</h3>
+                  <p>{value.body}</p>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <section className="about-close">
-        <div className="site-shell about-close__inner">
-          <div>
-            <h2 className="about-close__title">Build with Heyday</h2>
-            <p className="about-close__lede">
-              Tell us about your sites — we’ll map the right stack for sensing,
-              monitoring and forecasting.
-            </p>
+      {/* Partners */}
+      <section className="co-section co-section--tint" aria-labelledby="about-partners">
+        <div className="site-shell">
+          <Reveal>
+            <header className="co-head">
+              <p className="co-kicker">Authorised distributor</p>
+              <h2 id="about-partners" className="co-h2">
+                Genuine products, straight from the makers
+              </h2>
+              <p className="co-sublede">
+                We buy directly from manufacturers and are authorised to sell and support their products.
+              </p>
+            </header>
+          </Reveal>
+          <ul className="ab-partners">
+            {ABOUT_PARTNERS.map((partner) => {
+              const body = (
+                <>
+                  <span className="ab-partner__name">{partner.name}</span>
+                  <span className="ab-partner__supplies">{partner.supplies}</span>
+                  {"href" in partner ? <ArrowRight size={15} className="ab-partner__go" aria-hidden /> : null}
+                </>
+              );
+              return (
+                <li key={partner.id}>
+                  {"href" in partner ? (
+                    <Link href={partner.href} className="ab-partner ab-partner--link">
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className="ab-partner">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Leadership */}
+      <section className="co-section" aria-labelledby="about-team">
+        <div className="site-shell">
+          <Reveal>
+            <header className="co-head">
+              <p className="co-kicker">Leadership</p>
+              <h2 id="about-team" className="co-h2">
+                The people you will deal with
+              </h2>
+            </header>
+          </Reveal>
+          <ul className="ab-leaders">
+            {ABOUT_LEADERS.map((leader) => (
+              <li key={leader.id} className="co-card ab-leader">
+                <div className="ab-leader__photo">
+                  <Image
+                    src={leader.photo}
+                    alt={`Portrait of ${leader.name}, ${leader.role}`}
+                    fill
+                    sizes="(min-width: 768px) 30vw, 90vw"
+                  />
+                </div>
+                <h3>{leader.name}</h3>
+                <p className="ab-leader__role">{leader.role}</p>
+                <p className="ab-leader__bio">{leader.bio}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Support promise + close */}
+      <section className="co-section co-section--tint co-section--last" aria-labelledby="about-support">
+        <div className="site-shell">
+          <div className="ab-close">
+            <div className="ab-close__copy">
+              <p className="co-kicker">Working with us</p>
+              <h2 id="about-support" className="co-h2">
+                Support that stays after the sale
+              </h2>
+              <ul className="ab-support">
+                {ABOUT_SUPPORT.map((item) => {
+                  const Icon = SUPPORT_ICON[item.id];
+                  return (
+                    <li key={item.id}>
+                      <Icon size={18} aria-hidden />
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p>{item.body}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <aside className="ab-close__card" aria-label="Contact Heyday Ventures">
+              <p className="ab-close__title">Planning a site or replacing a sensor?</p>
+              <p className="ab-close__body">Tell us about the project and we will put the right engineer on it.</p>
+              <Link href="/contact" className="co-btn co-btn--primary co-btn--block">
+                Start a conversation <ArrowRight size={16} aria-hidden />
+              </Link>
+              <a href={COMPANY.tollFree.tel} className="ab-close__line">
+                <Phone size={16} aria-hidden />
+                <span>
+                  <small>Toll free</small>
+                  {COMPANY.tollFree.display}
+                </span>
+              </a>
+            </aside>
           </div>
-          <MarketingCta href="/contact" label="Contact us" />
         </div>
       </section>
     </>

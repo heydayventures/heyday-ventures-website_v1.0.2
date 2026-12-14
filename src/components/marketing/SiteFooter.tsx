@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { BackToTopButton } from "@/components/marketing/BackToTopButton";
 import { FooterBrandMark } from "@/components/marketing/FooterBrandMark";
+import { InstagramIcon, LinkedInIcon } from "@/components/marketing/SocialIcons";
+import { COMPANY } from "@/lib/company";
 import "./SiteFooter.css";
 
 const COMPANY_LINKS = [
@@ -22,50 +24,11 @@ const SOLUTION_LINKS = [
   { href: "/products/pv-analyzer", label: "PV Analyzer" },
 ] as const;
 
-const HQ_ADDRESS =
-  "33rd Floor, Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh - 201301 | India";
-
-const HQ_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  "Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301, India",
-)}`;
-
-const SUPPORT_EMAIL = "support@heydayventures.co.in";
-const TOLL_FREE = "1800 890 8577";
-const TOLL_FREE_TEL = "tel:18008908577";
-
-function LinkedInIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden
-    >
-      <path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.25h4.52V23H.24V8.25zM8.34 8.25h4.33v2.01h.06c.6-1.14 2.07-2.34 4.26-2.34 4.56 0 5.4 3 5.4 6.9V23h-4.52v-6.66c0-1.59-.03-3.63-2.21-3.63-2.21 0-2.55 1.73-2.55 3.52V23H8.34V8.25z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.85"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
+const HQ_ADDRESS = COMPANY.address.display;
+const HQ_MAPS_URL = COMPANY.mapsUrl;
+const SUPPORT_EMAIL = COMPANY.email;
+const TOLL_FREE = COMPANY.tollFree.display;
+const TOLL_FREE_TEL = COMPANY.tollFree.tel;
 
 function FooterSocial({
   href,
@@ -144,13 +107,13 @@ export function SiteFooter() {
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <FooterSocial
-                href="https://www.instagram.com/heyday_ventures_heysol_energy/"
+                href={COMPANY.social.instagram}
                 label="Heyday Ventures on Instagram"
               >
                 <InstagramIcon size={16} />
               </FooterSocial>
               <FooterSocial
-                href="https://in.linkedin.com/company/heyday-ventureswms"
+                href={COMPANY.social.linkedin}
                 label="Heyday Ventures on LinkedIn"
               >
                 <LinkedInIcon size={16} />

@@ -1,166 +1,176 @@
-/** Static About Us content (story, vision, mission, values, team). */
+/**
+ * About Us content, adapted from heyday-ventures.com/about-us.
+ * Only figures the company publishes are used; no placeholder counters.
+ */
 
-export const ABOUT_INTRO =
-  "From Noida, we design and deliver sensing, SCADA, analytics and forecasting systems that help energy operators run solar and hybrid plants with confidence.";
-
-export const ABOUT_STORY = {
-  kicker: "Who we are",
-  title: "Technology built for how plants actually run",
-  body: [
-    "Heyday Ventures sits at the intersection of field hardware and operational software. Weather stations, dataloggers, SUN-SCADA, analytics and forecasting are engineered as one stack — so irradiance on the roof and alarms in the control room speak the same language.",
-    "We work with utilities, IPPs, EPCs and industrial operators across utility-scale and rooftop projects. The brief is always the same: bankable measurement, clear visibility, and support that shows up when the site needs it.",
-  ],
-  pillars: [
-    {
-      id: "sense",
-      label: "Sense",
-      detail: "Irradiance, wind, temperature and site conditions captured where generation starts.",
-    },
-    {
-      id: "see",
-      label: "See",
-      detail: "SCADA, CMS and analytics that turn streams into decisions operators can act on.",
-    },
-    {
-      id: "support",
-      label: "Support",
-      detail: "Pre- and post-sales engineering that stays with the plant through commissioning and beyond.",
-    },
-  ],
-  image: {
-    src: "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=70&w=1400&auto=format&fit=crop",
-    alt: "Utility-scale solar array under clear sky",
-  },
+export const ABOUT_HERO = {
+  kicker: "About Heyday Ventures",
+  title: "Solar equipment, chosen and supported by engineers",
+  lede: "We are a solar PV product specialist based in Noida. Before we recommend a sensor, a logger or a SCADA platform, we learn how your procurement and O&M teams work, then supply, pre-engineer and support the system that makes their day simpler.",
 } as const;
 
-export const ABOUT_PRESENCE = [
+/** Published facts only (sources: the company's About page). */
+export const ABOUT_CREDENTIALS = [
   {
-    id: "hq",
-    label: "Headquarters",
-    value: "Gold Tower, Wave One · Noida",
+    id: "gw",
+    value: "25 GW+",
+    label: "of solar projects worldwide run turnkey weather stations built on Kipp & Zonen sensors",
   },
   {
-    id: "focus",
-    label: "Focus",
-    value: "Utility & rooftop solar · hybrid plants",
+    id: "experience",
+    value: "20+ yrs",
+    label: "of PV-industry experience leading the company",
   },
   {
-    id: "reach",
-    label: "Delivery",
-    value: "India-first · projects across growing fleets",
+    id: "contact",
+    value: "1 contact",
+    label: "dedicated to every customer, from enquiry to after-sales",
   },
 ] as const;
 
-export const ABOUT_VISION = {
-  kicker: "Our vision",
-  headline:
-    "To be India’s largest solar equipment distribution company for Solar Utility Scale and Rooftop Projects.",
-  lede: "Scale with partnership, stay close to the customer, and keep service at the centre of every deployment.",
-  bands: [
+export const ABOUT_APPROACH = {
+  kicker: "How we work",
+  title: "Technical features are only half the job",
+  lede: "Working well with solar developers means understanding the people who buy, install and maintain the equipment. Every project follows the same four steps.",
+  steps: [
     {
-      id: "largest",
-      label: "The Happiest and the Largest",
-      tone: "accent" as const,
-      detail:
-        "We aim to become India’s largest solar distribution company for the renewable energy sector — known for reliability as much as reach.",
+      id: "listen",
+      title: "Listen",
+      body: "We start with procurement and O&M: what they buy, what fails on site and what slows them down.",
     },
     {
-      id: "partnerships",
-      label: "Growth through partnerships",
-      tone: "mid" as const,
-      detail:
-        "Comprehensive service support keeps systems operating smoothly, with partners who share a long view of plant performance.",
+      id: "engineer",
+      title: "Pre-engineer",
+      body: "We specify the system before the order: sensor class, datalogger, communications and software.",
     },
     {
-      id: "customer",
-      label: "Voice of the customer",
-      tone: "soft" as const,
-      detail:
-        "A customer-centric approach: customised solutions shaped by how each site measures, monitors and maintains.",
-    },
-  ],
-} as const;
-
-export const ABOUT_MISSION = {
-  kicker: "Our mission",
-  lede: "Three commitments that guide how we grow, lead and deliver for every operator we serve.",
-  items: [
-    {
-      id: "grow",
-      title: "Grow",
-      body: "To grow as the most trusted and coveted solar distribution company through a customer-centric approach and offering customised solutions in the solar market.",
-    },
-    {
-      id: "lead",
-      title: "Lead",
-      body: "To lead India’s solar equipment market with innovative, in-house designed technologies, supported by quick service, strong technical expertise, and the ability to tailor solutions to the unique operational needs of every customer.",
-    },
-    {
-      id: "ensure",
-      title: "Ensure",
-      body: "To ensure every customer receives reliable products, responsive support, and lasting value across the full project lifecycle — from first measurement to fleet-wide oversight.",
-    },
-  ],
-} as const;
-
-export const ABOUT_VALUES = {
-  kicker: "Our values",
-  lede: "How we show up for distributors, EPCs and the operators who run the plants.",
-  items: [
-    {
-      id: "01",
-      title: "Responsible supplier",
-      body: "We supply original products and associate only with the most trusted brands — integrity first, always.",
-    },
-    {
-      id: "02",
-      title: "Local marketing",
-      body: "Technical and customer support before and after sales, close to the projects that depend on us.",
-    },
-    {
-      id: "03",
-      title: "Transparent pricing",
-      body: "We update prices every week for regular customers, distributors and dealers — no guesswork.",
-    },
-    {
-      id: "04",
-      title: "Regular customer engagements",
-      body: "Ongoing conversations that keep delivery aligned with how sites actually run day to day.",
-    },
-  ],
-} as const;
-
-export const ABOUT_TEAM = {
-  kicker: "Meet the team",
-  lede: "Cross-functional groups that design, deliver and support Heyday systems from the drawing board to the field.",
-  members: [
-    {
-      id: "leadership",
-      name: "Leadership",
-      role: "Strategy & partnerships",
-      focus: ["Market growth", "Brand alliances", "Utility & rooftop"],
-      bio: "Sets direction for distribution, technology partnerships and expansion across India’s renewable landscape.",
-    },
-    {
-      id: "engineering",
-      name: "Engineering",
-      role: "Products & platforms",
-      focus: ["Sensing", "SCADA", "Analytics"],
-      bio: "Designs sensing, SCADA, analytics and forecasting systems built for the realities of plant operations.",
-    },
-    {
-      id: "delivery",
-      name: "Delivery",
-      role: "Projects & commissioning",
-      focus: ["Integration", "Handover", "Field install"],
-      bio: "Takes solutions from proposal through field install, integration and a clean handover to ops teams.",
+      id: "supply",
+      title: "Supply",
+      body: "Original products from authorised brands, with prices updated weekly for regular customers and dealers.",
     },
     {
       id: "support",
-      name: "Support",
-      role: "Service & customers",
-      focus: ["Pre-sales", "Aftercare", "Uptime"],
-      bio: "Keeps sites running with responsive technical support before and after every sale.",
+      title: "Support",
+      body: "Technical help before and after the sale, timely maintenance and one person who knows your project.",
     },
   ],
+  lines: [
+    { label: "Weather monitoring stations", href: "/products/weather-monitoring-station" },
+    { label: "Solar SCADA", href: "/products/software" },
+    { label: "PV analyzers", href: "/products/pv-analyzer" },
+    { label: "Solar forecasting", href: "/products/sky-forecast" },
+    { label: "Dataloggers", href: "/products/dataloggers" },
+  ],
 } as const;
+
+export const ABOUT_VISION =
+  "To be India’s largest solar equipment distribution company for utility-scale and rooftop projects.";
+
+export const ABOUT_MISSION = [
+  {
+    id: "grow",
+    verb: "Grow",
+    body: "Become the most trusted solar distributor in the market by putting the customer first and tailoring what we offer.",
+  },
+  {
+    id: "lead",
+    verb: "Lead",
+    body: "Lead India’s solar equipment market with technology designed in-house, quick service and deep technical expertise.",
+  },
+  {
+    id: "ensure",
+    verb: "Ensure",
+    body: "Build a presence across the country so every site gets accurate, reliable and robust solutions.",
+  },
+  {
+    id: "fulfil",
+    verb: "Fulfil",
+    body: "Answer quickly and customise products to the needs of each project and each customer.",
+  },
+] as const;
+
+export type AboutValueIcon = "local" | "original" | "engage" | "pricing";
+
+export const ABOUT_VALUES: readonly { id: string; icon: AboutValueIcon; title: string; body: string }[] = [
+  {
+    id: "local",
+    icon: "local",
+    title: "Local marketing",
+    body: "Technical and customer support close to your project, before and after the sale.",
+  },
+  {
+    id: "original",
+    icon: "original",
+    title: "Responsible supplier",
+    body: "Only original products, and only from brands we trust.",
+  },
+  {
+    id: "engage",
+    icon: "engage",
+    title: "Regular engagement",
+    body: "We stay in touch with customers between orders, not only when there is a sale.",
+  },
+  {
+    id: "pricing",
+    icon: "pricing",
+    title: "Transparent pricing",
+    body: "Prices updated every week for regular customers, distributors and dealers.",
+  },
+];
+
+/** Manufacturers Heyday distributes as an authorised partner. */
+export const ABOUT_PARTNERS = [
+  { id: "kipp", name: "Kipp & Zonen", supplies: "Pyranometers and pyrheliometers", href: "/products/sensors?type=pyranometer" },
+  { id: "lufft", name: "Lufft", supplies: "Compact weather sensors" },
+  { id: "redlion", name: "Red Lion", supplies: "Industrial networking and HMIs" },
+  { id: "heysense", name: "Heysense", supplies: "Irradiance and temperature sensors", href: "/products/weather-monitoring-station" },
+  { id: "reuniwatt", name: "Reuniwatt", supplies: "Sky imagers and solar forecasting", href: "/products/sky-forecast" },
+  { id: "entec", name: "Entec", supplies: "PV analyzers", href: "/products/pv-analyzer" },
+] as const;
+
+export const ABOUT_LEADERS = [
+  {
+    id: "rajan-goel",
+    photo: "/team/rajan-goel.webp",
+    name: "Rajan Goel",
+    role: "President & CEO",
+    bio: "More than 20 years in the PV industry. Rajan has grown Heyday’s range from modules to weather monitoring, SCADA, forecasting and PV analyzers.",
+  },
+  {
+    id: "manu-paul",
+    photo: "/team/manu-paul.webp",
+    name: "Manu Paul",
+    role: "Vice President",
+    bio: "Thermal and solar EPC experience on large energy projects in India. Previously led sales and business development for India at Fichtner GmbH.",
+  },
+  {
+    id: "bharat-kaushik",
+    photo: "/team/bharat-kaushik.webp",
+    name: "Bharat Kaushik",
+    role: "Vice President, Technical",
+    bio: "B.Tech, M.Tech and Ph.D. in engineering, with more than 20 years across EV charging, solar weather monitoring and SCADA automation.",
+  },
+] as const;
+
+export const ABOUT_SUPPORT = [
+  {
+    id: "authorised",
+    title: "Authorised distributor",
+    body: "Direct relationships with manufacturers, so you get genuine products with factory backing.",
+  },
+  {
+    id: "technical",
+    title: "Strong technical staff",
+    body: "Independent advice on what fits your project, and an after-sales team that stays with it.",
+  },
+  {
+    id: "service",
+    title: "Comprehensive service",
+    body: "Quick assistance, timely maintenance and problems closed, not just logged.",
+  },
+  {
+    id: "contact",
+    title: "Dedicated contact",
+    body: "One person who knows your project, your history and who to call.",
+  },
+] as const;

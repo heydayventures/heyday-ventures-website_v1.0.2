@@ -1,4 +1,5 @@
 import { PRODUCTS } from "@/lib/products";
+import { CATALOG_PRODUCTS, catalogProductHref } from "@/lib/catalog";
 
 export type SearchHit = {
   href: string;
@@ -138,7 +139,7 @@ const PAGES: SearchHit[] = [
   },
 ];
 
-const PRODUCT_HITS: SearchHit[] = PRODUCTS.map((p) => ({
+const PAGE_PRODUCT_HITS: SearchHit[] = PRODUCTS.map((p) => ({
   href: `/products/${p.slug}`,
   title: p.title,
   description: p.blurb,
@@ -146,6 +147,20 @@ const PRODUCT_HITS: SearchHit[] = PRODUCTS.map((p) => ({
   tag: "Product",
   keys: [p.slug, p.title.toLowerCase(), p.shortTitle.toLowerCase(), p.blurb.toLowerCase()],
 }));
+
+/** Individual sensors and loggers, so a search for a model lands on its page. */
+const SKU_HITS: SearchHit[] = CATALOG_PRODUCTS.filter(
+  (p) => p.published && (p.categorySlug === "weather-monitoring-station" || p.categorySlug === "dataloggers"),
+).map((p) => ({
+  href: catalogProductHref(p),
+  title: p.name,
+  description: p.summary,
+  group: "Products" as const,
+  tag: p.categorySlug === "dataloggers" ? "Logger" : "Sensor",
+  keys: [p.slug, p.name.toLowerCase(), p.sku.toLowerCase(), p.manufacturer.toLowerCase(), p.subDiscipline],
+}));
+
+const PRODUCT_HITS: SearchHit[] = [...PAGE_PRODUCT_HITS, ...SKU_HITS];
 
 const DATASHEET_HITS: SearchHit[] = [
   {
@@ -190,10 +205,11 @@ export function searchSite(query: string, limit = 10): SearchHit[] {
     if (hit.title.toLowerCase().startsWith(q)) score += 40;
     if (hit.title.toLowerCase().includes(q)) score += 20;
     if (hay.includes(q)) score += 10;
-    if (hit.group === "Pages") score += 1;
     q.split(/\s+/).forEach((part) => {
       if (part && hay.includes(part)) score += 4;
     });
+    // Tie-break toward pages, but only for hits that actually matched.
+    if (score > 0 && hit.group === "Pages") score += 1;
     return { hit, score };
   })
     .filter((row) => row.score > 0)

@@ -94,7 +94,8 @@ export function SensorMatrix({
   });
 
   const compared = useMemo(
-    () => data.filter((row) => compare.includes(row.slug)).slice(0, 3),
+    // With no picks, the whole discipline is compared.
+    () => (compare.length > 0 ? data.filter((row) => compare.includes(row.slug)).slice(0, 3) : data),
     [compare, data],
   );
   const canHighlight = compared.length >= 2;
@@ -124,7 +125,7 @@ export function SensorMatrix({
             Highlight differences only
           </button>
         ) : (
-          <p>Select up to three sensors to compare.</p>
+          <p>One sensor is listed here.</p>
         )}
       </div>
       {data.length === 0 ? (

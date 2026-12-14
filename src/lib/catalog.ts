@@ -509,36 +509,45 @@ const partners: CatalogProduct[] = [
     manufacturer: "Entec",
     isInHouse: false,
     subDiscipline: "iv-curve",
-    summary: "Entec E-1500 I-V and P-V curve tracer for string diagnostics.",
+    summary:
+      "Entec E-1500 smart I-V curve tracer: tests PV modules and strings up to 1500 V and 35 A in 30–200 ms, with automatic STC correction to IEC 60891.",
     specs: {
       Make: "Entec",
-      Model: "E-1500",
-      Measurement: "I-V and P-V curves",
+      Model: "E-1500 Smart I-V Curve Tracer",
+      "Maximum voltage": "1500 V",
+      "Maximum current": "35 A",
+      "Measurement time": "30–200 ms (typical)",
+      "Irradiance sensor": "E-Sens wireless irradiance and temperature sensor, 100+ m range",
+      "Temperature": "E-Temp infrared thermometer",
+      "STC correction": "Automatic extrapolation to IEC 60891",
+      "Module ID": "Barcode reader",
+      "Data": "Wi-Fi sync to PVET servers: reports, history, fault diagnosis",
     },
     protocolBadges: [],
-    stages: {
-      faults: ["healthy", "shading", "series-resistance", "soiling"],
-    },
     sortOrder: 0,
   }),
   product({
     slug: "sky-forecast",
     categorySlug: "partner-instruments",
     name: "Sky Forecast",
-    sku: "Sky Insight",
+    sku: "Sky InSight",
     manufacturer: "Reuniwatt",
     isInHouse: false,
     subDiscipline: "forecast",
-    summary: "Reuniwatt Sky Insight all-sky camera and intraday irradiance forecast.",
+    summary:
+      "Reuniwatt Sky InSight™: a patented infrared all-sky imager that tracks cloud cover day and night and feeds intra-hour solar forecasts.",
     specs: {
       Make: "Reuniwatt",
-      Model: "Sky Insight",
-      Horizon: "T+0 to T+30 min",
+      Model: "Sky InSight™",
+      "Imaging": "Infrared camera over a hemispherical mirror",
+      "Field of view": "180° (about 2 km radius of sky)",
+      "Operation": "24/7, day and night",
+      "Embedded sensors": "Solar reference cell, thermometer, humidity sensor",
+      "Cloud outputs": "Cloud cover, cloud type, fog, cloud-base height",
+      "Forecasting": "Intra-hour irradiance with Reuniwatt InstaCast™",
+      "Data": "Acquisition and transmission built in",
     },
     protocolBadges: ["MQTT"],
-    stages: {
-      horizonMinutes: 30,
-    },
     sortOrder: 1,
   }),
 ];
@@ -572,21 +581,60 @@ export function findCatalogProduct(ref: string) {
 export const CATEGORY_PAGE: Readonly<Record<string, string>> = {
   "weather-monitoring-station": "/products/weather-monitoring-station",
   dataloggers: "/products/dataloggers",
+  software: "/products/software",
+  "partner-instruments": "/products/partner-devices",
 };
 
+/** Weather-station sensors each have their own page under /products/sensors. */
+export function isSensor(product: { categorySlug: string }) {
+  return product.categorySlug === "weather-monitoring-station";
+}
+
+/**
+ * The one place product URLs are built. Hub cards, the command palette, the
+ * quote drawer, site search and the sitemap all link through this.
+ */
 export function catalogProductHref(product: {
   slug: string;
   categorySlug: string;
   subDiscipline?: string;
 }) {
-  if (product.categorySlug === "weather-monitoring-station") {
-    return product.subDiscipline
-      ? `/products/weather-monitoring-station?discipline=${encodeURIComponent(product.subDiscipline)}`
-      : "/products/weather-monitoring-station";
-  }
-  if (product.categorySlug === "dataloggers") {
-    return `/products/dataloggers?model=${product.slug}`;
-  }
+  if (isSensor(product)) return `/products/sensors/${product.slug}`;
+  if (product.categorySlug === "dataloggers") return `/products/dataloggers/${product.slug}`;
   return `/products/${product.slug}`;
+}
+
+/** The sensor cards page for one weather-station measurement. */
+export function sensorDisciplineHref(subDiscipline: string) {
+  return `/products/sensors?type=${encodeURIComponent(subDiscipline)}`;
+}
+
+/** Plain-language name of each weather-station discipline. */
+export const DISCIPLINE_LABEL: Readonly<Record<string, string>> = {
+  pyranometer: "Pyranometers",
+  dhi: "DHI",
+  dni: "DNI pyrheliometers",
+  rain: "Rain gauges",
+  "module-temp": "Module temperature",
+  "ambient-temp": "Ambient temperature",
+  soiling: "Soiling sensors",
+  "cloud-cover": "Cloud cover",
+};
+
+/**
+ * Detail pages carry a fixed action bar on phones, so other fixed bottom UI
+ * (the announcement pill) steps aside there.
+ */
+export function isProductDetailPath(pathname: string) {
+  return (
+    /^\/products\/(sensors|dataloggers)\/[^/]+/.test(pathname) ||
+    /^\/products\/(sun-scada|cms|ems|bess|mobile-apps|pv-analyzer|sky-forecast)\/?$/.test(pathname)
+  );
+}
+
+/** Spec values still waiting on a datasheet never reach a live page. */
+export function isConfirmedSpec(value: string) {
+  const v = value.trim();
+  return v.length > 0 && !/confirm/i.test(v);
 }
 

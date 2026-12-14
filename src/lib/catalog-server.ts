@@ -61,3 +61,23 @@ export async function getCatalog() {
     return staticCatalog();
   }
 }
+
+/** One category with its published products (database first, static fallback). */
+export async function getCatalogCategory(slug: string) {
+  const catalog = await getCatalog();
+  return (
+    catalog.categories.find((category) => category.slug === slug) ??
+    staticCatalog().categories.find((category) => category.slug === slug) ??
+    null
+  );
+}
+
+/** One published product by slug, with the category it belongs to. */
+export async function getCatalogProduct(slug: string) {
+  const catalog = await getCatalog();
+  for (const category of catalog.categories) {
+    const product = category.products.find((item) => item.slug === slug);
+    if (product) return { product, category };
+  }
+  return null;
+}

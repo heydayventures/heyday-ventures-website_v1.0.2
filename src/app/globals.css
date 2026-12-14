@@ -876,3 +876,9 @@ body {
     }
   }
 }
+
+/* Floating corner docks (announcement pill/popup, quote tab) step aside
+   while the site search is open. */
+html[data-site-search-open] .floating-dock {
+  display: none !important;
+}

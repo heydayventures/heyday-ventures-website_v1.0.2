@@ -9,9 +9,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { findCatalogProduct } from "@/lib/catalog";
-import { BomDrawer } from "./BomDrawer";
+
+/**
+ * The drawer (vaul + the catalog stylesheet) is only downloaded when someone
+ * opens the quote list, so pages outside the catalog don't pay for it.
+ * `preloadBomDrawer` warms the chunk on hover/focus of the header button.
+ */
+const loadDrawer = () => import("./BomDrawer");
+const BomDrawer = dynamic(() => loadDrawer().then((mod) => mod.BomDrawer), { ssr: false });
+
+export function preloadBomDrawer() {
+  void loadDrawer();
+}
 
 const STORAGE_KEY = "heyday-bom";
 const SEEDED_KEY = "heyday-bom-wms-logger";
@@ -29,6 +41,8 @@ type BomContextValue = {
   open: boolean;
   setOpen: (open: boolean) => void;
   add: (line: Omit<BomLine, "quantity">, quantity?: number) => void;
+  /** Merge a kit: each line ends at the higher of its current and kit quantity. */
+  addKit: (lines: BomLine[]) => void;
   setQuantity: (productId: string, quantity: number) => void;
   remove: (productId: string) => void;
   clear: () => void;
@@ -48,6 +62,12 @@ export function BomProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<BomLine[]>([]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  /** Mount the drawer on first open, then keep it so it can animate closed. */
+  const [drawerMounted, setDrawerMounted] = useState(false);
+
+  useEffect(() => {
+    if (open) setDrawerMounted(true);
+  }, [open]);
 
   useEffect(() => {
     try {
@@ -97,6 +117,18 @@ export function BomProvider({ children }: { children: ReactNode }) {
     // The BOM toggle badge and the button's own state carry the feedback.
   }, []);
 
+  const addKit = useCallback((kit: BomLine[]) => {
+    setLines((current) => {
+      const next = [...current];
+      for (const line of kit) {
+        const index = next.findIndex((item) => item.productId === line.productId);
+        if (index === -1) next.push(line);
+        else next[index] = { ...next[index], quantity: Math.max(next[index].quantity, line.quantity) };
+      }
+      return next;
+    });
+  }, []);
+
   const setQuantity = useCallback((productId: string, quantity: number) => {
     // A cleared or non-numeric input must not silently drop the line.
     if (!Number.isFinite(quantity)) return;
@@ -122,14 +154,14 @@ export function BomProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ lines, open, setOpen, add, setQuantity, remove, clear, totalUnits }),
-    [lines, open, add, setQuantity, remove, clear, totalUnits],
+    () => ({ lines, open, setOpen, add, addKit, setQuantity, remove, clear, totalUnits }),
+    [lines, open, add, addKit, setQuantity, remove, clear, totalUnits],
   );
 
   return (
     <BomContext.Provider value={value}>
       {children}
-      <BomDrawer />
+      {drawerMounted ? <BomDrawer /> : null}
     </BomContext.Provider>
   );
 }

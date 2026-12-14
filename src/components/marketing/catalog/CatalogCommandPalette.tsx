@@ -134,7 +134,7 @@ export function CatalogCommandPalette({
                       addLine(product);
                     }}
                   >
-                    Add to BOM
+                    Add to quote
                   </button>
                 </Command.Item>
               ))}

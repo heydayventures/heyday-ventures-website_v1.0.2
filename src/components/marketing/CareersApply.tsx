@@ -1,12 +1,27 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 import { CAREER_OPENINGS } from "@/lib/careers";
-import { cn } from "@/lib/utils";
 
-type FieldErrors = Partial<Record<"name" | "email" | "role" | "message", string>>;
+type Field = "name" | "email" | "role" | "link" | "message";
+type FieldErrors = Partial<Record<Field, string>>;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validLink(value: string) {
+  if (!value) return true;
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    return url.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
 
 export function CareersApply() {
+  const formId = useId();
   const [role, setRole] = useState("general");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -16,7 +31,10 @@ export function CareersApply() {
   useEffect(() => {
     const onPick = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
-      if (typeof id === "string") setRole(id);
+      if (typeof id === "string") {
+        setRole(id);
+        setSubmitted(false);
+      }
     };
     window.addEventListener("heyday-career-role", onPick);
     return () => window.removeEventListener("heyday-career-role", onPick);
@@ -26,31 +44,39 @@ export function CareersApply() {
     event.preventDefault();
     const formEl = event.currentTarget;
     const form = new FormData(formEl);
-    const name = String(form.get("name") ?? "");
-    const email = String(form.get("email") ?? "");
+    const name = String(form.get("name") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim();
+    const phone = String(form.get("phone") ?? "").trim();
     const organisation = String(form.get("organisation") ?? "").trim();
-    const note = String(form.get("message") ?? "");
-    const selected = String(form.get("role") ?? role);
+    const link = String(form.get("link") ?? "").trim();
+    const note = String(form.get("message") ?? "").trim();
+    const website = String(form.get("website") ?? "");
 
     const next: FieldErrors = {};
-    if (!name.trim()) next.name = "Name is required.";
-    if (!email.trim()) next.email = "Email is required.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = "Enter a valid email address.";
-    }
-    if (!selected) next.role = "Choose a role.";
-    if (!note.trim()) next.message = "A short note is required.";
-    else if (note.trim().length < 12) {
-      next.message = "Please share a bit more detail (12+ characters).";
-    }
+    if (!name) next.name = "Enter your name.";
+    if (!email) next.email = "Enter your email.";
+    else if (!EMAIL.test(email)) next.email = "Enter a valid email, like name@example.com.";
+    if (!role) next.role = "Choose a role.";
+    if (!validLink(link)) next.link = "Enter a full link, like linkedin.com/in/your-name.";
+    if (!note) next.message = "Tell us a little about your work.";
+    else if (note.length < 12) next.message = "Add a few more words (12 characters or more).";
     setErrors(next);
     setServerError(null);
-    setSubmitted(false);
-    if (Object.keys(next).length > 0) return;
+    const first = (Object.keys(next) as Field[])[0];
+    if (first) {
+      formEl.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
 
-    const opening = CAREER_OPENINGS.find((item) => item.id === selected);
+    const opening = CAREER_OPENINGS.find((item) => item.id === role);
     const roleLabel = opening ? `${opening.index} ${opening.title}` : "General interest";
-    const message = [`Role: ${roleLabel}`, organisation ? `Organisation: ${organisation}` : null, "", note.trim()]
+    const message = [
+      `Role: ${roleLabel}`,
+      link ? `Profile: ${link}` : null,
+      organisation ? `Current organisation: ${organisation}` : null,
+      "",
+      note,
+    ]
       .filter((line) => line !== null)
       .join("\n");
 
@@ -62,119 +88,154 @@ export function CareersApply() {
         body: JSON.stringify({
           name,
           email,
+          phone: phone || null,
           company: organisation || null,
           message,
           source: "/careers",
+          website,
         }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        setServerError(data?.error ?? "Unable to send your application right now.");
+        setServerError(
+          res.status === 429
+            ? "Too many attempts. Please wait a minute and try again."
+            : (data?.error ?? "We could not send your application. Please try again."),
+        );
         return;
       }
       setSubmitted(true);
       setRole("general");
       formEl.reset();
     } catch {
-      setServerError("Network error. Please try again.");
+      setServerError("No connection. Check your network and try again.");
     } finally {
       setPending(false);
     }
   }
 
+  if (submitted) {
+    return (
+      <div className="co-success" role="status">
+        <span className="co-success__icon" aria-hidden>
+          <CheckCircle2 size={26} />
+        </span>
+        <h3>Application received</h3>
+        <p>Thank you. Our hiring team reads every profile and will reply to the email you gave us.</p>
+        <button type="button" className="co-btn" onClick={() => setSubmitted(false)}>
+          Send another application
+        </button>
+      </div>
+    );
+  }
+
+  const field = (id: Field) => ({
+    id: `${formId}-${id}`,
+    name: id,
+    "aria-invalid": errors[id] ? (true as const) : undefined,
+    "aria-describedby": errors[id] ? `${formId}-${id}-error` : undefined,
+    className: "co-input",
+  });
+
   return (
-    <form id="apply-form" onSubmit={onSubmit} noValidate className="careers-form">
-      <Field id="career-name" label="Name" error={errors.name}>
-        <input
-          id="career-name"
-          name="name"
-          autoComplete="name"
-          className={fieldClass(errors.name)}
-          placeholder="Your name"
-        />
-      </Field>
-      <Field id="career-email" label="Email" error={errors.email}>
-        <input
-          id="career-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          className={fieldClass(errors.email)}
-          placeholder="you@email.com"
-        />
-      </Field>
-      <Field id="career-role" label="Role" error={errors.role}>
-        <select
-          id="career-role"
-          name="role"
-          className={fieldClass(errors.role)}
-          value={role}
-          onChange={(event) => setRole(event.target.value)}
-        >
-          <option value="general">General interest</option>
-          {CAREER_OPENINGS.map((opening) => (
-            <option key={opening.id} value={opening.id}>
-              {opening.index} · {opening.title}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field id="career-org" label="Current organisation">
-        <input
-          id="career-org"
-          name="organisation"
-          autoComplete="organization"
-          className={fieldClass()}
-          placeholder="Optional"
-        />
-      </Field>
-      <Field id="career-message" label="Note" error={errors.message}>
+    <form onSubmit={onSubmit} noValidate className="co-form" aria-label="Job application">
+      <div className="co-form__row co-form__row--2">
+        <FormField id={`${formId}-name`} label="Full name" error={errors.name}>
+          <input {...field("name")} autoComplete="name" placeholder="Your name" />
+        </FormField>
+        <FormField id={`${formId}-email`} label="Email" error={errors.email}>
+          <input {...field("email")} type="email" autoComplete="email" inputMode="email" placeholder="you@email.com" />
+        </FormField>
+      </div>
+      <div className="co-form__row co-form__row--2">
+        <FormField id={`${formId}-role`} label="Role" error={errors.role}>
+          <select {...field("role")} value={role} onChange={(event) => setRole(event.target.value)}>
+            <option value="general">General interest</option>
+            {CAREER_OPENINGS.map((opening) => (
+              <option key={opening.id} value={opening.id}>
+                {opening.index} · {opening.title}
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <FormField id={`${formId}-phone`} label="Phone" optional>
+          <input
+            id={`${formId}-phone`}
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            className="co-input"
+            placeholder="+91"
+            maxLength={32}
+          />
+        </FormField>
+      </div>
+      <div className="co-form__row co-form__row--2">
+        <FormField id={`${formId}-link`} label="Profile or portfolio link" optional error={errors.link}>
+          <input {...field("link")} type="url" inputMode="url" placeholder="linkedin.com/in/your-name" />
+        </FormField>
+        <FormField id={`${formId}-organisation`} label="Current organisation" optional>
+          <input
+            id={`${formId}-organisation`}
+            name="organisation"
+            autoComplete="organization"
+            className="co-input"
+            placeholder="Where you work now"
+          />
+        </FormField>
+      </div>
+      <FormField id={`${formId}-message`} label="About your work" error={errors.message}>
         <textarea
-          id="career-message"
-          name="message"
+          {...field("message")}
           rows={5}
-          className={fieldClass(errors.message)}
-          placeholder="The work you want us to look at — a plant, a system, a dataset."
+          maxLength={4000}
+          placeholder="A plant, a system, a board or a dataset you know well, and what you did on it."
         />
-      </Field>
-      <button type="submit" className="careers-form__submit" disabled={pending}>
-        {pending ? "Sending…" : "Submit application"}
-      </button>
+      </FormField>
+      <div className="co-trap" aria-hidden>
+        <label htmlFor={`${formId}-website`}>Leave this empty</label>
+        <input id={`${formId}-website`} name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       {serverError ? (
-        <p className="careers-form__alert" role="alert">
+        <p className="co-alert" role="alert">
           {serverError}
         </p>
       ) : null}
-      {submitted ? (
-        <p className="careers-form__status" role="status">
-          Application received. We will reply to the email you entered.
+      <div className="co-form__foot">
+        <p className="co-form__legal">
+          We use these details only to assess your application. See our <Link href="/privacy">privacy policy</Link>.
         </p>
-      ) : null}
+        <button type="submit" className="co-btn co-btn--primary" disabled={pending}>
+          {pending ? "Sending…" : "Submit application"}
+        </button>
+      </div>
     </form>
   );
 }
 
-function fieldClass(error?: string) {
-  return cn("careers-field", error && "careers-field--invalid");
-}
-
-function Field({
+function FormField({
   id,
   label,
+  optional,
   error,
   children,
 }: {
   id: string;
   label: string;
+  optional?: boolean;
   error?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="careers-form__row">
-      <label htmlFor={id}>{label}</label>
+    <div className="co-field">
+      <label htmlFor={id}>
+        {label}
+        {optional ? <span className="co-optional">(optional)</span> : null}
+      </label>
       {children}
       {error ? (
-        <p className="careers-form__error" role="alert">
+        <p id={`${id}-error`} className="co-field__error">
           {error}
         </p>
       ) : null}

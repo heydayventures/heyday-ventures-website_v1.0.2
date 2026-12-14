@@ -3,6 +3,9 @@ import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { PreviewBanner } from "@/components/marketing/PreviewBanner";
 import { AnnouncementPopup } from "@/components/marketing/AnnouncementPopup";
+import { BomProvider } from "@/components/marketing/catalog/BomProvider";
+import { QuoteDock } from "@/components/marketing/catalog/QuoteDock";
+import { FooterWatch } from "@/components/marketing/FooterWatch";
 import { getActiveAnnouncements } from "@/lib/content";
 
 /**
@@ -26,7 +29,7 @@ export default async function MarketingLayout({
     : null;
 
   return (
-    <>
+    <BomProvider>
       {isEnabled ? <PreviewBanner /> : null}
       <SiteHeader previewOffset={isEnabled} />
       <main className="flex-1">
@@ -34,6 +37,8 @@ export default async function MarketingLayout({
       </main>
       <SiteFooter />
       <AnnouncementPopup announcement={announcement} />
-    </>
+      <QuoteDock />
+      <FooterWatch />
+    </BomProvider>
   );
 }

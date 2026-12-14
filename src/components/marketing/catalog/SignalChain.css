@@ -107,12 +107,6 @@
   position: relative;
   margin-top: 1.35rem;
   border-radius: 1rem;
-  background-image: radial-gradient(
-    circle,
-    color-mix(in oklab, var(--color-text) 9%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 18px 18px;
 }
 
 .sigchain__rail {
@@ -566,5 +560,137 @@
 
   .sigicon__trend {
     stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- refinement: four even step cards, one consistent footer ---------- */
+.sigchain__summary {
+  margin-top: 0.5rem;
+  max-width: 38rem;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+.sigchain__stage {
+  border-color: var(--color-hairline);
+  background: color-mix(in oklab, var(--color-surface) 82%, transparent);
+  box-shadow: var(--shadow-neu-sm);
+}
+.sigchain__stage:hover {
+  border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-hairline));
+  background: var(--color-surface);
+}
+.sigchain__copy {
+  flex: 1;
+}
+.sigchain__facts {
+  flex: 1;
+}
+@media (min-width: 900px) {
+  .sigchain__foot {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 0.9rem;
+    border-top: 1px solid var(--color-hairline);
+    padding-top: 0.75rem;
+  }
+}
+.sigchain__count {
+  border-radius: 999px;
+  background: var(--color-bg);
+  padding: 0.15rem 0.55rem;
+}
+.sigchain__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.76rem;
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+.sigchain__stage:hover .sigchain__go {
+  border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+}
+
+/* ---------- legend: two line samples with a moving packet ---------- */
+.sigchain__key {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-neu-sm);
+  padding: 0.55rem 0.9rem;
+}
+.sigchain__key > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sigchain__key > div + div {
+  border-left: 1px solid var(--color-hairline);
+  padding-left: 1.25rem;
+}
+.sigchain__key dd {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.sigchain__key dd strong {
+  font-weight: 650;
+  color: var(--color-text);
+}
+.sigchain__key-line {
+  position: relative;
+  width: 2.25rem;
+  height: 2px;
+  border-radius: 2px;
+}
+.sigchain__key-line--data {
+  background: color-mix(in oklab, var(--color-secondary) 45%, transparent);
+}
+.sigchain__key-line--cmd {
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-accent) 60%, transparent) 0 4px,
+    transparent 4px 7px
+  );
+}
+.sigchain__key-line i {
+  position: absolute;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  animation: sig-key 2.4s ease-in-out infinite;
+}
+.sigchain__key-line--data i {
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-secondary) 22%, transparent);
+}
+.sigchain__key-line--cmd i {
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  animation-direction: reverse;
+}
+@keyframes sig-key {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sigchain__key-line i {
+    animation: none;
+    left: 50%;
   }
 }

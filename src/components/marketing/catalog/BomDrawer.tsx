@@ -1,12 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Drawer } from "vaul";
+import { catalogProductHref, findCatalogProduct } from "@/lib/catalog";
 import { useBom } from "./BomProvider";
+// The drawer can open on any marketing page, not only in the catalog.
+import "./Catalog.css";
 
-type DrawerDirection = "right" | "bottom";
+/** Left on desktop, next to the quote tab that opens it; a bottom sheet on phones. */
+type DrawerDirection = "left" | "bottom";
 
 const MIN_NOTE = 12;
+
+/** A line's name links to its product page when the product is in the catalog. */
+function LineLink({
+  productId,
+  name,
+  onNavigate,
+}: {
+  productId: string;
+  name: string;
+  onNavigate: () => void;
+}) {
+  const product = findCatalogProduct(productId);
+  if (!product) return <>{name}</>;
+  return (
+    <Link href={catalogProductHref(product)} onClick={onNavigate} className="catalog-drawer__line-link">
+      {name}
+    </Link>
+  );
+}
 
 /**
  * Quantity field with a local draft so clearing the input does not drop the
@@ -92,7 +116,7 @@ export function BomDrawer() {
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
-    const apply = () => setDirection(media.matches ? "right" : "bottom");
+    const apply = () => setDirection(media.matches ? "left" : "bottom");
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
@@ -168,7 +192,7 @@ export function BomDrawer() {
           {direction === "bottom" ? <Drawer.Handle className="catalog-drawer__handle" /> : null}
           <header className="catalog-drawer__head">
             <div className="catalog-drawer__heading">
-              <Drawer.Title>Bill of materials</Drawer.Title>
+              <Drawer.Title>Quote list</Drawer.Title>
               {hasLines ? (
                 <p className="catalog-drawer__count">
                   {lines.length} {lines.length === 1 ? "line" : "lines"} · {totalUnits}{" "}
@@ -188,7 +212,7 @@ export function BomDrawer() {
                 <p className="catalog-drawer__done-title">Quote request sent</p>
                 <p className="catalog-drawer__done-body">
                   We have your {sentCount === 1 ? "line item" : `${sentCount} line items`} and will
-                  reply by email. Your BOM has been cleared so the next request starts fresh.
+                  reply by email. Your list has been cleared so the next request starts fresh.
                 </p>
                 <div className="catalog-drawer__done-actions">
                   <button
@@ -220,7 +244,9 @@ export function BomDrawer() {
                         <li key={line.productId}>
                           <div className="catalog-drawer__line-id">
                             <p className="catalog-drawer__sku">{line.sku}</p>
-                            <p className="catalog-drawer__line-name">{line.name}</p>
+                            <p className="catalog-drawer__line-name">
+                              <LineLink productId={line.productId} name={line.name} onNavigate={() => setOpen(false)} />
+                            </p>
                           </div>
                           <QtyField
                             productId={line.productId}
@@ -232,7 +258,7 @@ export function BomDrawer() {
                             type="button"
                             className="catalog-drawer__remove"
                             onClick={() => remove(line.productId)}
-                            aria-label={`Remove ${line.name} from the BOM`}
+                            aria-label={`Remove ${line.name} from the quote list`}
                           >
                             Remove
                           </button>
@@ -247,7 +273,7 @@ export function BomDrawer() {
                   </section>
                 ) : (
                   <div className="catalog-drawer__empty">
-                    <p className="catalog-drawer__empty-title">Your BOM is empty</p>
+                    <p className="catalog-drawer__empty-title">Your quote list is empty</p>
                     <p>
                       Add sensors, loggers or a platform from the catalog and they will collect
                       here for a single quote request.

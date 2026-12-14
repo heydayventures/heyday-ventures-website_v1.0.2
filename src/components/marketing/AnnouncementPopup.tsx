@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isProductDetailPath } from "@/lib/catalog";
 import { ArrowUpRight, ChevronsLeft, Megaphone, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,8 @@ export function AnnouncementPopup({
   announcement: AnnouncementPopupData | null;
 }) {
   const pathname = usePathname();
+  // Phones: a detail page's action bar owns the bottom edge.
+  const detailPage = isProductDetailPath(pathname ?? "");
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -102,7 +105,8 @@ export function AnnouncementPopup({
             exit={reduce ? undefined : { opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "fixed bottom-4 right-4 z-[80] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl transition-[background-color,box-shadow,border-color,color] duration-500",
+              "floating-dock fixed bottom-4 right-4 z-[80] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl transition-[background-color,box-shadow,border-color,color] duration-500",
+              detailPage && "max-md:hidden",
               onGlass ? "neu-bar-dark text-white" : "neu-panel text-text",
             )}
           >
@@ -180,7 +184,8 @@ export function AnnouncementPopup({
             exit={reduce ? undefined : { opacity: 0, x: 16 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "neu-pressable fixed bottom-6 right-0 z-[80] inline-flex h-11 items-center gap-1.5 rounded-l-full rounded-r-none border-r-0 pl-3.5 pr-3 transition-[background-color,box-shadow,border-color,color] duration-500",
+              "floating-dock neu-pressable fixed bottom-6 right-0 z-[80] inline-flex h-11 items-center gap-1.5 rounded-l-full rounded-r-none border-r-0 pl-3.5 pr-3 transition-[background-color,box-shadow,border-color,color] duration-500",
+              detailPage && "max-md:hidden",
               onGlass
                 ? "neu-raised-dark text-white hover:text-white"
                 : "neu-sm text-text-muted hover:text-accent",
