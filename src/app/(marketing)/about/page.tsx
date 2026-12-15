@@ -271,23 +271,30 @@ export default function AboutPage() {
             <header className="co-head">
               <p className="co-kicker">Leadership</p>
               <h2 id="about-team" className="co-h2">
-                The people you will deal with
+                Led by people who have built in the field
               </h2>
+              <p className="co-sublede">
+                Decades across PV, EPC projects and SCADA automation, and close to every account we run.
+              </p>
             </header>
           </Reveal>
           <ul className="ab-leaders">
             {ABOUT_LEADERS.map((leader) => (
               <li key={leader.id} className="co-card ab-leader">
-                <div className="ab-leader__photo">
-                  <Image
-                    src={leader.photo}
-                    alt={`Portrait of ${leader.name}, ${leader.role}`}
-                    fill
-                    sizes="(min-width: 768px) 30vw, 90vw"
-                  />
+                <div className="ab-leader__top">
+                  <div className="ab-leader__photo">
+                    <Image
+                      src={leader.photo}
+                      alt={`Portrait of ${leader.name}, ${leader.role}`}
+                      fill
+                      sizes="112px"
+                    />
+                  </div>
+                  <div className="ab-leader__id">
+                    <h3>{leader.name}</h3>
+                    <p className="ab-leader__role">{leader.role}</p>
+                  </div>
                 </div>
-                <h3>{leader.name}</h3>
-                <p className="ab-leader__role">{leader.role}</p>
                 <p className="ab-leader__bio">{leader.bio}</p>
               </li>
             ))}
