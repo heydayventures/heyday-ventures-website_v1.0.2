@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { ScrollRow } from "@/components/ScrollRow";
 import { Breadcrumbs } from "@/components/marketing/catalog/Breadcrumbs";
 import { AddToBomButton } from "@/components/marketing/catalog/AddToBomButton";
 import { DatasheetAction } from "@/components/marketing/catalog/pdp/ProductActions";
@@ -9,11 +11,12 @@ import { getCatalog } from "@/lib/catalog-server";
 import "@/components/marketing/catalog/Catalog.css";
 import "@/components/marketing/catalog/pdp/pdp.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Compare products",
   description: "Side-by-side specifications for up to three Heyday catalog products.",
-  robots: { index: false },
-};
+  path: "/products/compare",
+  noindex: true,
+});
 
 export default async function ComparePage({
   searchParams,
@@ -58,7 +61,7 @@ export default async function ComparePage({
         ) : (
           <>
             <p className="pdp-lead">Rows where the products differ are highlighted.</p>
-            <div className="pdp-compare__wrap">
+            <ScrollRow className="pdp-compare__wrap" rowClassName="scroll-row--plain">
               <table className="pdp-compare__table">
                 <thead>
                   <tr>
@@ -99,7 +102,7 @@ export default async function ComparePage({
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </ScrollRow>
           </>
         )}
       </section>

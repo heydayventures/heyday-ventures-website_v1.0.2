@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { ScrollRow } from "@/components/ScrollRow";
 import {
   columnPinningFeature,
   createSortedRowModel,
@@ -131,7 +132,7 @@ export function SensorMatrix({
       {data.length === 0 ? (
         <p className="catalog-empty">No sensors are listed for this discipline.</p>
       ) : (
-        <div className="catalog-table-wrap sensor-matrix-wrap">
+        <ScrollRow className="catalog-table-wrap sensor-matrix-wrap" rowClassName="scroll-row--plain">
           <table className="sensor-matrix">
             <thead>
               {table.getHeaderGroups().map((group) => (
@@ -155,7 +156,7 @@ export function SensorMatrix({
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRow>
       )}
     </section>
   );

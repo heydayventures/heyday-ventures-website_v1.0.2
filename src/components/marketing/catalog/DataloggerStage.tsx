@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { productGallery } from "@/lib/product-images";
+import { ScrollRow } from "@/components/ScrollRow";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { isConfirmedSpec, type CatalogProduct } from "@/lib/catalog";
 import { AddToBomButton } from "./AddToBomButton";
@@ -71,7 +74,7 @@ export function DataloggerStage({
       <section className="site-shell pb-2 pt-6 sm:pt-8">
         <div className="catalog-split">
           <div>
-            <p className="type-kicker text-xs text-accent">Dataloggers</p>
+            <p className="type-kicker text-xs text-accent">Heyday edge hardware</p>
             <h1 className="mt-4 font-display text-[clamp(2.1rem,5vw,3.5rem)] font-semibold leading-[0.98] tracking-tight text-text">{title}</h1>
             <p className="mt-5 max-w-xl text-base text-text-muted sm:text-lg">{summary}</p>
             <div className="catalog-logger__switch">
@@ -119,12 +122,33 @@ export function DataloggerStage({
             )}
           </div>
           <AnimatedContent scale={0.95} blur={6} distance={20} duration={0.8}>
-          <OglViewport
-            className="catalog-stage"
-            mount={mountDinRail}
-            highlight={active?.slug}
-            fallback={<PortFace model={active?.slug} />}
-          />
+          {active && productGallery(active.slug).length > 0 ? (
+            // The model's own photo, swapped with a short fade when the model changes.
+            <figure className="catalog-stage catalog-stage--photo">
+              <AnimatedContent key={active.slug} distance={10} duration={0.4}>
+                <Image
+                  src={productGallery(active.slug)[0].src}
+                  alt={productGallery(active.slug)[0].alt}
+                  width={productGallery(active.slug)[0].width ?? 1200}
+                  height={productGallery(active.slug)[0].height ?? 750}
+                  priority
+                  sizes="(min-width: 1024px) 44vw, 100vw"
+                />
+              </AnimatedContent>
+              <figcaption className="catalog-stage__caption">
+                {active.name}
+                <span>{productGallery(active.slug)[0].credit}</span>
+              </figcaption>
+            </figure>
+          ) : (
+            // No photo yet: the 3D DIN-rail drawing.
+            <OglViewport
+              className="catalog-stage"
+              mount={mountDinRail}
+              highlight={active?.slug}
+              fallback={<PortFace model={active?.slug} />}
+            />
+          )}
           </AnimatedContent>
         </div>
       </section>
@@ -136,7 +160,7 @@ export function DataloggerStage({
           {ordered.length === 0 ? (
             <p className="catalog-empty">Specs will appear when the logger models are published.</p>
           ) : (
-            <div className="catalog-table-wrap">
+            <ScrollRow className="catalog-table-wrap" rowClassName="scroll-row--plain">
               <table className="catalog-table">
                 <thead>
                   <tr>
@@ -189,7 +213,7 @@ export function DataloggerStage({
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollRow>
           )}
         </section>
         </AnimatedContent>

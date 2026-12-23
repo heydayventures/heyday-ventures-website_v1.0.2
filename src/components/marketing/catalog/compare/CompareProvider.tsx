@@ -33,10 +33,6 @@ export function useCompare() {
 }
 
 /** For components that may render outside the catalog layout. */
-export function useCompareMaybe() {
-  return useContext(CompareContext);
-}
-
 export function compareHref(items: CompareItem[]) {
   return `/products/compare?items=${items.map((item) => item.slug).join(",")}`;
 }

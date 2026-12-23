@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ParticleText from "@/components/ParticleText";
+import { CookieSettingsButton } from "@/components/consent/ConsentProvider";
 
 const LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy Policy" },
@@ -89,6 +90,9 @@ export function FooterBrandMark({ year }: FooterBrandMarkProps) {
                 <Link href={link.href}>{link.label}</Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton className="site-footer__legal-button" />
+            </li>
           </ul>
         </nav>
       </div>

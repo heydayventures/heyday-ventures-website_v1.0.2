@@ -34,6 +34,8 @@ From your local/CI build, sync to the cPanel Node application root:
 | `prisma/` | schema + migrations |
 | `package.json` | and lockfile |
 | `next.config.ts` | required at runtime |
+| `.npmrc` | `legacy-peer-deps=true`, required for `npm install` on the server |
+| `.env.production` | public site URL baked into canonicals and the sitemap |
 | `src/` optional | only if you prefer source on server; not required for `next start` if `.next` is complete |
 
 **Do not upload** `node_modules` from Windows if the server is Linux — install on the server.
@@ -58,9 +60,11 @@ cPanel → Setup Node.js App:
 ## 5. Required environment variables
 
 ```env
-AUTH_URL=https://heydayventures.com
-NEXT_PUBLIC_SITE_URL=https://heydayventures.com
+AUTH_URL=https://www.heyday-ventures.com
+NEXT_PUBLIC_SITE_URL=https://www.heyday-ventures.com
 AUTH_SECRET=long-random-string
+# Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+# Use a new value on the server. Do not reuse the development AUTH_SECRET.
 AUTH_TRUST_HOST=true
 NEXT_PUBLIC_RECAPTCHA_SITE_KEY=...
 RECAPTCHA_SECRET_KEY=...

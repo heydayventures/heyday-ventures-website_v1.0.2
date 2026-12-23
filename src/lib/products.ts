@@ -1,3 +1,5 @@
+import { isHiddenProduct, visibleLinks } from "@/lib/product-visibility";
+
 export type Product = {
   slug: string;
   title: string;
@@ -18,7 +20,7 @@ export type ProductNavItem = {
   children?: ProductNavItem[];
 };
 
-export const PRODUCT_NAV: ProductNavItem[] = [
+const ALL_PRODUCT_NAV: ProductNavItem[] = [
   {
     id: "weather-sensors",
     label: "Weather Sensors",
@@ -72,18 +74,18 @@ export const PRODUCT_NAV: ProductNavItem[] = [
   {
     id: "pv-analyzer",
     label: "PV Analyzer",
-    subtitle: "Performance diagnostics",
+    subtitle: "I-V curve tracing",
     href: "/products/pv-analyzer",
   },
   {
     id: "sky-forecast",
-    label: "Sky Forecast",
-    subtitle: "Solar forecasting",
+    label: "Solar Forecasting",
+    subtitle: "Sky imaging & forecasting",
     href: "/products/sky-forecast",
   },
 ];
 
-export const PRODUCTS: Product[] = [
+const ALL_PRODUCTS: Product[] = [
   {
     slug: "weather-monitoring-station",
     title: "Weather Sensors | Weather Monitoring Station",
@@ -118,37 +120,37 @@ export const PRODUCTS: Product[] = [
     slug: "pv-analyzer",
     title: "PV Analyzer",
     shortTitle: "PV Analyzer",
-    blurb: "Performance analytics that surface underperformance early.",
+    blurb: "Portable I-V curve tracer for PV modules and strings.",
     description:
-      "Diagnostics and baselines that separate weather noise from true plant issues.",
+      "Traces I-V and P-V curves up to 1500 V and 35 A, corrects them to STC and finds underperforming modules and strings.",
     highlights: [
-      "String and inverter level baselines",
-      "Availability and soiling oriented insights",
-      "Actionable views for O&M teams",
+      "Modules and strings up to 1500 V / 35 A",
+      "Automatic STC correction (IEC 60891)",
+      "Cloud reports and fault diagnosis",
     ],
-    body: "PV Analyzer helps asset teams find losses faster and prioritize the work that recovers production.",
+    body: "The PV Analyzer lets O&M teams test strings in the field and find the modules that are losing energy.",
     group: "analytics",
   },
   {
     slug: "sky-forecast",
-    title: "Sky Forecast | Solar Forecasting",
-    shortTitle: "Sky Forecast",
-    blurb: "Solar forecasting intelligence for dispatch and planning.",
+    title: "Solar Forecasting | All-sky imager for solar power plants",
+    shortTitle: "Solar Forecasting",
+    blurb: "Infrared all-sky imager for cloud monitoring and solar forecasting.",
     description:
-      "Short-horizon and planning forecasts grounded in site meteorology and plant context.",
+      "Captures the whole sky over the plant, day and night, and turns cloud movement into intra-hour irradiance forecasts.",
     highlights: [
-      "Forecast feeds for dispatch and scheduling",
-      "Site-aware weather and irradiance inputs",
-      "Clear confidence signals for operators",
+      "180° infrared sky imaging, day and night",
+      "Cloud cover, type, fog and cloud-base height",
+      "Intra-hour solar irradiance forecasts",
     ],
-    body: "Sky Forecast turns weather and plant context into forecasts teams can use for day-ahead and near-term decisions.",
+    body: "Solar Forecasting watches the sky over your plant and shows what the clouds will do to output in the next hour.",
     group: "analytics",
   },
   {
     slug: "sun-scada",
     title: "SUN-SCADA",
     shortTitle: "SUN-SCADA",
-    blurb: "Supervisory control and monitoring purpose-built for solar plants.",
+    blurb: "Supervisory control and monitoring purpose-built for solar power plants.",
     description:
       "Operator-ready SCADA for solar assets — visibility, alarms, and reliable plant control.",
     highlights: [
@@ -221,10 +223,6 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export function getProduct(slug: string) {
-  return PRODUCTS.find((p) => p.slug === slug);
-}
-
 export function flattenProductNav(
   items: ProductNavItem[] = PRODUCT_NAV,
 ): ProductNavItem[] {
@@ -237,3 +235,11 @@ export function flattenProductNav(
   }
   return out;
 }
+
+/** Product menu tree without hidden products (product-visibility.ts). */
+export const PRODUCT_NAV: ProductNavItem[] = visibleLinks(ALL_PRODUCT_NAV).map((item) =>
+  item.children ? { ...item, children: visibleLinks(item.children) } : item,
+);
+
+/** Product pages the site shows; hidden products stay in ALL_PRODUCTS for later. */
+export const PRODUCTS: Product[] = ALL_PRODUCTS.filter((product) => !isHiddenProduct(product.slug));

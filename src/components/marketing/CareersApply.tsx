@@ -4,6 +4,8 @@ import { useEffect, useId, useState, type FormEvent, type ReactNode } from "reac
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { CAREER_OPENINGS } from "@/lib/careers";
+import { useFormGuard } from "@/components/forms/useFormGuard";
+import { trackEvent } from "@/lib/analytics";
 
 type Field = "name" | "email" | "role" | "link" | "message";
 type FieldErrors = Partial<Record<Field, string>>;
@@ -39,6 +41,8 @@ export function CareersApply() {
     window.addEventListener("heyday-career-role", onPick);
     return () => window.removeEventListener("heyday-career-role", onPick);
   }, []);
+
+  const guard = useFormGuard("careers");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,6 +97,7 @@ export function CareersApply() {
           message,
           source: "/careers",
           website,
+          ...(await guard.guardFields()),
         }),
       });
       if (!res.ok) {
@@ -105,8 +110,10 @@ export function CareersApply() {
         return;
       }
       setSubmitted(true);
+      trackEvent("generate_lead", { form: "careers" });
       setRole("general");
       formEl.reset();
+      guard.reset();
     } catch {
       setServerError("No connection. Check your network and try again.");
     } finally {
@@ -138,7 +145,7 @@ export function CareersApply() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="co-form" aria-label="Job application">
+    <form onSubmit={onSubmit} onFocus={guard.onInteract} noValidate className="co-form" aria-label="Job application">
       <div className="co-form__row co-form__row--2">
         <FormField id={`${formId}-name`} label="Full name" error={errors.name}>
           <input {...field("name")} autoComplete="name" placeholder="Your name" />
@@ -197,6 +204,7 @@ export function CareersApply() {
         <label htmlFor={`${formId}-website`}>Leave this empty</label>
         <input id={`${formId}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
+      {guard.notice}
       {serverError ? (
         <p className="co-alert" role="alert">
           {serverError}

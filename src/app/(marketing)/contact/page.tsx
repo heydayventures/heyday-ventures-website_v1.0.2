@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { JsonLd } from "@/components/marketing/JsonLd";
@@ -9,12 +10,12 @@ import { getSiteUrl } from "@/lib/site";
 import "@/components/marketing/CompanyPages.css";
 import "@/components/marketing/ContactPage.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Contact Us",
   description:
-    "Talk to Heyday Ventures about weather monitoring stations, dataloggers, SUN-SCADA, PV analyzers and solar forecasting. Toll free 1800 890 8577.",
-  alternates: { canonical: "/contact" },
-};
+    "Contact Heyday Ventures for quotes, demos and datasheets: solar weather stations, dataloggers, SUN-SCADA and PV analyzers. Toll free 1800 890 8577.",
+  path: "/contact",
+});
 
 const NEXT_STEPS = [
   { title: "We read it", body: "Your message goes to the team that handles that topic, not a general inbox." },
@@ -22,17 +23,22 @@ const NEXT_STEPS = [
   { title: "We scope it together", body: "Sizing, datasheets and a quote, shaped around your site." },
 ] as const;
 
-/** Product pages link here with ?topic=demo|datasheet&product=<name> to prefill the form. */
+/**
+ * Product pages link here with ?topic=demo|datasheet&product=<name> to prefill the form;
+ * the Exhibitions page uses ?topic=meeting&product=<show name>.
+ */
 function prefill(topic?: string, product?: string) {
   const name = product?.replace(/[^\w .&()/+-]/g, "").slice(0, 80).trim();
   if (!name) return "";
   if (topic === "demo") return `I'd like a demo of ${name}.\n\nSite type and size: `;
   if (topic === "datasheet") return `Please send the latest datasheet for ${name}.\n\nProject or site: `;
+  if (topic === "meeting") return `I'd like to meet the Heyday team at ${name}.\n\nWhat we'd like to discuss: `;
   return `I'm interested in ${name}.\n\n`;
 }
 
 function topicFrom(topic?: string): ContactTopic {
   if (topic === "demo" || topic === "datasheet" || topic === "support" || topic === "partnership") return topic;
+  if (topic === "meeting") return "other";
   return "quote";
 }
 
@@ -141,7 +147,7 @@ export default async function ContactPage({
                 <span className="ct-channel__text">
                   <small>Head office</small>
                   <strong>{COMPANY.address.short}</strong>
-                  <span>{COMPANY.address.display.replace(" | ", ", ")}</span>
+                  <span>{COMPANY.address.display}</span>
                 </span>
                 <ArrowUpRight size={16} className="ct-channel__go" aria-hidden />
                 <span className="sr-only">(opens Google Maps in a new tab)</span>

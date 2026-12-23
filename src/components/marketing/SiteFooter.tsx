@@ -11,6 +11,7 @@ const COMPANY_LINKS = [
   { href: "/about", label: "About Us" },
   { href: "/careers", label: "Careers" },
   { href: "/news", label: "News" },
+  { href: "/knowledge", label: "Knowledge" },
   { href: "/blogs", label: "Blogs" },
 ] as const;
 
@@ -20,7 +21,7 @@ const SOLUTION_LINKS = [
     label: "Unified Renewable Solution",
   },
   { href: "/products/weather-monitoring-station", label: "Weather Sensors" },
-  { href: "/products/sky-forecast", label: "Sky Forecast" },
+  { href: "/products/sky-forecast", label: "Solar Forecasting" },
   { href: "/products/pv-analyzer", label: "PV Analyzer" },
 ] as const;
 

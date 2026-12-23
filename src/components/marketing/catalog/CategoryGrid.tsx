@@ -34,11 +34,16 @@ export function CategoryHeader({
   summary: string;
   children?: ReactNode;
 }) {
+  // Every category page opens with its trail, so the space under the header
+  // matches. A kicker that repeats the current crumb or the title is dropped.
+  const same = (a?: string, b?: string) =>
+    Boolean(a && b) && a!.trim().toLowerCase() === b!.trim().toLowerCase();
+  const showKicker = !same(kicker, title) && !same(kicker, crumbs.at(-1)?.label);
   return (
     <>
       <Breadcrumbs className="site-shell pt-24 sm:pt-28" items={crumbs} />
       <header className="site-shell cat-head">
-        <p className="type-kicker text-xs text-accent">{kicker}</p>
+        {showKicker ? <p className="type-kicker text-xs text-accent">{kicker}</p> : null}
         <h1 className="pdp-title">{title}</h1>
         <p className="pdp-summary sm:text-lg">{summary}</p>
         {children}
@@ -47,8 +52,13 @@ export function CategoryHeader({
   );
 }
 
-/** Product cards: picture, short description, a few facts, then the details page. */
-export function CategoryGrid({ items }: { items: CategoryItem[] }) {
+/**
+ * Product cards: picture, short description, a few facts, then the details page.
+ * Card titles are h2 on a plain category page; pass headingLevel={3} when the
+ * grid sits under its own section h2.
+ */
+export function CategoryGrid({ items, headingLevel = 2 }: { items: CategoryItem[]; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <ul className="cat-grid">
       {items.map((item) => (
@@ -70,9 +80,9 @@ export function CategoryGrid({ items }: { items: CategoryItem[] }) {
           </Link>
           <div className="cat-card__body">
             <p className="cat-card__kicker">{item.kicker}</p>
-            <h2>
+            <Heading className="cat-card__title">
               <Link href={item.href}>{item.name}</Link>
-            </h2>
+            </Heading>
             <p className="cat-card__summary">{item.summary}</p>
             {item.facts.length > 0 ? (
               <dl className="cat-card__facts">

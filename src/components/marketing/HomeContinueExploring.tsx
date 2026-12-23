@@ -14,24 +14,17 @@ import { PRODUCTS, type Product } from "@/lib/products";
 import { cn } from "@/lib/utils";
 import "./HomeExploreMarquee.css";
 
+/** Our own photos and product screens (no stock imagery). */
 const PRODUCT_IMAGES: Record<string, string> = {
-  "weather-monitoring-station":
-    "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=70&w=800&auto=format&fit=crop",
-  dataloggers:
-    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=70&w=800&auto=format&fit=crop",
-  "pv-analyzer":
-    "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?q=70&w=800&auto=format&fit=crop",
-  "sky-forecast":
-    "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=70&w=800&auto=format&fit=crop",
-  "sun-scada":
-    "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=70&w=800&auto=format&fit=crop",
-  "ems":
-    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=70&w=800&auto=format&fit=crop",
-  bess: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=70&w=800&auto=format&fit=crop",
-  "cms":
-    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=70&w=800&auto=format&fit=crop",
-  "mobile-apps":
-    "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=70&w=800&auto=format&fit=crop",
+  "weather-monitoring-station": "/products/heyday-wms-station-wide.webp",
+  dataloggers: "/products/heyday-hs-dl-edge.webp",
+  "pv-analyzer": "/products/heyday-pv-analyzer.webp",
+  "sky-forecast": "/products/heyday-sky-insight-site.webp",
+  "sun-scada": "/products/software/scada-02-inverter.webp",
+  ems: "/products/software/ems-01-energy-flow.webp",
+  bess: "/hero/hero-energy-management-poster.jpg",
+  cms: "/products/software/cms-01-fleet-overview.webp",
+  "mobile-apps": "/products/software/mobile-03-sites-home.webp",
 };
 
 const HOVER_SCALE = 1.22;
@@ -53,10 +46,13 @@ function groupLabel(group: string) {
 }
 
 function productImage(slug: string) {
-  return (
-    PRODUCT_IMAGES[slug] ??
-    "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=70&w=800&auto=format&fit=crop"
-  );
+  return PRODUCT_IMAGES[slug] ?? "/hero/hero-solar-wind-poster.jpg";
+}
+
+/** Product shots and app screens keep their top (headers, device fronts) in view. */
+const TOP_ALIGNED = new Set(["sun-scada", "ems", "cms", "mobile-apps"]);
+function imagePosition(slug: string) {
+  return TOP_ALIGNED.has(slug) ? "top" : "center";
 }
 
 /**
@@ -129,7 +125,12 @@ function ExploreCard({
     >
       <div className="explore-marquee__media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={productImage(product.slug)} alt="" loading="lazy" />
+        <img
+          src={productImage(product.slug)}
+          alt=""
+          loading="lazy"
+          style={{ objectPosition: imagePosition(product.slug) }}
+        />
         <div className="explore-marquee__shade" aria-hidden />
       </div>
       <div className="explore-marquee__body">

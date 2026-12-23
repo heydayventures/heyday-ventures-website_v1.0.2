@@ -93,7 +93,7 @@ const FALLBACK_ANNOUNCEMENTS = [
   {
     id: "fallback-explore-products",
     title: "Explore our product line",
-    body: "Sun SCADA, Weather Sensors, PV Analyzer, and Sky Insight — built for solar operations that can’t afford guesswork.",
+    body: "Sun SCADA, Weather Sensors, PV Analyzer, and Solar Forecasting — built for solar operations that can’t afford guesswork.",
     href: "/products",
     isActive: true,
     startsAt: null,

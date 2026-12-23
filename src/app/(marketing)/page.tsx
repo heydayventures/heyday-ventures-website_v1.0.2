@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeHero } from "@/components/marketing/HomeHero";
-import { HomeProductGallery } from "@/components/marketing/HomeProductGallery";
+import { HomeProductLine } from "@/components/marketing/HomeProductLine";
 import { HomeImpactStats } from "@/components/marketing/HomeImpactStats";
 import { HomeContinueExploring } from "@/components/marketing/HomeContinueExploring";
 import { HomeEventsRail } from "@/components/marketing/HomeEventsRail";
@@ -14,9 +14,11 @@ import type { ParsedBlockContent } from "@/lib/validators/blocks";
 
 export async function generateMetadata(): Promise<Metadata> {
   return metadataForPageSlug("home", {
-    title: "Heyday Ventures",
+    title: "Heyday Ventures | Solar weather monitoring and SCADA, India",
+    absoluteTitle: true,
     description:
-      "Sun SCADA, weather sensors, PV Analyzer, and Sky Insight solar forecasting — our technology, your success.",
+      "Weather monitoring stations, pyranometers, HS-DL dataloggers and SUN-SCADA for solar power plants, supplied and supported in India by Heyday Ventures.",
+    path: "/",
   });
 }
 
@@ -79,14 +81,22 @@ export default async function HomePage() {
       <section className="w-full border-t border-hairline bg-bg">
         <div className="site-shell py-14 sm:py-16">
           <Reveal>
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <HomeImpactStats />
+          </Reveal>
+
+          <Reveal>
+            <div className="mt-14 flex flex-wrap items-end justify-between gap-4 sm:mt-16">
               <div>
                 <p className="type-kicker text-xs text-accent">
                   Product line
                 </p>
                 <h2 className="mt-3 max-w-3xl font-display text-3xl font-semibold tracking-tight text-text sm:text-4xl">
-                  Featured systems
+                  Everything your plant needs to see
                 </h2>
+                <p className="mt-3 max-w-2xl text-base text-text-muted">
+                  Sensors that measure, loggers that never drop a reading, software that runs the solar power plant, and
+                  instruments for the field, supplied and supported by Heyday.
+                </p>
               </div>
               <Link
                 href="/products"
@@ -98,13 +108,7 @@ export default async function HomePage() {
           </Reveal>
 
           <div className="mt-8 sm:mt-10">
-            <HomeProductGallery />
-          </div>
-
-          <div className="mt-14 sm:mt-16">
-            <Reveal>
-              <HomeImpactStats />
-            </Reveal>
+            <HomeProductLine />
           </div>
 
           <div className="mt-14 overflow-visible sm:mt-16">
@@ -127,14 +131,14 @@ export default async function HomePage() {
                   Where we exhibit
                 </h2>
                 <p className="mt-3 max-w-xl text-sm text-text-muted sm:text-base">
-                  Upcoming shows and past exhibitions — meet the team on the floor.
+                  Upcoming shows and recent stands. Meet the team on the floor.
                 </p>
               </div>
               <Link
-                href="/contact"
+                href="/exhibitions"
                 className="text-sm font-semibold text-text-muted transition-colors hover:text-accent"
               >
-                Request a meeting →
+                All exhibitions →
               </Link>
             </div>
           </Reveal>

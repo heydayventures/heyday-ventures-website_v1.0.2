@@ -35,6 +35,9 @@ export async function GET(
       "Content-Type": asset?.mimeType ?? "application/octet-stream",
       "Content-Length": String(stat.size),
       "Cache-Control": "public, max-age=31536000, immutable",
+      // Uploaded files are images only: even an SVG opened directly can't run script.
+      "Content-Security-Policy": "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

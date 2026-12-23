@@ -1,0 +1,644 @@
+/* Solutions hub and solution pages (sl-*). Builds on CompanyPages.css (co-*). */
+.sl-anchor {
+  scroll-margin-top: 6rem;
+}
+.sl-hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .sl-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+.sl-title {
+  max-width: 22ch;
+}
+/* The frame takes the image's own aspect ratio (width/height on <Image>), so
+   the picture fills it edge to edge: no letterbox bands and no cropping. */
+.sl-hero__media {
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-neu-sm);
+}
+.sl-hero__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sl-hero__media--product {
+  background: #fff;
+}
+
+/* Sections alternate plain and tinted on their own, whichever optional
+   sections (context, kits) a solution has, so two plain sections never stack. */
+.sl > .co-section:not(.co-section--last):nth-of-type(even) {
+  background: var(--color-elevated);
+}
+.sl-facts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 768px) {
+  .sl-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sl-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 1rem 1.15rem;
+}
+.sl-facts strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 650;
+  color: var(--color-text);
+}
+.sl-facts span {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* What's included */
+.sl-items {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .sl-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .sl-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sl-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 1.4rem;
+}
+.sl-item:target {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-muted);
+}
+.sl-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sl-item h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 650;
+  color: var(--color-text);
+}
+.sl-tag {
+  border-radius: 999px;
+  background: var(--color-accent-muted);
+  padding: 0.15rem 0.6rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.sl-item__body {
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.sl-points {
+  display: grid;
+  gap: 0.45rem;
+}
+.sl-points li {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.sl-points svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--color-accent);
+}
+.sl-uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  border-top: 1px solid var(--color-hairline);
+  padding-top: 0.85rem;
+}
+.sl-uses span {
+  margin-right: 0.2rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.sl-uses a,
+.sl-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-bg);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: border-color 150ms, color 150ms;
+}
+.sl-uses a:hover,
+.sl-sources a:hover,
+.sl-uses a:focus-visible,
+.sl-sources a:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Dated context */
+.sl-context {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .sl-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sl-context > div {
+  border-radius: 1rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 1.1rem 1.25rem;
+}
+.sl-context dt {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.sl-context dd {
+  margin-top: 0.4rem;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.sl-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+.sl-sources span {
+  margin-right: 0.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Why Heyday */
+.sl-why {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .sl-why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .sl-why {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sl-why li {
+  border-left: 2px solid var(--color-accent);
+  padding: 0.25rem 0 0.25rem 1rem;
+}
+.sl-why h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--color-text);
+}
+.sl-why p {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* FAQ */
+.sl-faq {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 52rem;
+}
+.sl-faq details {
+  border-radius: 1rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  transition: border-color 150ms;
+}
+.sl-faq details[open] {
+  border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-hairline));
+}
+.sl-faq summary {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  font-weight: 650;
+  color: var(--color-text);
+  list-style: none;
+}
+.sl-faq summary::-webkit-details-marker {
+  display: none;
+}
+.sl-faq summary::after {
+  content: "+";
+  flex: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.1rem;
+  color: var(--color-accent);
+  transition: transform 220ms;
+}
+.sl-faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.sl-faq summary:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 2px;
+  border-radius: 1rem;
+}
+.sl-faq p {
+  padding: 0 1.2rem 1.1rem;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+/* Call to action */
+.sl-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 30%, var(--color-hairline));
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--color-accent-muted), transparent 60%),
+    var(--color-surface);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.sl-cta .co-actions {
+  margin-top: 0;
+}
+
+/* Hub */
+.sl-hub {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 900px) {
+  .sl-hub {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sl-hub__card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  transition: border-color 200ms, transform 200ms, box-shadow 200ms;
+}
+.sl-hub__card:hover,
+.sl-hub__card:focus-visible {
+  border-color: color-mix(in oklab, var(--color-accent) 45%, var(--color-hairline));
+  box-shadow: 0 14px 34px color-mix(in oklab, var(--color-accent) 12%, transparent);
+  transform: translateY(-3px);
+}
+.sl-hub__card:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 3px;
+}
+/* Hub cards share one 16:10 frame so the row lines up. Photos and product
+   shots are 16:10 already; a software capture sits in a screen frame, whole. */
+.sl-hub__media {
+  position: relative;
+  display: flex;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #fff;
+}
+.sl-hub__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sl-hub__media--screen {
+  align-items: flex-end;
+  background:
+    radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 60%),
+    #0e1218;
+  padding: 1.1rem 1.1rem 0;
+}
+.sl-hub__media--screen img {
+  height: auto;
+  border-radius: 0.6rem 0.6rem 0 0;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+.sl-hub__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.35rem 1.4rem;
+}
+.sl-hub__body h2 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 650;
+  color: var(--color-text);
+}
+.sl-hub__body p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.sl-hub__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+.sl-hub__chips span {
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-bg);
+  padding: 0.15rem 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-hub__card,
+  .sl-faq summary::after {
+    transition: none;
+  }
+  .sl-hub__card:hover {
+    transform: none;
+  }
+}
+
+/* Kits inside a solution section: the section already spaces them, and the
+   heading matches the other section headings on the page. */
+.sl .station-kits {
+  margin-top: 0;
+}
+.sl .station-kits .pdp-h2 {
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  line-height: 1.08;
+}
+
+/* ---------- Solution item pages (si-*) ---------- */
+.co-hero--after-crumbs {
+  padding-top: 1.75rem;
+}
+.si-module {
+  margin-top: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.si-module span {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 0.6rem;
+}
+.si-uses {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .si-uses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .si-uses:has(> li:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .si-uses:not(:has(> li:nth-child(4))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.si-uses__num {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+.si-split {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .si-split {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.si-caps {
+  gap: 0.75rem;
+}
+.si-caps li {
+  font-size: 0.98rem;
+}
+.si-aside {
+  display: grid;
+  gap: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 1.4rem;
+}
+.si-audience {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.si-audience li {
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-bg);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.si-product__link {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-bg);
+  padding: 0.9rem 2.75rem 0.9rem 1rem;
+  transition: border-color 150ms, transform 150ms;
+}
+.si-product__link strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+.si-product__link span {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.si-product__link svg {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  color: var(--color-accent);
+}
+.si-product__link:hover,
+.si-product__link:focus-visible {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+.si-siblings {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .si-siblings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .si-siblings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.si-sibling {
+  display: grid;
+  height: 100%;
+  gap: 0.35rem;
+  border-radius: 1.1rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 1.1rem 1.2rem;
+  transition: border-color 150ms, transform 200ms, box-shadow 200ms;
+}
+.si-sibling strong {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+.si-sibling strong svg {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: color 150ms, transform 150ms;
+}
+.si-sibling span {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+.si-sibling:hover,
+.si-sibling:focus-visible {
+  border-color: color-mix(in oklab, var(--color-accent) 45%, var(--color-hairline));
+  box-shadow: 0 12px 28px color-mix(in oklab, var(--color-accent) 10%, transparent);
+  transform: translateY(-3px);
+}
+.si-sibling:hover strong svg {
+  color: var(--color-accent);
+  transform: translate(2px, -2px);
+}
+.si-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.si-back:hover {
+  color: var(--color-accent);
+}
+.si-product__link:focus-visible,
+.si-sibling:focus-visible,
+.si-back:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 2px;
+}
+/* "Read more" from an overview item card to its own page */
+.sl-item__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--color-accent);
+}
+.sl-item__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .si-sibling,
+  .si-product__link {
+    transition: none;
+  }
+  .si-sibling:hover,
+  .si-product__link:hover {
+    transform: none;
+  }
+}

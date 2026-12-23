@@ -25,6 +25,7 @@ import {
   Satellite,
   Smartphone,
   Sun,
+  Wind,
   Zap,
 } from "lucide-react";
 
@@ -36,14 +37,15 @@ export const PRODUCT_GROUP_ICONS: Record<string, LucideIcon> = {
   control: Monitor,
   energy: BatteryCharging,
   mobile: Smartphone,
-  "plant-control": Cpu,
-  "energy-storage": BatteryCharging,
+  "field-edge": CloudSun,
+  "plant-software": Monitor,
   "analytics-mobile": LineChart,
 };
 
 export const PRODUCT_ITEM_ICONS: Record<string, LucideIcon> = {
   wms: CloudSun,
   dataloggers: Radio,
+  heysense: Wind,
   "pv-analyzer": Activity,
   "sky-forecast": Satellite,
   "sun-scada": Gauge,

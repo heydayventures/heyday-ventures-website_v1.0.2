@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ScrollRow } from "@/components/ScrollRow";
 import { useRef, useState } from "react";
 import { AnimatedContent } from "@/components/motion/AnimatedContent";
 import { softwareScreens, type SoftwareScreen } from "@/lib/software-screens";
@@ -47,7 +48,7 @@ export function SoftwareScreens({ slug, productName }: { slug: string; productNa
         </AnimatedContent>
 
         {phone ? (
-          <ol className="swscreens__phones">
+          <ScrollRow as="ol" className="swscreens__phones">
             {screens.map((screen, index) => (
               <li key={screen.src}>
                 <AnimatedContent delay={index * 0.12} distance={36} duration={0.75}>
@@ -56,7 +57,7 @@ export function SoftwareScreens({ slug, productName }: { slug: string; productNa
                 </AnimatedContent>
               </li>
             ))}
-          </ol>
+          </ScrollRow>
         ) : (
           <ol className="swscreens__rows">
             {screens.map((screen, index) => (

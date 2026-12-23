@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { ComingSoonPage } from "@/components/marketing/ComingSoonPage";
+import { ArticleIndex } from "@/components/marketing/articles/ArticleIndex";
+import { ARTICLE_KINDS } from "@/lib/articles";
+import { buildMetadata } from "@/lib/seo";
+import "@/components/marketing/CompanyPages.css";
+import "@/components/marketing/articles/Articles.css";
 
-export const metadata: Metadata = {
-  title: "Knowledge articles",
-  description: "Heyday Ventures knowledge articles — coming soon.",
-};
+const META = ARTICLE_KINDS.knowledge;
+
+export const metadata: Metadata = buildMetadata({
+  title: META.seoTitle,
+  description: META.seoDescription,
+  path: META.path,
+});
 
 export default function KnowledgePage() {
-  return (
-    <ComingSoonPage
-      sectionLabel="Knowledge"
-      description="Guides for operators and EPCs — launching soon."
-    />
-  );
+  return <ArticleIndex kind="knowledge" />;
 }

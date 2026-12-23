@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollRow } from "@/components/ScrollRow";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Briefcase, Check, Link2, MapPin } from "lucide-react";
 import { CAREER_OPENINGS, CAREER_TRACKS, type CareerTrack } from "@/lib/careers";
@@ -63,7 +64,7 @@ export function CareersBoard() {
 
   return (
     <div className="cr-board">
-      <div className="cr-filters" role="group" aria-label="Filter openings by track">
+      <ScrollRow className="cr-filters" role="group" aria-label="Filter openings by track">
         {CAREER_TRACKS.map((item) => {
           const selected = track === item.id;
           const count =
@@ -83,7 +84,7 @@ export function CareersBoard() {
             </button>
           );
         })}
-      </div>
+      </ScrollRow>
 
       <ul className="cr-roles">
         {openings.map((role) => {

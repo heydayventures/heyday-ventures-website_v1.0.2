@@ -839,6 +839,10 @@ html.dark .pdp-related__media {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
+  /* "Connects to" runs the full width above the sensor list. */
+  .logger-extra > #connects-to {
+    grid-column: 1 / -1;
+  }
 }
 .logger-helper,
 .logger-sensors {
@@ -1051,7 +1055,7 @@ html.dark .pdp-related__media {
   font-weight: 600;
 }
 
-/* ---------- category pages (dataloggers, software, partner devices) ---------- */
+/* ---------- category pages (dataloggers, software, field instruments) ---------- */
 .cat-head {
   padding-top: 1rem;
   padding-bottom: 0.5rem;
@@ -1122,14 +1126,14 @@ html.dark .cat-card__media {
   text-transform: uppercase;
   color: var(--color-accent);
 }
-.cat-card h2 a {
+.cat-card__title a {
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.2;
   color: var(--color-text);
 }
-.cat-card h2 a:hover {
+.cat-card__title a:hover {
   color: var(--color-accent);
 }
 .cat-card__summary {
@@ -1172,29 +1176,34 @@ html.dark .cat-card__media {
 .cat-helper {
   max-width: 44rem;
 }
-.cat-partner + .cat-partner {
+/* ---------- Heysense brand page: one section per measurement ---------- */
+.hs-group + .hs-group {
   margin-top: 1rem;
 }
-/* Partners side by side, one column of devices each. */
-@media (min-width: 900px) {
-  .cat-partners {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
-    align-items: start;
-  }
-  .cat-partners .cat-partner + .cat-partner {
-    margin-top: 0;
-  }
-  .cat-partners .cat-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.cat-partner__head {
+.hs-group__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.hs-group__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 150ms;
+}
+.hs-group__more:hover,
+.hs-group__more:focus-visible {
+  color: var(--color-accent);
+}
+.hs-group__more:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 
 /* ---------- software category: alternating showcase rows ---------- */

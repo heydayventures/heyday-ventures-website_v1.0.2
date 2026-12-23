@@ -10,7 +10,7 @@ export const ADMIN_PAGE_CATALOG = [
   { slug: "products/pv-analyzer", title: "PV Analyzer", group: "Products" },
   {
     slug: "products/sky-forecast",
-    title: "Sky Forecast",
+    title: "Solar Forecasting",
     group: "Products",
   },
   { slug: "products/sun-scada", title: "SUN-SCADA", group: "Products" },

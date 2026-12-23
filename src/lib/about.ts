@@ -13,8 +13,8 @@ export const ABOUT_HERO = {
 export const ABOUT_CREDENTIALS = [
   {
     id: "gw",
-    value: "25 GW+",
-    label: "of solar projects worldwide run turnkey weather stations built on Kipp & Zonen sensors",
+    value: "45 GW+",
+    label: "of solar capacity installed with our weather stations and monitoring systems",
   },
   {
     id: "experience",
@@ -123,9 +123,6 @@ export const ABOUT_PARTNERS = [
   { id: "kipp", name: "Kipp & Zonen", supplies: "Pyranometers and pyrheliometers", href: "/products/sensors?type=pyranometer" },
   { id: "lufft", name: "Lufft", supplies: "Compact weather sensors" },
   { id: "redlion", name: "Red Lion", supplies: "Industrial networking and HMIs" },
-  { id: "heysense", name: "Heysense", supplies: "Irradiance and temperature sensors", href: "/products/weather-monitoring-station" },
-  { id: "reuniwatt", name: "Reuniwatt", supplies: "Sky imagers and solar forecasting", href: "/products/sky-forecast" },
-  { id: "entec", name: "Entec", supplies: "PV analyzers", href: "/products/pv-analyzer" },
 ] as const;
 
 export const ABOUT_LEADERS = [

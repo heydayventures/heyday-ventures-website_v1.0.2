@@ -1,13 +1,8 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import {
   ArrowRight,
   Building2,
   Cable,
-  Check,
-  ClipboardCopy,
   CloudSun,
   Gauge,
   Info,
@@ -35,27 +30,13 @@ const GROUP_ICON: Record<string, LucideIcon> = {
  */
 export function SpecTable({
   groups,
-  tsv,
   modelName,
   pending,
 }: {
   groups: SpecGroup[];
-  tsv: string;
   modelName: string;
   pending: string[];
 }) {
-  const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(tsv);
-      setCopied("done");
-    } catch {
-      setCopied("failed");
-    }
-    window.setTimeout(() => setCopied("idle"), 2200);
-  }
-
   return (
     <div className="pdp-specs">
       <div className="pdp-specs__head">
@@ -63,13 +44,6 @@ export function SpecTable({
           <h2 className="pdp-h2">Specifications</h2>
           <p className="pdp-lead">Published figures for the {modelName}, grouped for design review.</p>
         </div>
-        <button type="button" className="pdp-file__action" onClick={copy}>
-          {copied === "done" ? <Check size={15} aria-hidden /> : <ClipboardCopy size={15} aria-hidden />}
-          {copied === "done" ? "Copied" : copied === "failed" ? "Copy failed" : "Copy specs"}
-        </button>
-        <span className="sr-only" role="status">
-          {copied === "done" ? `${modelName} specifications copied as two columns.` : ""}
-        </span>
       </div>
 
       <div className="pdp-sheet">

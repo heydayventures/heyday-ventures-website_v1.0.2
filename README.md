@@ -42,10 +42,26 @@ CI artifact workflow: `.github/workflows/build-artifact.yml`.
 | Prisma | RHEL `binaryTargets` for CloudLinux |
 | Deploy | Pre-build locally/CI → `npm install --omit=dev` + `npm run start` only |
 
+## Project docs
+
+| Doc | Purpose |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Coding standards, engineering rules, agent roles (Claude Code reads it via `CLAUDE.md`) |
+| [MEMORY.md](MEMORY.md) | How the project works today and open items |
+| [DECISIONS.md](DECISIONS.md) | Technical decisions and iteration log |
+| [WORKFLOWS.md](WORKFLOWS.md) | Dev, testing, debugging and deployment pipelines |
+| [STANDARDS.md](STANDARDS.md) | SOLID, OWASP, accessibility and the quality gates |
+| [references/](references/README.md) | Verified facts, specs and versions |
+| [docs/SKILLS-MCP-AUDIT.md](docs/SKILLS-MCP-AUDIT.md) | Agent skills, Ponytail, RTK, MCP servers |
+| [agents/](agents/) | Design → Architecture → Development → QA → Deployment roles (copy to `.claude/agents/` for Claude Code) |
+
 ## Scripts
 
 ```bash
 npm run dev
+npm run check          # typecheck + lint (zero warnings) + tests + dead-code check
+npm run test           # unit tests in tests/
+npm run audit:security # blocks on critical advisories (audit:report shows all)
 npm run build          # local/CI only
 npm run start
 npm run pack:deploy    # zip-ready folder after build

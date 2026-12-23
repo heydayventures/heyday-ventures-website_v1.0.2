@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { articleHref, articlesOf } from "@/lib/articles";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X, type LucideIcon } from "lucide-react";
@@ -24,6 +25,8 @@ import "./HeaderMegaOverlay.css";
 
 export type HeaderMenuId = "products" | "solutions" | "industries" | "company";
 
+// "industries" is hidden from the header until those pages have content; its
+// pane stays here so it can come back by adding the trigger to NeuNavbar.
 const MENU_ORDER: readonly HeaderMenuId[] = [
   "products",
   "solutions",
@@ -31,7 +34,8 @@ const MENU_ORDER: readonly HeaderMenuId[] = [
   "company",
 ];
 
-const MENU_COPY: Record<
+/** Title, intro and quick links for each menu; the mobile menu reuses them. */
+export const MENU_COPY: Record<
   HeaderMenuId,
   { title: string; lede: string; links: { href: string; label: string }[] }
 > = {
@@ -214,14 +218,16 @@ function IndustriesPane({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+/** The newest knowledge article, featured under the Company menu. */
+const FEATURED_GUIDE = articlesOf("knowledge")[0];
+
 function FeaturedResource({ onNavigate }: { onNavigate: () => void }) {
+  if (!FEATURED_GUIDE) return null;
   return (
-    <Link href="/downloads" onClick={onNavigate} className="hm-feature">
-      <span className="hm-eyebrow">Featured engineering resource</span>
-      <span className="hm-feature__title">
-        Grid-Code Compliant PPC &amp; BESS Dispatch Architecture — Technical Guide
-      </span>
-      <span className="hm-feature__cta">Open resource library</span>
+    <Link href={articleHref(FEATURED_GUIDE)} onClick={onNavigate} className="hm-feature">
+      <span className="hm-eyebrow">Featured guide</span>
+      <span className="hm-feature__title">{FEATURED_GUIDE.title}</span>
+      <span className="hm-feature__cta">Read the guide</span>
     </Link>
   );
 }

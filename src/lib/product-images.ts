@@ -1,11 +1,11 @@
 /**
  * Product photos for catalog SKUs, keyed by catalog slug.
  *
- * Only official manufacturer photos of the exact model (or, for the Kipp &
- * Zonen SMP10/SMP22 analogue variants, the maker's own SMP-series photo of
- * the shared housing). SKUs without a verified photo are left out on purpose
- * and keep their line drawing — Heysense sensors and HS-DL loggers need
- * Heyday's own product shots.
+ * Official manufacturer photos of the exact model (or, for the Kipp & Zonen
+ * SMP10/SMP22 analogue variants, the maker's own SMP-series photo of the
+ * shared housing), and Heyday's own product shots from the December 2026
+ * brochure (Heysense sensors, HS-DL loggers, PV analyzer, Solar Forecasting).
+ * SKUs without a verified photo keep their line drawing.
  *
  * To add one: drop a 16:10 image in public/products/ and add an entry here.
  */
@@ -22,6 +22,17 @@ export type ProductImage = {
   /** CSS object-position, e.g. "top" to keep a dashboard header in view. */
   position?: string;
 };
+
+/** A brochure shot: 1200×750, product centred on white. */
+function brochure(file: string, alt: string): ProductImage {
+  return { src: `/products/${file}.webp`, alt, credit: "Heyday Ventures", width: 1200, height: 750, fit: "contain" };
+}
+
+const MODULE_TEMP = brochure(
+  "heysense-hs-mts0012",
+  "Heysense module temperature sensor bonded under a PV module, with its junction box",
+);
+const HS_DL_PRO = brochure("heyday-hs-dl-pro", "Heyday HS-DL Pro data logger board with terminal blocks");
 
 const SMP_SERIES: ProductImage = {
   src: "/products/kipp-zonen-smp-series.webp",
@@ -96,20 +107,43 @@ export const PRODUCT_IMAGES: Readonly<Record<string, ProductImage>> = {
     fit: "contain",
   },
   "sky-forecast": {
-    src: "/products/reuniwatt-sky-insight-site.webp",
-    alt: "Reuniwatt Sky InSight all-sky imager installed by Heyday Ventures on a solar plant, above a Heyday remote panel",
+    src: "/products/heyday-sky-insight-site.webp",
+    alt: "Solar Forecasting all-sky imager installed by Heyday Ventures on a solar power plant, above a Heyday remote panel",
     credit: "Heyday Ventures",
     width: 1600,
     height: 1000,
   },
-  "pv-analyzer": {
-    src: "/products/entec-e1500.webp",
-    alt: "Entec E-1500 Smart I-V Curve Tracer beside the E-Sens wireless irradiance and temperature sensor",
-    credit: "Entec Solar",
+  "pv-analyzer": brochure(
+    "heyday-pv-analyzer",
+    "Heyday PV analyzer kit in its rugged field case: I-V curve tracer, wireless irradiance sensor and accessories",
+  ),
+  "razon-plus": {
+    ...brochure("kipp-zonen-razon-plus", "Kipp & Zonen RaZON+ solar tracker with pyrheliometer and shaded pyranometer"),
+    credit: "Kipp & Zonen / Heyday Ventures",
+  },
+  "hs-rf010": brochure("heysense-hs-rf010", "Heysense HS-RF010 rain gauge beside its dual tipping-bucket mechanism"),
+  "hs-mts0012": MODULE_TEMP,
+  "hs-mts0010": MODULE_TEMP,
+  "hs-athb009": brochure(
+    "heysense-hs-athb009",
+    "Heysense HS-ATHB009 temperature, humidity and pressure sensor in a white radiation shield",
+  ),
+  pccd: {
+    src: "/products/optical-sensor-sweden-pccd.webp",
+    alt: "Passive Cloud Cover Detector (PCCD) by Optical Sensor Sweden installed on a solar power plant between tracker rows",
+    credit: "Heyday Ventures",
     width: 1600,
     height: 1000,
-    fit: "contain",
   },
+  "hs-dust": brochure("heysense-hs-dust", "Heysense HS-DUST soiling station: reference PV module over its enclosure"),
+  "hs-uan009": brochure("heysense-hs-uan009", "Heysense HS-UAN009 compact anemometer"),
+  "hs-an009": brochure("heysense-hs-an009", "Heysense HS-AN009 cup anemometer and wind vane on a mounting bracket"),
+  "hs-dl-370-pro": HS_DL_PRO,
+  "hs-dl-370-pro-analog": HS_DL_PRO,
+  "hs-dl-330": brochure("heyday-hs-dl", "Heyday HS-DL data logger board"),
+  "hs-dl-edge": brochure("heyday-hs-dl-edge", "Heyday HS-DL Edge modular edge data logger, DIN-rail housing"),
+  "hs-dl-x": brochure("heyday-hs-dl-x", "Heyday HS-DL X industrial communication gateway, DIN-rail housing"),
+  "hs-dl-lite": brochure("heyday-hs-dl-lite", "Heyday HS-DL Lite industrial gateway, DIN-rail housing"),
 };
 
 export function productImage(slug: string): ProductImage | null {
@@ -123,14 +157,16 @@ export function productImage(slug: string): ProductImage | null {
  * at all falls back to its line drawing.
  */
 export const PRODUCT_GALLERY: Readonly<Record<string, readonly ProductImage[]>> = {
-  "sky-forecast": [
+  pccd: [
     {
-      src: "/products/reuniwatt-sky-insight.webp",
-      alt: "Reuniwatt Sky InSight all-sky imager with its components labelled",
-      credit: "Reuniwatt",
-      fit: "contain",
+      src: "/products/optical-sensor-sweden-pccd-plinth.webp",
+      alt: "PCCD cloud cover detector on its pole and concrete plinth at a solar power plant site",
+      credit: "Heyday Ventures",
+      width: 1600,
+      height: 1000,
     },
   ],
+  "sky-forecast": [brochure("heyday-sky-insight", "Solar Forecasting all-sky imager on its mast above a Heyday remote panel")],
 };
 
 export function productGallery(slug: string): ProductImage[] {

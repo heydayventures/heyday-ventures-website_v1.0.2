@@ -5,6 +5,8 @@ import { proofFor } from "@/lib/proof";
 import { AddToBomButton } from "./AddToBomButton";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { SoftwareScreens } from "./SoftwareScreens";
+import { ConnectsToSection } from "./pdp/ConnectsToSection";
+import { softwarePath } from "./pdp/signal-paths";
 
 
 export function demoHref(name: string) {
@@ -49,6 +51,15 @@ export function SoftwareStage({ product }: { product: CatalogProduct }) {
       </section>
 
       <SoftwareScreens slug={product.slug} productName={product.name} />
+
+      {softwarePath(product) ? (
+        <div className="site-shell pdp-body">
+          <ConnectsToSection
+            steps={softwarePath(product) ?? []}
+            lead={`What feeds ${product.name} and where its data goes next.`}
+          />
+        </div>
+      ) : null}
 
       {caseStudy ? (
         <div className="site-shell pdp-body">

@@ -18,23 +18,23 @@ type HeroSlide = {
 /** Looping hero media — MorphSlider accepts .gif, .mp4, .webm (WebGL uploads on real frames). */
 const SLIDE_MEDIA = [
   {
-    image: "/hero/hero-weather.mp4?v=17",
+    image: "/hero/hero-solar-wind.mp4?v=3",
+    poster: "/hero/hero-solar-wind-poster.jpg?v=2",
+    coverFocus: [0.5, 0.5] as [number, number],
+  },
+  {
+    image: "/hero/hero-weather.mp4?v=19",
     poster: "/hero/hero-weather-poster.jpg?v=18",
     // Mast sits slightly right/high — bias cover so sensors aren't clipped.
     coverFocus: [0.54, 0.42] as [number, number],
   },
   {
-    image: "/hero/hero-solar-wind.mp4?v=2",
-    poster: "/hero/hero-solar-wind-poster.jpg?v=2",
-    coverFocus: [0.5, 0.5] as [number, number],
-  },
-  {
-    image: "/hero/hero-energy-management.mp4?v=8",
+    image: "/hero/hero-energy-management.mp4?v=9",
     poster: "/hero/hero-energy-management-poster.jpg?v=8",
     coverFocus: [0.42, 0.52] as [number, number],
   },
   {
-    image: "/hero/hero-software.mp4?v=9",
+    image: "/hero/hero-software.mp4?v=10",
     poster: "/hero/hero-software-poster.jpg?v=9",
     coverFocus: [0.55, 0.48] as [number, number],
   },
@@ -57,20 +57,20 @@ export function HomeHero({
       {
         image: SLIDE_MEDIA[0].image,
         poster: SLIDE_MEDIA[0].poster,
+        title: "Solar + wind generation",
+        description:
+          "Hybrid plants monitored end to end — PV and turbine performance in one operational view.",
+        ctaLabel: "Explore",
+        ctaHref: "/products",
+      },
+      {
+        image: SLIDE_MEDIA[1].image,
+        poster: SLIDE_MEDIA[1].poster,
         title: "Weather monitoring system",
         description:
           "Irradiance, wind, temperature and site sensors feeding a Heyday datalogger — the inputs every forecast depends on.",
         ctaLabel: ctaLabel || "Explore",
         ctaHref: ctaHref || "/products/weather-monitoring-station",
-      },
-      {
-        image: SLIDE_MEDIA[1].image,
-        poster: SLIDE_MEDIA[1].poster,
-        title: "Solar + wind generation",
-        description:
-          "Hybrid plants monitored end to end — PV and turbine performance in one operational view.",
-        ctaLabel: "Explore",
-        ctaHref: "/industries/solar",
       },
       {
         image: SLIDE_MEDIA[2].image,
@@ -86,7 +86,7 @@ export function HomeHero({
         poster: SLIDE_MEDIA[3].poster,
         title: "Monitor + control software",
         description:
-          "SUN-SCADA, central monitoring and mobile apps — field data up, setpoints down, one language for the plant.",
+          "SUN-SCADA, central monitoring and mobile apps — field data up, setpoints down, one language for the solar power plant.",
         ctaLabel: "Explore",
         ctaHref: "/products/sun-scada",
       },

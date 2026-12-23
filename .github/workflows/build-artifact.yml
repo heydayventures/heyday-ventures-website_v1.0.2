@@ -26,19 +26,24 @@ jobs:
           # Generate does not need a live DB; placeholder satisfies schema url parse
           DATABASE_URL: mysql://user:pass@127.0.0.1:3306/heyday_ventures?connection_limit=3
 
+      - name: Quality gates (type check, lint, tests)
+        run: npm run check
+        env:
+          DATABASE_URL: mysql://user:pass@127.0.0.1:3306/heyday_ventures?connection_limit=3
+
       - name: Build
         run: npm run build
         env:
           DATABASE_URL: mysql://user:pass@127.0.0.1:3306/heyday_ventures?connection_limit=3
           AUTH_SECRET: ci-build-placeholder-secret-32chars-min
-          AUTH_URL: http://localhost:3000
+          AUTH_URL: https://www.heyday-ventures.com
           AUTH_TRUST_HOST: "true"
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          NEXT_PUBLIC_SITE_URL: https://www.heyday-ventures.com
 
       - name: Pack deploy bundle
         run: |
           mkdir -p artifact
-          cp -r .next public prisma package.json package-lock.json next.config.ts artifact/
+          cp -r .next public prisma package.json package-lock.json next.config.ts .npmrc .env.production artifact/
           # Optional: include README deploy docs
           mkdir -p artifact/docs
           cp docs/DEPLOY-GODADDY.md docs/SMOKE-CHECKLIST.md artifact/docs/

@@ -9,7 +9,10 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   return metadataForPageSlug("downloads", {
     title: "Downloads",
-    description: "Datasheets for Heyday sensors, loggers, software and partner instruments.",
+    description: "Datasheets for Heyday weather sensors, dataloggers, software, PV analyzer and sky imager for solar power plants.",
+    path: "/downloads",
+    // Hidden for now (product-visibility.ts HIDDEN_PAGE_PATHS): kept reachable, out of search.
+    noindex: true,
   });
 }
 

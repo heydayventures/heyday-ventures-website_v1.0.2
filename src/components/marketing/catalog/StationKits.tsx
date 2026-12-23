@@ -2,25 +2,34 @@
 
 import { useState } from "react";
 import { findCatalogProduct } from "@/lib/catalog";
-import { STATION_KITS } from "@/lib/station-kits";
+import { STATION_KITS, type StationKit } from "@/lib/station-kits";
 import { useBom } from "./BomProvider";
 
-/** "Build a station": add a whole kit to the quote list in one click. */
-export function StationKits() {
+/**
+ * Add a whole kit to the quote list in one click. Defaults to the weather
+ * station's kits; solution pages pass their own kits and copy.
+ */
+export function StationKits({
+  kits: kitsProp,
+  title = "Build a station",
+  lead = "Start from a kit, or pick one sensor per tab above. Everything lands in one quote list.",
+}: {
+  kits?: readonly StationKit[];
+  title?: string;
+  lead?: string;
+} = {}) {
   const { addKit, setOpen } = useBom();
   const [added, setAdded] = useState<string | null>(null);
-  const kits = STATION_KITS.filter((kit) => kit.ready);
+  const kits = (kitsProp ?? STATION_KITS).filter((kit) => kit.ready);
   if (kits.length === 0) return null;
 
   return (
     <section className="station-kits" aria-labelledby="station-kits-title">
       <div className="station-kits__head">
         <h2 id="station-kits-title" className="pdp-h2">
-          Build a station
+          {title}
         </h2>
-        <p className="pdp-lead">
-          Start from a kit, or pick one sensor per tab above. Everything lands in one quote list.
-        </p>
+        <p className="pdp-lead">{lead}</p>
       </div>
       <ul className="station-kits__list">
         {kits.map((kit) => {

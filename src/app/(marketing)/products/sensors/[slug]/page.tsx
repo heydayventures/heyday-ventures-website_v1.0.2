@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/marketing/catalog/Breadcrumbs";
@@ -14,7 +15,6 @@ import {
   keySpecs,
   pendingSpecs,
   specGroups,
-  specsAsTsv,
 } from "@/components/marketing/catalog/pdp/specs";
 import {
   DISCIPLINE_LABEL,
@@ -27,6 +27,19 @@ import { productGallery } from "@/lib/product-images";
 import { getSiteUrl } from "@/lib/site";
 import "@/components/marketing/catalog/Catalog.css";
 import "@/components/marketing/catalog/pdp/pdp.css";
+
+/** What each measurement's sensor is called in search titles. */
+const SENSOR_NOUN: Record<string, string> = {
+  pyranometer: "pyranometer",
+  dhi: "DHI pyranometer",
+  dni: "DNI pyrheliometer",
+  "cloud-cover": "cloud cover sensor",
+  rain: "rain gauge",
+  "module-temp": "module temperature sensor",
+  "ambient-temp": "ambient temperature and humidity sensor",
+  soiling: "soiling sensor",
+  wind: "anemometer",
+};
 
 /** Disciplines the station drawing can light up (module temperature has no instrument there). */
 const ON_STATION = new Set(["pyranometer", "dhi", "dni", "rain", "ambient-temp", "soiling", "cloud-cover"]);
@@ -52,12 +65,16 @@ export async function generateMetadata({
   if (!found) return { title: "Sensor" };
   const { product } = found;
   const photo = productGallery(product.slug)[0];
-  return {
-    title: `${product.name} · ${product.manufacturer}`,
-    description: product.summary,
-    alternates: { canonical: `/products/sensors/${product.slug}` },
-    openGraph: photo ? { images: [{ url: photo.src, alt: photo.alt }] } : undefined,
-  };
+  return buildMetadata({
+    // Keep titles near 60 characters: drop the maker for long model names.
+    title:
+      product.name.length > 24
+        ? `${product.name} ${SENSOR_NOUN[product.subDiscipline] ?? "sensor"}`
+        : `${product.name} ${product.manufacturer} ${SENSOR_NOUN[product.subDiscipline] ?? "sensor"}`,
+    description: `${product.summary} Supplied and supported in India by Heyday Ventures.`,
+    path: `/products/sensors/${product.slug}`,
+    image: photo ? { url: photo.src, alt: photo.alt } : undefined,
+  });
 }
 
 export default async function SensorPage({
@@ -121,9 +138,6 @@ export default async function SensorPage({
             <li className={product.isInHouse ? "is-house" : undefined}>
               {product.isInHouse ? "In-house" : "Partner"}
             </li>
-            <li>
-              <Link href={sensorDisciplineHref(disciplineId)}>{discipline}</Link>
-            </li>
           </ul>
           <h1 id="pdp-title" className="pdp-title">
             {product.name}
@@ -156,7 +170,6 @@ export default async function SensorPage({
         <section id="specifications" className="pdp-section">
           <SpecTable
             groups={groups}
-            tsv={specsAsTsv(product, groups)}
             modelName={product.name}
             pending={pending}
           />
@@ -188,8 +201,6 @@ export default async function SensorPage({
             name={product.name}
             manufacturer={product.manufacturer}
             datasheetUrl={product.datasheetUrl}
-            tsv={specsAsTsv(product, groups)}
-            specCount={groups.reduce((sum, group) => sum + group.rows.length, 0)}
           />
         </section>
 

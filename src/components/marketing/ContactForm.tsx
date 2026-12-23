@@ -4,6 +4,8 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { CONTACT_TOPICS, type ContactTopic } from "@/lib/contact-topics";
+import { useFormGuard } from "@/components/forms/useFormGuard";
+import { trackEvent } from "@/lib/analytics";
 
 type Field = "name" | "email" | "phone" | "message";
 type FieldErrors = Partial<Record<Field, string>>;
@@ -24,6 +26,7 @@ export function ContactForm({
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const guard = useFormGuard("contact");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +70,7 @@ export function ContactForm({
           topic,
           source: "/contact",
           website: values.website,
+          ...(await guard.guardFields()),
         }),
       });
       if (!res.ok) {
@@ -79,7 +83,9 @@ export function ContactForm({
         return;
       }
       setSubmitted(values.name.split(" ")[0] ?? "");
+      trackEvent("generate_lead", { form: "contact", topic });
       formEl.reset();
+      guard.reset();
     } catch {
       setServerError("No connection. Check your network and try again.");
     } finally {
@@ -119,7 +125,7 @@ export function ContactForm({
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="co-form" aria-label="Contact form">
+    <form onSubmit={onSubmit} onFocus={guard.onInteract} noValidate className="co-form" aria-label="Contact form">
       <fieldset className="ct-topics">
         <legend>What can we help with?</legend>
         <div className="ct-topics__list">
@@ -173,6 +179,7 @@ export function ContactForm({
         <label htmlFor={`${formId}-website`}>Leave this empty</label>
         <input id={`${formId}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
+      {guard.notice}
       {serverError ? (
         <p className="co-alert" role="alert">
           {serverError}

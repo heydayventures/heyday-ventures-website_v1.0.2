@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { CategoryHeader, type CategoryItem } from "@/components/marketing/catalog/CategoryGrid";
 import { SoftwareShowcase } from "@/components/marketing/catalog/SoftwareShowcase";
 import { getCatalogCategory } from "@/lib/catalog-server";
 import { productImage } from "@/lib/product-images";
+import { isHiddenProduct } from "@/lib/product-visibility";
 import "@/components/marketing/catalog/Catalog.css";
 import "@/components/marketing/catalog/pdp/pdp.css";
 
@@ -13,13 +15,14 @@ const PLATFORMS: { slug: string; kicker: string }[] = [
   { slug: "cms", kicker: "Central monitoring" },
   { slug: "bess", kicker: "Battery storage" },
   { slug: "mobile-apps", kicker: "Android & iOS" },
-];
+].filter((platform) => !isHiddenProduct(platform.slug));
 
-export const metadata: Metadata = {
-  title: "Software platforms",
-  description: "SUN-SCADA, Energy Management System, Central Monitoring System, BESS and the mobile apps.",
-  alternates: { canonical: "/products/software" },
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Solar power plant software: SUN-SCADA, SUN-CMS, SUN-EMS",
+  description:
+    "SUN-SCADA plant monitoring and control, SUN-CMS central monitoring for fleets, SUN-EMS energy management and the mobile app, from Heyday Ventures.",
+  path: "/products/software",
+});
 
 export default async function SoftwarePage() {
   const category = await getCatalogCategory("software");
@@ -59,7 +62,7 @@ export default async function SoftwarePage() {
           { label: "Products", href: "/products" },
           { label: "Software", href: "/products/software" },
         ]}
-        kicker="Software"
+        kicker="Plant and fleet"
         title={category?.title ?? "Software platforms"}
         summary="One stack from a single plant to the whole fleet: pick a platform to see its screens, roles and deployment."
       />

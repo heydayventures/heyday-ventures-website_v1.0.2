@@ -95,19 +95,16 @@
 }
 
 /* Sections */
+/* One rhythm for every company, solution and content page: about 80 px
+   between sections on phones and 104 px on desktop, the same as the home page. */
 .co-section {
-  padding: 4.5rem 0;
-}
-@media (min-width: 1024px) {
-  .co-section {
-    padding: 6rem 0;
-  }
+  padding: var(--section-y) 0;
 }
 .co-section--tint {
   background: var(--color-elevated);
 }
 .co-section--last {
-  padding-bottom: 6rem;
+  padding-bottom: calc(var(--section-y) * 1.5);
 }
 .co-head {
   max-width: 44rem;

@@ -5,7 +5,12 @@ import { cn } from "@/lib/utils";
 
 export type Crumb = { label: string; href: string };
 
-/** Visible trail plus BreadcrumbList structured data for search results. */
+/**
+ * BreadcrumbList structured data for search results, plus a visible trail
+ * (ending with the current page) only once a visitor is three levels deep,
+ * e.g. Products > Dataloggers > HS-DL Pro. A one- or two-level trail adds
+ * nothing the header menu doesn't, so it keeps only the page's top spacing.
+ */
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   if (items.length === 0) return null;
   const base = getSiteUrl();
@@ -19,6 +24,15 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
       item: `${base}${item.href}`,
     })),
   };
+
+  const script = (
+    <script
+      type="application/ld+json"
+      // Static, server-built JSON; no user input reaches it.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+    />
+  );
+  if (items.length < 3) return <div className={className}>{script}</div>;
 
   return (
     <nav aria-label="Breadcrumb" className={cn("pdp-crumbs", className)}>
@@ -39,11 +53,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
           );
         })}
       </ol>
-      <script
-        type="application/ld+json"
-        // Static, server-built JSON; no user input reaches it.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      {script}
     </nav>
   );
 }

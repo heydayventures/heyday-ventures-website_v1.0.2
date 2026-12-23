@@ -449,7 +449,7 @@ export function WeatherScene({
           <circle className="ws-logger__led ws-logger__led--power" cx="756" cy="440" r="4.5" />
           <circle className="ws-logger__led ws-logger__led--link" cx="756" cy="455" r="4.5" />
           <text className="ws-logger__tag" x="682" y="478">
-            HS-DL-370
+            HS-DL PRO
           </text>
         </g>
 

@@ -1,17 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
+import { useFormGuard } from "@/components/forms/useFormGuard";
+import { trackEvent } from "@/lib/analytics";
 import Link from "next/link";
 import { Drawer } from "vaul";
 import { catalogProductHref, findCatalogProduct } from "@/lib/catalog";
 import { useBom } from "./BomProvider";
+import {
+  QUOTE_FIELDS,
+  QUOTE_LIMITS,
+  quoteFieldError,
+  quoteFieldErrors,
+  type QuoteField,
+  type QuoteFieldErrors,
+} from "@/lib/validators/quote";
 // The drawer can open on any marketing page, not only in the catalog.
 import "./Catalog.css";
 
 /** Left on desktop, next to the quote tab that opens it; a bottom sheet on phones. */
 type DrawerDirection = "left" | "bottom";
 
-const MIN_NOTE = 12;
+const MIN_NOTE = QUOTE_LIMITS.noteMin;
+
+/** Values of the quote form's own fields, read straight from the form element. */
+function readFields(form: HTMLFormElement): Record<QuoteField, string> {
+  const data = new FormData(form);
+  return Object.fromEntries(QUOTE_FIELDS.map((field) => [field, String(data.get(field) ?? "")])) as Record<
+    QuoteField,
+    string
+  >;
+}
+
+/** Inline message under a field; its id is what the input's aria-describedby points to. */
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <span id={id} className="catalog-drawer__field-error">
+      {message}
+    </span>
+  );
+}
 
 /** A line's name links to its product page when the product is in the catalog. */
 function LineLink({
@@ -110,9 +139,11 @@ export function BomDrawer() {
   const [direction, setDirection] = useState<DrawerDirection | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<QuoteFieldErrors>({});
   const [sent, setSent] = useState(false);
   const [sentCount, setSentCount] = useState(0);
   const doneRef = useRef<HTMLButtonElement>(null);
+  const guard = useFormGuard("quote", open);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -131,12 +162,52 @@ export function BomDrawer() {
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setFieldErrors({});
   }, [open]);
+
+  /** Check a field when the visitor leaves it, so errors appear only after they had a go. */
+  function onFieldBlur(event: FocusEvent<HTMLFormElement>) {
+    const target = event.target as unknown as HTMLInputElement | HTMLTextAreaElement;
+    const field = target.name as QuoteField;
+    if (!QUOTE_FIELDS.includes(field)) return;
+    // Leaving an untouched required field empty is not yet an error; Send will say so.
+    if (target.value.trim() === "" && !fieldErrors[field]) return;
+    setFieldErrors((current) => ({ ...current, [field]: quoteFieldError(field, target.value) }));
+  }
+
+  /** Once a field shows an error, clear it as soon as the value becomes valid. */
+  function onFieldInput(event: FormEvent<HTMLFormElement>) {
+    const target = event.target as unknown as HTMLInputElement | HTMLTextAreaElement;
+    const field = target.name as QuoteField;
+    if (!fieldErrors[field]) return;
+    setFieldErrors((current) => ({ ...current, [field]: quoteFieldError(field, target.value) }));
+  }
+
+  /** Field props shared by every input: invalid state and the message it is described by. */
+  function fieldProps(field: QuoteField, hint?: string) {
+    const describedBy = [fieldErrors[field] ? `bom-${field}-error` : null, hint].filter(Boolean).join(" ");
+    return {
+      name: field,
+      "aria-invalid": fieldErrors[field] ? true : undefined,
+      "aria-describedby": describedBy || undefined,
+      disabled: !hasLines,
+    } as const;
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formEl = event.currentTarget;
     const form = new FormData(formEl);
+    const values = readFields(formEl);
+    const invalid = quoteFieldErrors(values);
+    if (Object.keys(invalid).length > 0) {
+      setFieldErrors(invalid);
+      setError(null);
+      const first = QUOTE_FIELDS.find((field) => invalid[field]);
+      formEl.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
+    setFieldErrors({});
     setPending(true);
     setError(null);
     try {
@@ -144,23 +215,33 @@ export function BomDrawer() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: String(form.get("name") ?? ""),
-          email: String(form.get("email") ?? ""),
-          company: String(form.get("company") ?? ""),
-          phone: String(form.get("phone") ?? ""),
-          message: String(form.get("message") ?? ""),
+          ...values,
           source: "/products",
           lines,
+          website: String(form.get("website") ?? ""),
+          ...(await guard.guardFields()),
         }),
       });
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        fields?: QuoteFieldErrors;
+        unknownProducts?: string[];
+      } | null;
       if (!res.ok) {
-        setError(data?.error ?? "Unable to send the request.");
+        if (data?.fields && Object.keys(data.fields).length > 0) setFieldErrors(data.fields);
+        setError(
+          data?.error ??
+            (res.status === 429
+              ? "Too many requests. Please wait a minute and try again."
+              : "We couldn't send the request. Please try again, or email support@heydayventures.co.in."),
+        );
         return;
       }
       setSentCount(lines.length);
       setSent(true);
+      trackEvent("generate_lead", { form: "quote", lines: lines.length });
       formEl.reset();
+      guard.reset();
       // The request is logged server-side; keeping the lines invites a double send.
       clear();
     } catch {
@@ -288,36 +369,65 @@ export function BomDrawer() {
                   </div>
                 )}
 
-                <form id="bom-quote-form" className="catalog-drawer__form" onSubmit={onSubmit}>
+                <form
+                  id="bom-quote-form"
+                  className="catalog-drawer__form"
+                  onSubmit={onSubmit}
+                  onFocus={guard.onInteract}
+                  onBlur={onFieldBlur}
+                  onInput={onFieldInput}
+                  noValidate
+                >
                   <p className="catalog-drawer__form-title">Request a quote</p>
                   <div className="catalog-drawer__field-row">
                     <label className="catalog-drawer__field">
                       <span>
                         Name <abbr title="required">*</abbr>
                       </span>
-                      <input name="name" autoComplete="name" required disabled={!hasLines} />
+                      <input
+                        {...fieldProps("name")}
+                        autoComplete="name"
+                        required
+                        maxLength={QUOTE_LIMITS.nameMax}
+                      />
+                      <FieldError id="bom-name-error" message={fieldErrors.name} />
                     </label>
                     <label className="catalog-drawer__field">
                       <span>
                         Email <abbr title="required">*</abbr>
                       </span>
                       <input
-                        name="email"
+                        {...fieldProps("email")}
                         type="email"
+                        inputMode="email"
                         autoComplete="email"
                         required
-                        disabled={!hasLines}
+                        maxLength={254}
                       />
+                      <FieldError id="bom-email-error" message={fieldErrors.email} />
                     </label>
                   </div>
                   <div className="catalog-drawer__field-row">
                     <label className="catalog-drawer__field">
                       <span>Company</span>
-                      <input name="company" autoComplete="organization" disabled={!hasLines} />
+                      <input
+                        {...fieldProps("company")}
+                        autoComplete="organization"
+                        maxLength={QUOTE_LIMITS.companyMax}
+                      />
+                      <FieldError id="bom-company-error" message={fieldErrors.company} />
                     </label>
                     <label className="catalog-drawer__field">
                       <span>Phone</span>
-                      <input name="phone" type="tel" autoComplete="tel" disabled={!hasLines} />
+                      <input
+                        {...fieldProps("phone")}
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        maxLength={24}
+                        placeholder="+91 98100 00000"
+                      />
+                      <FieldError id="bom-phone-error" message={fieldErrors.phone} />
                     </label>
                   </div>
                   <label className="catalog-drawer__field">
@@ -325,18 +435,26 @@ export function BomDrawer() {
                       Note <abbr title="required">*</abbr>
                     </span>
                     <textarea
-                      name="message"
+                      {...fieldProps("message", "bom-note-hint")}
                       rows={3}
                       required
                       minLength={MIN_NOTE}
-                      disabled={!hasLines}
-                      aria-describedby="bom-note-hint"
+                      maxLength={QUOTE_LIMITS.noteMax}
                       placeholder="Site, quantities, and the datasheets you need."
                     />
+                    <FieldError id="bom-message-error" message={fieldErrors.message} />
                     <span id="bom-note-hint" className="catalog-drawer__hint">
-                      At least {MIN_NOTE} characters.
+                      {MIN_NOTE}–{QUOTE_LIMITS.noteMax} characters.
                     </span>
                   </label>
+                  {/* Honeypot (lib/form-guard.ts): hidden from people and screen readers. */}
+                  <div aria-hidden style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                    <label>
+                      Leave this empty
+                      <input name="website" tabIndex={-1} autoComplete="off" />
+                    </label>
+                  </div>
+                  {guard.notice}
                 </form>
               </>
             )}

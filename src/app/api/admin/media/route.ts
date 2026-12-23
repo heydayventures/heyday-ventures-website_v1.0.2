@@ -14,6 +14,27 @@ import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 
+/** Check the file's first bytes, not just the type the browser claims; SVGs may not carry scripts. */
+function contentMatchesType(buffer: Buffer, mime: string) {
+  const hex = buffer.subarray(0, 12).toString("hex");
+  switch (mime) {
+    case "image/jpeg":
+      return hex.startsWith("ffd8ff");
+    case "image/png":
+      return hex.startsWith("89504e470d0a1a0a");
+    case "image/gif":
+      return hex.startsWith("474946383761") || hex.startsWith("474946383961");
+    case "image/webp":
+      return hex.startsWith("52494646") && buffer.subarray(8, 12).toString("ascii") === "WEBP";
+    case "image/svg+xml": {
+      const text = buffer.toString("utf8").toLowerCase();
+      return text.includes("<svg") && !/<script|javascript:|\son[a-z]+\s*=|<foreignobject/.test(text);
+    }
+    default:
+      return false;
+  }
+}
+
 export async function GET() {
   const gate = await requireAdmin();
   if (!gate.ok) {
@@ -65,10 +86,13 @@ export async function POST(request: Request) {
     );
   }
 
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!contentMatchesType(buffer, file.type)) {
+    return NextResponse.json({ error: "The file content does not match its image type." }, { status: 400 });
+  }
   const root = await ensureMediaRoot();
   const storedName = makeStoredName(file.type);
   const absolutePath = path.join(root, storedName);
-  const buffer = Buffer.from(await file.arrayBuffer());
   await fs.writeFile(absolutePath, buffer);
 
   const asset = await prisma.mediaAsset.create({

@@ -1,5 +1,4 @@
-/* Must come before Tailwind — @import cannot follow other CSS rules. */
-@import url("https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* Fonts are self-hosted by next/font (app/layout.tsx): no request to Google from the visitor's browser. */
 @import "tailwindcss";
 
 /* Class-based dark mode only (theme toggle). */
@@ -14,6 +13,8 @@
   Change these; --color-* / shadows below follow automatically.
 */
 :root {
+  /* Vertical space above and below a page section (co-section). */
+  --section-y: clamp(2.5rem, 4.5vw, 3.25rem);
   /* Crisp Slate Mist — deeper bands for section rhythm, lifted plate */
   --palette-bg: #e8eff6;
   --palette-bg-secondary: #dce6f0;
@@ -160,9 +161,9 @@ html.dark {
   --color-neu-light: var(--palette-neu-light);
   --color-neu-dark: var(--palette-neu-dark);
 
-  --font-display: "Bai Jamjuree", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-bai-jamjuree), "Bai Jamjuree", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-ibm-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 
   /* Crimson brand heat + cool steel atmosphere */
   --background-image-brand-glow: radial-gradient(
@@ -878,7 +879,103 @@ body {
 }
 
 /* Floating corner docks (announcement pill/popup, quote tab) step aside
-   while the site search is open. */
-html[data-site-search-open] .floating-dock {
+   while the site search or the mobile menu is open. */
+html[data-site-search-open] .floating-dock,
+html[data-mobile-menu-open] .floating-dock {
   display: none !important;
+}
+
+/* ScrollRow: rows and tables wider than the screen fade at the cut edge and
+   get arrow buttons, since scrollbars are hidden site-wide. */
+.scroll-row {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.scroll-row__track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+}
+.scroll-row:not([data-end]) > .scroll-row__track {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+}
+.scroll-row:not([data-start]) > .scroll-row__track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem);
+  mask-image: linear-gradient(90deg, transparent, #000 3rem);
+}
+.scroll-row:not([data-start]):not([data-end]) > .scroll-row__track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+}
+/* Tables with pinned columns keep their edges: arrows only, no fade. */
+.scroll-row--plain > .scroll-row__track {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.scroll-row__btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  height: 2rem;
+  width: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-neu-sm);
+  transform: translateY(-50%);
+  transition: border-color 150ms, color 150ms;
+}
+.scroll-row__btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.scroll-row__btn--prev {
+  left: 0;
+}
+.scroll-row__btn--next {
+  right: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-row__track {
+    scroll-behavior: auto;
+  }
+}
+
+/* Keyboard users can jump past the header straight to the page content. */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  transition: top 150ms;
+}
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* reCAPTCHA v3 (public forms): the floating badge is hidden and each form
+   shows Google's required notice instead (.form-recaptcha-note). */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+.form-recaptcha-note {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.form-recaptcha-note a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

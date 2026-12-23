@@ -10,8 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
-import { findCatalogProduct } from "@/lib/catalog";
 
 /**
  * The drawer (vaul + the catalog stylesheet) is only downloaded when someone
@@ -26,8 +24,6 @@ export function preloadBomDrawer() {
 }
 
 const STORAGE_KEY = "heyday-bom";
-const SEEDED_KEY = "heyday-bom-wms-logger";
-const LOGGER_SLUG = "hs-dl-370-pro";
 
 export type BomLine = {
   productId: string;
@@ -58,7 +54,6 @@ export function useBom() {
 }
 
 export function BomProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const [lines, setLines] = useState<BomLine[]>([]);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -86,21 +81,6 @@ export function BomProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, ready]);
-
-  useEffect(() => {
-    if (!ready || !pathname?.includes("/products/weather-monitoring-station")) return;
-    if (sessionStorage.getItem(SEEDED_KEY)) return;
-    const logger = findCatalogProduct(LOGGER_SLUG);
-    if (!logger) return;
-    sessionStorage.setItem(SEEDED_KEY, "1");
-    setLines((current) => {
-      if (current.some((line) => line.productId === logger.slug)) return current;
-      return [
-        ...current,
-        { productId: logger.slug, sku: logger.sku, name: logger.name, quantity: 1 },
-      ];
-    });
-  }, [pathname, ready]);
 
   const add = useCallback((line: Omit<BomLine, "quantity">, quantity = 1) => {
     setLines((current) => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { ScrollRow } from "@/components/ScrollRow";
+import { visibleLinks } from "@/lib/product-visibility";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -32,7 +34,7 @@ const GRID_DX = 250;
 /** Solar and wind are drawn in their original space and shifted by this much. */
 const GEN_DX = 250;
 
-const STAGES: Stage[] = [
+const ALL_STAGES: Stage[] = [
   {
     id: "measure",
     label: "Measure",
@@ -55,9 +57,9 @@ const STAGES: Stage[] = [
     body: "Inverters convert plant output, and solar and wind performance is analysed against an expected baseline so every lost kWh has a cause.",
     links: [
       { label: "PV Analyzer", href: "/products/pv-analyzer" },
-      { label: "Sky Forecast", href: "/products/sky-forecast" },
+      { label: "Solar Forecasting", href: "/products/sky-forecast" },
     ],
-    cta: { label: "Advanced Analytics", href: "/solutions/unified-renewable-solution#advance-analytics" },
+    cta: { label: "Advanced Analytics", href: "/solutions/unified-renewable-solution/advance-analytics" },
   },
   {
     id: "transmit",
@@ -67,7 +69,7 @@ const STAGES: Stage[] = [
     x1: 1110,
     body: "Grid-code compliant export, with plant control at the point of connection and engineered panels in between.",
     links: [
-      { label: "Power Plant Controller", href: "/solutions/unified-renewable-solution#ppc" },
+      { label: "Power Plant Controller", href: "/solutions/unified-renewable-solution/ppc" },
       { label: "Electrical Panels", href: "/solutions/electrical-panels" },
     ],
     cta: { label: "Unified Renewable Solution", href: "/solutions/unified-renewable-solution" },
@@ -83,7 +85,7 @@ const STAGES: Stage[] = [
       { label: "BESS", href: "/products/bess" },
       { label: "Energy Management System", href: "/products/ems" },
     ],
-    cta: { label: "EMS-BESS", href: "/solutions/unified-renewable-solution#ems-bess" },
+    cta: { label: "Energy management", href: "/solutions/unified-renewable-solution/ems-bess" },
   },
   {
     id: "control",
@@ -91,7 +93,7 @@ const STAGES: Stage[] = [
     tagline: "Monitor & command",
     x0: 1310,
     x1: 1510,
-    body: "Field data flows up into one SCADA and fleet view; setpoints and commands flow back down to the plant.",
+    body: "Field data flows up into one SCADA and fleet view; setpoints and commands flow back down to the solar power plant.",
     links: [
       { label: "SUN-SCADA", href: "/products/sun-scada" },
       { label: "Central Monitoring System", href: "/products/cms" },
@@ -107,7 +109,7 @@ const STAGES: Stage[] = [
     x1: 1850,
     body: "Industry, water systems, farms and towns: metered, monitored and kept running.",
     links: [
-      { label: "PM KUSUM", href: "/solutions/pm-kusum" },
+      { label: "PM-KUSUM", href: "/solutions/pm-kusum" },
       { label: "Water Solutions", href: "/solutions/water-solutions" },
       { label: "Industrial IoT", href: "/solutions/industrial-iot" },
       { label: "Infrastructure", href: "/solutions/infrastructure-solutions" },
@@ -115,6 +117,9 @@ const STAGES: Stage[] = [
     cta: { label: "All solutions", href: "/solutions" },
   },
 ];
+
+/** Stage links without hidden products (product-visibility.ts). */
+const STAGES: Stage[] = ALL_STAGES.map((stage) => ({ ...stage, links: visibleLinks(stage.links) }));
 
 type Caption = {
   stage: StageId;
@@ -134,7 +139,7 @@ const CAPTIONS: Caption[] = [
   { stage: "measure", x: 168, y: 248, text: "Control Panel", narrow: true },
   { stage: "generate", x: 268, y: 258, text: "Inverter" },
   /* Checkbox sits just right of the pyranometer dome; words run right in open sky. */
-  { stage: "generate", x: 434, y: 214, text: "Sky Forecast" },
+  { stage: "generate", x: 434, y: 214, text: "Solar Forecasting" },
   { stage: "generate", x: 470, y: 270, text: "Solar PV" },
   /* Checkbox sits above the analyzer cabinet; words run left, clear of the array. */
   { stage: "generate", x: 738, y: 260, text: "PV Analyzer", side: "start" },
@@ -155,7 +160,7 @@ const WIRE_OUT_TOP = "M816 178 Q1050 230 1290 200";
 const WIRE_OUT_LOW = "M808 216 Q1050 255 1290 214";
 /** I-V trace inside the analyzer screen: flat Isc, knee at MPP, steep drop to Voc. */
 const IV_CURVE = "M476 325 H489 C495 325 497.4 328.2 498.8 334.2 L500.4 338";
-/** Uplink from the Sky Forecast dome while the satellite holds overhead. */
+/** Uplink from the Solar Forecasting sky imager while the satellite holds overhead. */
 const DATA_SKY_A = "M398 226 L398 48";
 const DATA_SKY_B = "M403 226 L403 48";
 /**
@@ -382,7 +387,7 @@ export function EnergyLandscape() {
         holdUntil.current = Math.max(holdUntil.current, Date.now() + HOLD_AFTER_HOVER_MS);
       }}
     >
-      <div ref={scrollRef} className="ef__scroll thin-scroll">
+      <ScrollRow trackRef={scrollRef} className="ef__scroll thin-scroll">
         <div className="ef__stage">
           <svg
             ref={svgRef}
@@ -561,7 +566,7 @@ export function EnergyLandscape() {
               <line x1="176" y1="354" x2="200" y2="354" className="ef-rib" />
             </g>
 
-            {/* Generate: ICR, Sky Forecast, solar and wind */}
+            {/* Generate: ICR, Solar Forecasting, solar and wind */}
             <g className="ef-scene" {...on("generate")}>
               <path d="M208 330 H250" className="ef-cable" />
               <rect x="250" y="286" width="118" height="7" rx="1.5" className="ef-struct" />
@@ -921,7 +926,7 @@ export function EnergyLandscape() {
             </span>
           </div>
         </div>
-      </div>
+      </ScrollRow>
 
       <div className="ef__chain" role="tablist" aria-label="Energy value chain stages">
         {STAGES.map((s, i) => (

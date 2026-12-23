@@ -53,3 +53,6 @@ next-env.d.ts
 
 .vercel
 
+
+# Local media kept out of the build and git (replaced hero clips, etc.)
+/_archive/

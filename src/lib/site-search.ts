@@ -1,5 +1,7 @@
 import { PRODUCTS } from "@/lib/products";
 import { CATALOG_PRODUCTS, catalogProductHref } from "@/lib/catalog";
+import { ARTICLE_KINDS, ARTICLES, articleHref } from "@/lib/articles";
+import { visibleLinks } from "@/lib/product-visibility";
 
 export type SearchHit = {
   href: string;
@@ -7,44 +9,9 @@ export type SearchHit = {
   description: string;
   group: "Pages" | "Products" | "Datasheets" | "Legal";
   tag: string;
-  /** Optional keys used by Looking-for chips */
+  /** Extra search terms (aliases, model names) matched by searchSite. */
   keys?: string[];
 };
-
-export type LookingForChip = {
-  id: string;
-  label: string;
-  /** Terms used to filter hits when this chip is selected */
-  match: string[];
-};
-
-export const LOOKING_FOR: LookingForChip[] = [
-  {
-    id: "weather-station",
-    label: "Weather station",
-    match: ["weather", "sensor", "station", "weather-sensors"],
-  },
-  {
-    id: "sun-scada",
-    label: "SUN-SCADA",
-    match: ["sun scada", "sun-scada", "scada"],
-  },
-  {
-    id: "pv-analyzer",
-    label: "PV Analyzer",
-    match: ["pv analyzer", "pv-analyzer", "analyzer"],
-  },
-  {
-    id: "solar-forecast",
-    label: "Solar forecast",
-    match: ["sky insight", "forecast", "solar forecast", "sky-insight"],
-  },
-  {
-    id: "datasheet",
-    label: "Datasheet",
-    match: ["datasheet", "download", "brochure", "resource"],
-  },
-];
 
 const PAGES: SearchHit[] = [
   {
@@ -57,7 +24,7 @@ const PAGES: SearchHit[] = [
   {
     href: "/products",
     title: "Products",
-    description: "Sun SCADA, sensors, PV Analyzer, and Sky Insight.",
+    description: "Sun SCADA, sensors, PV Analyzer, and Solar Forecasting.",
     group: "Pages",
     tag: "Page",
   },
@@ -76,6 +43,13 @@ const PAGES: SearchHit[] = [
     tag: "Page",
   },
   {
+    href: "/exhibitions",
+    title: "Exhibitions",
+    description: "WFES Abu Dhabi, Solar & Storage Live Thailand, REI Expo and London: where to meet the team.",
+    group: "Pages",
+    tag: "Page",
+  },
+  {
     href: "/downloads",
     title: "Downloads",
     description: "Datasheets and technical resources.",
@@ -86,22 +60,22 @@ const PAGES: SearchHit[] = [
   {
     href: "/news",
     title: "News",
-    description: "Company updates and announcements.",
+    description: "Product launches, company updates and PM-KUSUM news.",
     group: "Pages",
     tag: "Page",
   },
   {
     href: "/knowledge",
     title: "Knowledge articles",
-    description: "Guides for operators and EPCs.",
+    description: "Guides to IEC 61724-1, performance ratio, soiling and Modbus.",
     group: "Pages",
     tag: "Page",
-    keys: ["knowledge", "article", "guide"],
+    keys: ["knowledge", "article", "guide", "iec 61724"],
   },
   {
     href: "/blogs",
     title: "Blogs",
-    description: "Perspectives from the field.",
+    description: "Field perspectives from Heyday engineers.",
     group: "Pages",
     tag: "Page",
     keys: ["blog", "blogs"],
@@ -181,19 +155,18 @@ const DATASHEET_HITS: SearchHit[] = [
   },
 ];
 
-const ALL = [...PAGES, ...PRODUCT_HITS, ...DATASHEET_HITS];
+/** Every news item, knowledge article and blog post. */
+const ARTICLE_HITS: SearchHit[] = ARTICLES.map((article) => ({
+  href: articleHref(article),
+  title: article.title,
+  description: article.description,
+  group: "Pages",
+  tag: ARTICLE_KINDS[article.kind].singular,
+  keys: [article.topic.toLowerCase(), article.kind],
+}));
 
-function hitMatchesTerms(hit: SearchHit, terms: string[]) {
-  const hay = `${hit.title} ${hit.description} ${hit.group} ${hit.tag} ${hit.href} ${(hit.keys ?? []).join(" ")}`.toLowerCase();
-  return terms.some((term) => hay.includes(term.toLowerCase()));
-}
-
-export function filterByLookingFor(chipId: string | null): SearchHit[] {
-  if (!chipId) return [];
-  const chip = LOOKING_FOR.find((c) => c.id === chipId);
-  if (!chip) return [];
-  return ALL.filter((hit) => hitMatchesTerms(hit, chip.match));
-}
+/** Hidden products and pages (the Resource library, for now) never show up. */
+const ALL = visibleLinks([...PAGES, ...PRODUCT_HITS, ...ARTICLE_HITS, ...DATASHEET_HITS]);
 
 export function searchSite(query: string, limit = 10): SearchHit[] {
   const q = query.trim().toLowerCase();

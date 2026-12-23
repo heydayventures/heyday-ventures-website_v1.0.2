@@ -34,12 +34,12 @@ import "@/components/marketing/CompanyPages.css";
 import "@/components/marketing/AboutPage.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const meta = await metadataForPageSlug("about", {
+  return metadataForPageSlug("about", {
     title: "About Us",
     description:
-      "Heyday Ventures is a solar PV product specialist in Noida: weather monitoring stations, SCADA, PV analyzers and forecasting, supplied and supported by engineers.",
+      "Heyday Ventures, Noida: solar PV product specialist and authorised distributor for Kipp & Zonen, Lufft and Red Lion, and maker of Heysense sensors.",
+    path: "/about",
   });
-  return { ...meta, alternates: { canonical: "/about" } };
 }
 
 const SUPPORT_ICON = { authorised: ShieldCheck, technical: Wrench, service: LifeBuoy, contact: UserRound } as const;
@@ -107,8 +107,8 @@ export default function AboutPage() {
           </div>
           <figure className="ab-hero__media">
             <Image
-              src="/hero/hero-weather-poster.jpg"
-              alt="A weather monitoring station with wind, temperature and rain sensors in an open field"
+              src="/products/heyday-wms-station-wide.webp"
+              alt="Heyday weather monitoring station: pyranometers and wind sensors on the cross-arm, a temperature radiation shield, a solar panel and the Heyday data logger enclosure"
               fill
               priority
               sizes="(min-width: 1024px) 44vw, 100vw"
@@ -230,7 +230,7 @@ export default function AboutPage() {
         <div className="site-shell">
           <Reveal>
             <header className="co-head">
-              <p className="co-kicker">Authorised distributor</p>
+              <p className="co-kicker">Our manufacturers</p>
               <h2 id="about-partners" className="co-h2">
                 Genuine products, straight from the makers
               </h2>

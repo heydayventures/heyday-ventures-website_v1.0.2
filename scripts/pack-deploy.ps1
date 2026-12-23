@@ -19,6 +19,8 @@ Copy-Item -Recurse "prisma" (Join-Path $out "prisma")
 Copy-Item "package.json" $out
 Copy-Item "package-lock.json" $out
 Copy-Item "next.config.ts" $out
+Copy-Item ".npmrc" $out
+Copy-Item ".env.production" $out
 New-Item -ItemType Directory -Path (Join-Path $out "docs") | Out-Null
 Copy-Item "docs\DEPLOY-GODADDY.md" (Join-Path $out "docs")
 Copy-Item "docs\SMOKE-CHECKLIST.md" (Join-Path $out "docs")

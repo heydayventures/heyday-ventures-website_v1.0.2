@@ -10,6 +10,7 @@ export type WmsIconKind =
   | "rain"
   | "module-temp"
   | "ambient-temp"
+  | "wind"
   | "soiling";
 
 function Sun({ x, y, r = 3.2 }: { x: number; y: number; r?: number }) {
@@ -147,6 +148,21 @@ export function WmsIcon({ kind }: { kind: WmsIconKind }) {
           <circle className="wms-ico__acc-fill" cx={50} cy={29} r={2.6} />
           <path className="wms-ico__acc" d="M50 27 V14" />
           <path className="wms-ico__acc-fill" d="M40 34 q-2.6 3.6 0 5.4 q2.6 -1.8 0 -5.4 Z" />
+        </>
+      );
+      break;
+    case "wind":
+      body = (
+        <>
+          {/* cup anemometer beside a wind vane, on one crossarm */}
+          <path d="M8 22 h48" />
+          <path d="M18 22 v-8 M46 22 v-6" />
+          <path d="M10 14 h16" />
+          <path className="wms-ico__acc" d="M7 14 a3 3 0 0 0 6 0 M23 14 a3 3 0 0 0 6 0" />
+          <path d="M46 16 h-8 M46 16 l7 -6 v10 Z" />
+          <path className="wms-ico__acc" d="M38 16 l3 -2 v4 Z" />
+          <path d="M32 22 v18 M24 40 h16" />
+          <path className="wms-ico__grid" d="M4 31 q6 -3 12 0 t12 0 M38 31 q5 -3 10 0 t10 0" />
         </>
       );
       break;

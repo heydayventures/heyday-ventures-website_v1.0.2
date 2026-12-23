@@ -10,12 +10,10 @@ export type LegalSection = {
 export function LegalDoc({
   title,
   description,
-  updated,
   sections,
 }: {
   title: string;
   description: string;
-  updated: string;
   sections: LegalSection[];
 }) {
   return (
@@ -23,8 +21,7 @@ export function LegalDoc({
       <PageHero title={title} description={description} />
       <div className="site-shell py-14 sm:py-16">
         <div className="mx-auto max-w-3xl">
-        <p className="text-sm text-text-muted">Last updated: {updated}</p>
-        <div className="mt-10 space-y-10">
+        <div className="space-y-10">
           {sections.map((section, i) => (
             <Reveal key={section.heading} delay={i * 0.04}>
               <section>

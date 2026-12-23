@@ -9,7 +9,3 @@ export const CONTACT_TOPICS = [
 ] as const;
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number]["id"];
-
-export function isContactTopic(value: unknown): value is ContactTopic {
-  return CONTACT_TOPICS.some((topic) => topic.id === value);
-}

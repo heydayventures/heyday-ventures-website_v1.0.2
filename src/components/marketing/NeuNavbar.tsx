@@ -15,7 +15,6 @@ const DEFAULT_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Products", menu: "products" },
   { href: "/solutions", label: "Solutions", menu: "solutions" },
-  { href: "/industries", label: "Industries", menu: "industries" },
   { href: "/about", label: "Company", menu: "company" },
 ];
 

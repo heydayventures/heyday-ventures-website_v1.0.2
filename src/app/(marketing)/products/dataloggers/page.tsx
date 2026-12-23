@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { permanentRedirect } from "next/navigation";
 import { CategoryGrid, CategoryHeader, type CategoryItem } from "@/components/marketing/catalog/CategoryGrid";
 import { LoggerHelper } from "@/components/marketing/catalog/LoggerHelper";
@@ -12,11 +13,11 @@ const ORDER = ["hs-dl-330", "hs-dl-370-pro", "hs-dl-370-pro-analog"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const category = await getCatalogCategory("dataloggers");
-  return {
-    title: category?.title ?? "Dataloggers",
-    description: category?.summary,
-    alternates: { canonical: "/products/dataloggers" },
-  };
+  return buildMetadata({
+    title: "Dataloggers for solar power plants: HS-DL series",
+    description: `${category?.summary ?? "Heyday HS-DL dataloggers for solar weather stations and plant monitoring."} Made by Heyday Ventures.`,
+    path: "/products/dataloggers",
+  });
 }
 
 export default async function DataloggersPage({
@@ -56,8 +57,8 @@ export default async function DataloggersPage({
           { label: "Products", href: "/products" },
           { label: "Dataloggers", href: "/products/dataloggers" },
         ]}
-        kicker="Dataloggers"
-        title={category?.title ?? "Dataloggers"}
+        kicker="Heyday edge hardware"
+        title={category?.title ?? "Dataloggers and gateways"}
         summary={
           category?.summary ??
           "In-house Heyday loggers for isolated RS-485, analog inputs and store-and-forward."

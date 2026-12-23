@@ -12,6 +12,8 @@ export type WmsMeasurement = {
   onSite: string;
   /** What plants use the reading for, as short tags. */
   uses: readonly string[];
+  /** A product outside the station catalog that covers this measurement. */
+  related?: { name: string; href: string; line: string };
 };
 
 export const WMS_MEASUREMENTS: readonly WmsMeasurement[] = [
@@ -43,9 +45,9 @@ export const WMS_MEASUREMENTS: readonly WmsMeasurement[] = [
     id: "cloud-cover",
     label: "Cloud cover",
     name: "Cloud cover sensor",
-    measures: "How much of the sky is covered by cloud, from a sky-facing imager.",
-    onSite: "Explains sudden drops in output and feeds short-term irradiance forecasts for dispatch.",
-    uses: ["Short-term forecasts", "Dispatch planning", "Explaining output dips"],
+    measures: "How much of the sky is covered by cloud, from a passive sky-facing detector on the station.",
+    onSite: "Explains sudden drops in output and sits next to irradiance in the plant record, day and night.",
+    uses: ["Explaining output dips", "Performance reports", "Weather records"],
   },
   {
     id: "rain",
@@ -70,6 +72,14 @@ export const WMS_MEASUREMENTS: readonly WmsMeasurement[] = [
     measures: "Air temperature and relative humidity, inside a radiation shield.",
     onSite: "An input to expected-power models and a check on inverter derating in hot weather.",
     uses: ["Expected-power models", "Inverter derating checks", "Humidity alarms"],
+  },
+  {
+    id: "wind",
+    label: "Wind",
+    name: "Wind speed & direction",
+    measures: "Wind speed and direction, from a cup anemometer and vane or a compact all-in-one anemometer.",
+    onSite: "Protects trackers and modules: high-wind stow, structural alarms and the wind input to module-temperature models.",
+    uses: ["Tracker wind stow", "High-wind alarms", "Site weather records"],
   },
   {
     id: "soiling",

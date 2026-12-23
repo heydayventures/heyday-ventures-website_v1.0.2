@@ -1220,6 +1220,8 @@ export const LogoLoop = memo<LogoLoopProps>(
                   {item.node}
                 </span>
               ) : (
+                // Logo strips need intrinsic sizing at a CSS-variable height; next/image adds nothing here.
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   className={cx(
                     'pointer-events-none block h-[var(--logoloop-logoHeight)] w-auto object-contain [-webkit-user-drag:none] [image-rendering:-webkit-optimize-contrast]',

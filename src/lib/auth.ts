@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/lib/auth.config";
 import { verifyPassword } from "@/lib/password";
 import { verifyRecaptchaToken } from "@/lib/recaptcha";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 const ALLOWED_DOMAINS = ["@heydayventures.com", "@heydayventures.co.in"] as const;
 
@@ -40,11 +41,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" },
         recaptchaToken: { label: "reCAPTCHA", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const parsed = CredentialsSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
         const email = parsed.data.email.toLowerCase().trim();
+        // Brute-force guard: 10 attempts per 15 minutes per address and per IP.
+        const ip = request ? clientIp(request) : "unknown";
+        const window = 15 * 60 * 1000;
+        if (!rateLimit(`login:email:${email}`, 10, window).ok || !rateLimit(`login:ip:${ip}`, 20, window).ok) {
+          console.warn(`[auth] login rate limit hit for ${email} from ${ip}`);
+          return null;
+        }
         const captcha = await verifyRecaptchaToken(
           parsed.data.recaptchaToken,
           "admin_login",

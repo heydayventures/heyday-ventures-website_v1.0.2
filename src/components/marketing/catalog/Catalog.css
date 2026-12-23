@@ -959,6 +959,43 @@ html.dark .hub-card__art {
   box-shadow: var(--shadow-neu);
 }
 
+/* Datalogger stage with the model's photo (brochure shots on white). */
+.catalog-stage--photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: #fff;
+  padding: 1.25rem;
+}
+.catalog-stage--photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  object-fit: contain;
+}
+.catalog-stage__caption {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: #1c2530;
+}
+.catalog-stage__caption span {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #66717f;
+}
+
 .catalog-portface {
   display: block;
   min-height: 22rem;
@@ -2583,77 +2620,7 @@ html.dark .hub-card__bay--photo .hub-card__origin:not(.hub-card__origin--house) 
 /* ==========================================================================
    Products hub: four groups stacked as cards; hover or focus opens details
    ========================================================================== */
-.hub-groups__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-.hub-groups {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-.hub-group {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  overflow: hidden;
-  border-radius: 1.5rem;
-  border: 1px solid var(--color-hairline);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-neu-sm);
-  scroll-margin-top: 7rem;
-  transition: border-color 200ms, box-shadow 200ms;
-}
-@media (min-width: 768px) {
-  .hub-group {
-    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(14rem, 32%);
-  }
-}
-.hub-group:hover,
-.hub-group:focus-within {
-  border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-hairline));
-}
-.hub-group__index {
-  display: none;
-}
-@media (min-width: 768px) {
-  .hub-group__index {
-    display: block;
-    padding: 1.6rem 0 0 1.5rem;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 0.8rem;
-    color: var(--color-accent);
-  }
-}
-.hub-group__body {
-  display: flex;
-  flex-direction: column;
-  padding: 1.25rem 1.25rem 1.35rem;
-}
-@media (min-width: 768px) {
-  .hub-group__body {
-    padding: 1.4rem 1.5rem 1.5rem 0;
-  }
-}
-.hub-group__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 1rem;
-}
-.hub-group__title {
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--color-text);
-}
-.hub-group__title:hover {
-  color: var(--color-accent);
-}
+
 .hub-group__count {
   border-radius: 999px;
   background: var(--color-bg);
@@ -2662,111 +2629,11 @@ html.dark .hub-card__bay--photo .hub-card__origin:not(.hub-card__origin--house) 
   font-size: 0.72rem;
   color: var(--color-text-muted);
 }
-.hub-group__line {
-  margin-top: 0.45rem;
-  max-width: 40rem;
-  font-size: 0.98rem;
-  color: var(--color-text-muted);
-}
+
 /* Details fold open on hover / keyboard focus (0fr → 1fr row). */
-.hub-group__more {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms;
-}
-.hub-group__more > div {
-  min-height: 0;
-  overflow: hidden;
-}
-.hub-group:hover .hub-group__more,
-.hub-group:focus-within .hub-group__more {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
+
 /* No hover on touch screens: keep the details open. */
-@media (hover: none) {
-  .hub-group__more {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hub-group__more {
-    transition: none;
-  }
-}
-.hub-group__detail {
-  max-width: 44rem;
-  padding-top: 0.9rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--color-text);
-}
-.hub-group__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.9rem;
-}
-.hub-group__links a {
-  display: inline-flex;
-  border-radius: 999px;
-  border: 1px solid var(--color-hairline);
-  padding: 0.28rem 0.75rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-text);
-  transition: color 150ms, border-color 150ms, background-color 150ms;
-}
-.hub-group__links a:hover {
-  border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
-  background: var(--color-accent-muted);
-  color: var(--color-accent);
-}
-.hub-group__cta {
-  margin-top: 1.1rem;
-  width: fit-content;
-}
-.hub-group__links a:focus-visible,
-.hub-group__title:focus-visible {
-  outline: 2px solid var(--palette-accent);
-  outline-offset: 2px;
-}
-.hub-group__media {
-  position: relative;
-  display: grid;
-  min-height: 9rem;
-  place-items: center;
-  overflow: hidden;
-  background: var(--color-bg);
-  color: #3e4c5c;
-}
-html.dark .hub-group__media {
-  color: #d5dee8;
-}
-@media (max-width: 767.98px) {
-  .hub-group__media {
-    order: -1;
-    aspect-ratio: 16 / 7;
-  }
-}
-.hub-group__media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hub-group:hover .hub-group__media img {
-  transform: scale(1.04);
-}
-.hub-group__media .hub-card__art {
-  position: static;
-  width: 55%;
-}
+
 .catalog-card__title-link:hover,
 .catalog-drawer__line-link:hover {
   color: var(--color-accent);
@@ -2788,20 +2655,32 @@ html.dark .hub-group__media {
 }
 
 /* Labelled product shots (the partner sky imager) show whole, on white. */
-.hub-group__media--contain {
-  background: #fff;
-}
-.hub-group__media--contain img {
-  object-fit: contain;
-  object-position: center;
-  padding: 0.75rem;
-}
 
 /* ==========================================================================
    Weather station: measurements stacked; the open one shows its sensors
    ========================================================================== */
 .wms-stack__head {
   margin-top: 2rem;
+}
+/* Weather station intro: text with the brochure photo of a complete station. */
+.wms-intro__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.wms-intro__points li {
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.wms-intro__points li::before {
+  content: "✓ ";
+  color: var(--color-accent);
 }
 .wms-stack {
   display: grid;
@@ -2822,7 +2701,7 @@ html.dark .hub-group__media {
 }
 .wms-disc__head {
   display: grid;
-  grid-template-columns: 4.5rem 2rem minmax(0, 1fr) auto;
+  grid-template-columns: 4.5rem 2rem minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.9rem;
   padding: 0.75rem 1rem 0.75rem 0.75rem;
@@ -2977,13 +2856,231 @@ html.dark .wms-disc__art {
 }
 @media (max-width: 639.98px) {
   .wms-disc__head {
-    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
   }
   .wms-disc__index {
     display: none;
   }
+  .wms-disc__head {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  }
+  .wms-disc__toggle {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .wms-disc__count {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
 }
-/* Details fold open on hover / keyboard focus (0fr → 1fr row), like the hub groups. */
+/* Sensor carousel inside the open panel: small product cards that scroll sideways. */
+.wms-thumbs {
+  position: relative;
+  min-width: 0;
+}
+.wms-thumbs__track {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.1rem;
+  /* Room above and below so the hover lift and shadow aren't clipped. */
+  padding: 0.5rem 0.2rem 0.9rem;
+  scrollbar-width: none;
+}
+.wms-thumbs__track::-webkit-scrollbar {
+  display: none;
+}
+.wms-thumbs:not([data-end]) .wms-thumbs__track {
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+.wms-thumbs:not([data-start]):not([data-end]) .wms-thumbs__track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 85%, transparent);
+}
+.wms-thumbs:not([data-start])[data-end] .wms-thumbs__track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%);
+  mask-image: linear-gradient(90deg, transparent, #000 8%);
+}
+.wms-thumbs__track > li {
+  flex: 0 0 8.25rem;
+  scroll-snap-align: start;
+}
+.wms-thumb {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-bg);
+  padding: 0.4rem 0.4rem 0.6rem;
+  transition:
+    border-color 200ms,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms,
+    background-color 200ms;
+}
+.wms-thumb__media {
+  position: relative;
+  display: grid;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.35rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.wms-thumb__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wms-thumb__icon .wms-ico {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* "View" pill that slides in over the photo on hover / keyboard focus */
+.wms-thumb__view {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  padding: 0.12rem 0.45rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 200ms,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wms-thumb__icon {
+  display: grid;
+  height: 100%;
+  width: 100%;
+  place-items: center;
+  background: var(--color-surface);
+  color: #3e4c5c;
+}
+html.dark .wms-thumb__icon {
+  color: #d5dee8;
+}
+.wms-thumb__icon .wms-ico {
+  width: 46%;
+}
+.wms-thumb__name {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-inline: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--color-text);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  transition: color 150ms;
+}
+.wms-thumb__maker {
+  padding-inline: 0.2rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.64rem;
+  color: var(--color-text-muted);
+}
+.wms-thumb:hover,
+.wms-thumb:focus-visible {
+  border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-hairline));
+  background: var(--color-surface);
+  box-shadow: 0 10px 22px -6px color-mix(in oklab, var(--color-accent) 28%, transparent);
+  transform: translateY(-4px);
+}
+.wms-thumb:hover .wms-thumb__media img,
+.wms-thumb:focus-visible .wms-thumb__media img {
+  transform: scale(1.08);
+}
+.wms-thumb:hover .wms-thumb__icon .wms-ico,
+.wms-thumb:focus-visible .wms-thumb__icon .wms-ico {
+  transform: scale(1.12);
+}
+.wms-thumb:hover .wms-thumb__view,
+.wms-thumb:focus-visible .wms-thumb__view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.wms-thumb:active {
+  transform: translateY(-1px) scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wms-thumb,
+  .wms-thumb__media img,
+  .wms-thumb__icon .wms-ico,
+  .wms-thumb__view {
+    transition: none;
+  }
+  .wms-thumb:hover,
+  .wms-thumb:focus-visible,
+  .wms-thumb:hover .wms-thumb__media img,
+  .wms-thumb:hover .wms-thumb__icon .wms-ico {
+    transform: none;
+  }
+}
+.wms-thumb:hover .wms-thumb__name,
+.wms-thumb:focus-visible .wms-thumb__name {
+  color: var(--color-accent);
+}
+.wms-thumb:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 2px;
+}
+.wms-thumbs__nav {
+  position: absolute;
+  top: calc(50% - 1.5rem);
+  z-index: 1;
+  display: grid;
+  height: 2rem;
+  width: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-neu-sm);
+  transition: opacity 150ms, border-color 150ms, color 150ms;
+}
+.wms-thumbs__nav--prev {
+  left: -0.6rem;
+}
+.wms-thumbs__nav--next {
+  right: -0.6rem;
+}
+.wms-thumbs__nav:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.wms-thumbs__nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wms-thumb {
+    transition: none;
+  }
+  .wms-thumb:hover,
+  .wms-thumb:focus-visible {
+    transform: none;
+  }
+}
+/* Details are open by default; the chevron button folds them (1fr → 0fr row). */
 .wms-disc__more {
   display: grid;
   grid-template-rows: 0fr;
@@ -2994,46 +3091,119 @@ html.dark .wms-disc__art {
   min-height: 0;
   overflow: hidden;
 }
-.wms-disc:hover .wms-disc__more,
-.wms-disc:focus-within .wms-disc__more {
+.wms-disc[data-open="true"] .wms-disc__more {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-@media (hover: none) {
-  .wms-disc__more {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .wms-disc__more {
+  .wms-disc__more,
+  .wms-disc__toggle svg,
+  .wms-stack__all svg {
     transition: none;
   }
 }
-.wms-disc__panel {
+/* Round chevron that turns to point up when the row is open. */
+.wms-disc__toggle {
+  display: grid;
+  height: 2.25rem;
+  width: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  transition: border-color 180ms, color 180ms, background-color 180ms, transform 180ms;
+}
+.wms-disc__toggle svg {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wms-disc__toggle[aria-expanded="true"] {
+  border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-hairline));
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+}
+.wms-disc__toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.wms-disc__toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.wms-disc__toggle:active {
+  transform: scale(0.92);
+}
+.wms-disc__toggle:focus-visible,
+.wms-stack__all:focus-visible {
+  outline: 2px solid var(--palette-accent);
+  outline-offset: 2px;
+}
+.wms-stack__lead {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
+}
+.wms-stack__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: border-color 180ms, color 180ms;
+}
+.wms-stack__all:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.wms-stack__all svg {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wms-stack__all svg.is-open {
+  transform: rotate(180deg);
+}
+.wms-disc__panel {
+  display: grid;
+  gap: 1rem;
   margin: 0 1rem;
   border-top: 1px solid var(--color-hairline);
-  padding: 0.9rem 0 1rem;
+  padding: 1rem 0 1.1rem;
 }
 @media (min-width: 640px) {
   .wms-disc__panel {
     margin-left: calc(0.75rem + 4.5rem + 0.9rem + 2rem + 0.9rem);
   }
 }
+.wms-disc__about {
+  display: grid;
+  gap: 0.6rem;
+}
+.wms-disc__about .wms-uses {
+  margin-top: 0;
+}
+.wms-disc__foot {
+  display: flex;
+  justify-content: flex-end;
+}
+@media (max-width: 639.98px) {
+  .wms-disc__foot .wms-cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
 .wms-disc__onsite {
   display: flex;
-  flex: 1 1 22rem;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.6rem;
+  flex-direction: column;
+  gap: 0.25rem;
   border-left: 2px solid var(--color-accent);
   padding: 0.15rem 0 0.15rem 0.75rem;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
   color: var(--color-text);
 }
 .wms-disc__onsite strong {
@@ -3169,4 +3339,18 @@ html.dark .wms-disc__art {
 }
 .sensors-back a:hover {
   color: var(--color-accent);
+}
+
+/* Quote form: inline validation (lib/validators/quote.ts). */
+.catalog-drawer__field-error {
+  color: var(--color-accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.catalog-drawer input[aria-invalid="true"],
+.catalog-drawer textarea[aria-invalid="true"] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 45%, transparent);
 }

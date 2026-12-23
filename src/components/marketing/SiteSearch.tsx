@@ -15,6 +15,7 @@ import {
   Package,
   Scale,
   Search,
+  Wind,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -34,16 +35,27 @@ const JUMP_TO: { href: string; title: string; description: string; icon: ReactNo
   {
     href: "/products/software",
     title: "Software",
-    description: "SUN-SCADA, EMS, CMS, BESS",
+    description: "SUN-SCADA, SUN-CMS, SUN-EMS, mobile app",
     icon: <LayoutDashboard size={18} />,
   },
   {
-    href: "/products/partner-devices",
-    title: "Partner devices",
-    description: "PV Analyzer, Sky Forecast",
+    href: "/products/heysense",
+    title: "Heysense sensors",
+    description: "Heyday's in-house wind, rain, temperature and soiling sensors",
+    icon: <Wind size={18} />,
+  },
+  {
+    href: "/products/field-instruments",
+    title: "PV analyzer & sky imager",
+    description: "PV Analyzer, Solar Forecasting",
     icon: <Boxes size={18} />,
   },
-  { href: "/downloads", title: "Downloads", description: "Datasheets and brochures", icon: <FileText size={18} /> },
+  {
+    href: "/knowledge",
+    title: "Knowledge articles",
+    description: "IEC 61724-1, performance ratio, soiling, Modbus",
+    icon: <FileText size={18} />,
+  },
   { href: "/contact", title: "Talk to sales", description: "Quotes, demos, site advice", icon: <Mail size={18} /> },
 ];
 

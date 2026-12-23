@@ -6,6 +6,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return metadataForPageSlug("industries", {
     title: "Industries",
     description: "Heyday Ventures industries — coming soon.",
+    path: "/industries",
+    noindex: true,
   });
 }
 

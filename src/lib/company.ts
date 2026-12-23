@@ -6,18 +6,17 @@ export const COMPANY = {
   name: "Heyday Ventures",
   legalName: "Heyday Ventures",
   address: {
-    /** As printed on the site. */
-    display: "33rd Floor, Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh - 201301 | India",
+    /** As printed on the site (footer, Contact, Privacy), linked to `mapsUrl`. */
+    display: "31/25 - 31/30 | 33rd Floor, Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh - 201301 | India",
     short: "Gold Tower, Wave One, Noida",
-    street: "33rd Floor, Gold Tower, Wave One",
+    street: "31/25 - 31/30, 33rd Floor, Gold Tower, Wave One",
     locality: "Noida",
     region: "Uttar Pradesh",
     postalCode: "201301",
     country: "IN",
   },
-  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    "Gold Tower, Wave One, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301, India",
-  )}`,
+  /** Google Maps pin for the head office (shared by the owner). */
+  mapsUrl: "https://maps.app.goo.gl/JTwEnmAoNeifWAhz6",
   email: "support@heydayventures.co.in",
   tollFree: { display: "1800 890 8577", tel: "tel:18008908577", e164: "+91-1800-890-8577" },
   social: {

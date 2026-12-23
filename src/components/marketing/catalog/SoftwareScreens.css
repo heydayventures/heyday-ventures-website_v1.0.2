@@ -323,6 +323,7 @@ html.dark .swscreens__frame--desktop {
   .swscreens__phones {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2.5rem;
+    overflow: visible;
   }
 }
 

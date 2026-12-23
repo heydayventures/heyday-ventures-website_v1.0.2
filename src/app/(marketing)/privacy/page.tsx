@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { LegalDoc } from "@/components/marketing/LegalDoc";
+import { COMPANY } from "@/lib/company";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
   description:
     "How Heyday Ventures collects, uses, and protects personal information on our website and services.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (
     <LegalDoc
       title="Privacy Policy"
       description="How we handle personal information when you use Heyday Ventures websites and related services."
-      updated="13 March 2026"
       sections={[
         {
           heading: "Who we are",
@@ -22,8 +24,16 @@ export default function PrivacyPage() {
                 Heyday Ventures (“we”, “us”) provides solar operations
                 technology including weather sensing, datalogging, analytics,
                 forecasting, and related software. Our corporate headquarters
-                is at 31/25 - 31/30 | 33rd Floor, Gold Tower, Wave One, Noida,
-                Gautam Buddha Nagar, Uttar Pradesh - 201301 | India.
+                is at{" "}
+                <a
+                  href={COMPANY.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-accent hover:brightness-110"
+                >
+                  {COMPANY.address.display}
+                </a>
+                .
               </p>
             </>
           ),
@@ -40,7 +50,16 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   Technical data such as browser type, device, approximate
-                  location derived from IP, and pages visited
+                  location derived from IP, and pages visited. Usage
+                  statistics come from Google Analytics only if you accept
+                  analytics cookies; Google Analytics 4 does not store IP
+                  addresses
+                </li>
+                <li>
+                  Your IP address and the time of each form submission, kept
+                  briefly in memory to block automated spam. When you use a
+                  form, Google reCAPTCHA also checks that you are not a bot;
+                  Google&rsquo;s Privacy Policy and Terms apply to that check
                 </li>
                 <li>
                   Cookie and similar technology data as described in our Cookie
@@ -74,8 +93,9 @@ export default function PrivacyPage() {
           body: (
             <p>
               We may share information with trusted service providers who help
-              us host the site, process forms, or secure systems — only as
-              needed to perform those services. We may also disclose information
+              us host the site, deliver form submissions to our team by email,
+              measure site usage (Google Analytics, with your consent) or
+              secure systems — only as needed to perform those services. We may also disclose information
               if required by law or to protect rights, safety, and security.
             </p>
           ),
@@ -112,10 +132,9 @@ export default function PrivacyPage() {
           heading: "Updates",
           body: (
             <p>
-              We may update this policy from time to time. The “Last updated”
-              date at the top of this page will change when we do. Continued use
-              of the site after updates means you acknowledge the revised
-              policy.
+              We may update this policy from time to time and will publish the
+              revised version on this page. Continued use of the site after
+              updates means you acknowledge the revised policy.
             </p>
           ),
         },

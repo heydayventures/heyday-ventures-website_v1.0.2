@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ComingSoonPage } from "@/components/marketing/ComingSoonPage";
 import { INDUSTRIES, getIndustry } from "@/lib/site-nav";
@@ -15,10 +16,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const industry = getIndustry(slug);
   if (!industry) return { title: "Industry" };
-  return {
+  return buildMetadata({
     title: industry.label,
     description: `${industry.label} — coming soon from Heyday Ventures.`,
-  };
+    path: `/industries/${slug}`,
+    noindex: true,
+  });
 }
 
 export default async function IndustryDetailPage({

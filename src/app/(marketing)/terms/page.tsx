@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { LegalDoc } from "@/components/marketing/LegalDoc";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Terms of Service",
   description:
     "Terms governing use of the Heyday Ventures website and related online materials.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
     <LegalDoc
       title="Terms of Service"
       description="The conditions that apply when you browse or use the Heyday Ventures website."
-      updated="13 March 2026"
       sections={[
         {
           heading: "Agreement",

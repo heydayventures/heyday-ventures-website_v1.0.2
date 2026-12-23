@@ -16,12 +16,12 @@ import "@/components/marketing/CompanyPages.css";
 import "@/components/marketing/CareersPage.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const meta = await metadataForPageSlug("careers", {
+  return metadataForPageSlug("careers", {
     title: "Careers",
     description:
-      "Engineering roles at Heyday Ventures in Noida: SCADA software, embedded systems, PV performance analytics and commissioning.",
+      "Engineering jobs at Heyday Ventures in Noida: SCADA software, embedded systems, PV performance analytics and solar power plant commissioning.",
+    path: "/careers",
   });
-  return { ...meta, alternates: { canonical: "/careers" } };
 }
 
 const DISCIPLINE_ICON = {

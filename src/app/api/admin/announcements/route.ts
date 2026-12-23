@@ -8,7 +8,16 @@ const UpsertSchema = z.object({
   id: z.string().optional(),
   title: z.string().trim().min(1).max(255),
   body: z.string().trim().min(1).max(20000),
-  href: z.string().trim().max(2048).nullable().optional(),
+  // Only a path on this site or an http(s) link: never javascript: or data: URLs.
+  href: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((value) => value === "" || /^\/(?!\/)/.test(value) || /^https?:\/\//i.test(value), {
+      message: "Link must start with / or https://",
+    })
+    .nullable()
+    .optional(),
   isActive: z.boolean().optional(),
 });
 

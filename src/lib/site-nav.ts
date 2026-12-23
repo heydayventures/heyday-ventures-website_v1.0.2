@@ -1,3 +1,6 @@
+import { visibleLinks } from "@/lib/product-visibility";
+import { solutionItemHref } from "@/lib/solution-items";
+
 /**
  * Information architecture for the header's full-page menus and the
  * Solutions / Industries routes they link to.
@@ -28,15 +31,15 @@ export type ProductMenuSection = {
   groups: ProductMenuGroup[];
 };
 
-export const PRODUCT_MENU: readonly ProductMenuSection[] = [
+const ALL_PRODUCT_MENU: readonly ProductMenuSection[] = [
   {
     id: "catalog",
     eyebrow: "Product line",
     groups: [
       {
-        id: "plant-control",
-        title: "Plant control & edge",
-        href: "/products/sun-scada",
+        id: "field-edge",
+        title: "Field sensing & edge",
+        href: "/products/weather-monitoring-station",
         items: [
           {
             id: "wms",
@@ -45,15 +48,28 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
             href: "/products/weather-monitoring-station",
           },
           {
+            id: "heysense",
+            label: "Heysense sensors",
+            hint: "Heyday's in-house wind, rain, temperature & soiling sensors",
+            href: "/products/heysense",
+          },
+          {
             id: "dataloggers",
             label: "Dataloggers",
             hint: "Multi-protocol acquisition · local buffering",
             href: "/products/dataloggers",
           },
+        ],
+      },
+      {
+        id: "plant-software",
+        title: "Plant & fleet software",
+        href: "/products/software",
+        items: [
           {
             id: "sun-scada",
             label: "SUN-SCADA",
-            hint: "Supervisory control for solar plants",
+            hint: "Supervisory control for solar power plants",
             href: "/products/sun-scada",
             tag: "On-prem / cloud",
             specs: ["Modbus TCP/IP", "IEC 61850", "OPC UA", "1s Polling"],
@@ -65,13 +81,6 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
             href: "/products/cms",
             tag: "Fleet",
           },
-        ],
-      },
-      {
-        id: "energy-storage",
-        title: "Energy & storage",
-        href: "/products/ems",
-        items: [
           {
             id: "ems",
             label: "Energy Management System",
@@ -79,6 +88,7 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
             href: "/products/ems",
           },
           {
+            // Hidden for now (product-visibility.ts); kept so it returns with one change.
             id: "bess",
             label: "BESS",
             hint: "Battery monitoring & control",
@@ -95,15 +105,15 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
           {
             id: "pv-analyzer",
             label: "PV Analyzer",
-            hint: "String & inverter baselines · loss diagnostics",
+            hint: "I-V curve tracing · modules & strings",
             href: "/products/pv-analyzer",
           },
           {
             id: "sky-forecast",
-            label: "Sky Forecast",
-            hint: "Day-ahead & intraday solar forecasts",
+            label: "Solar Forecasting",
+            hint: "All-sky imager · cloud monitoring & forecasts",
             href: "/products/sky-forecast",
-            specs: ["15-min Intraday", "Irradiance Nowcasting", "DSM Deviation"],
+            specs: ["180° sky view", "Day & night", "Intra-hour forecasts"],
           },
           {
             id: "mobile-apps",
@@ -118,14 +128,11 @@ export const PRODUCT_MENU: readonly ProductMenuSection[] = [
 ];
 
 /** Left-rail pitch for the company mega menu (and About page footer line). */
-export const COMPANY_STATEMENT =
-  "Heyday Ventures builds technology that helps energy operators monitor, analyse and forecast with confidence — so your success is powered by systems you can trust.";
-
 /**
  * Company mega menu — same LinkGridPane layout as Solutions / Products
  * (eyebrow → group title with icon → leaf rows with hint).
  */
-export const COMPANY_MENU: readonly ProductMenuSection[] = [
+const ALL_COMPANY_MENU: readonly ProductMenuSection[] = [
   {
     id: "explore",
     eyebrow: "Explore",
@@ -148,6 +155,12 @@ export const COMPANY_MENU: readonly ProductMenuSection[] = [
             href: "/careers",
           },
           {
+            id: "exhibitions",
+            label: "Exhibitions",
+            hint: "Meet us at WFES Abu Dhabi and Solar & Storage Live Thailand",
+            href: "/exhibitions",
+          },
+          {
             id: "contact",
             label: "Contact us",
             hint: "Reach the team in Noida",
@@ -163,19 +176,19 @@ export const COMPANY_MENU: readonly ProductMenuSection[] = [
           {
             id: "news",
             label: "News",
-            hint: "Product launches and company updates",
+            hint: "Product launches, company and PM-KUSUM updates",
             href: "/news",
           },
           {
             id: "knowledge",
             label: "Knowledge articles",
-            hint: "Guides for plant ops, sensing and SCADA",
+            hint: "IEC 61724-1, performance ratio, soiling and Modbus guides",
             href: "/knowledge",
           },
           {
             id: "blogs",
             label: "Blogs",
-            hint: "Perspectives from the field and product teams",
+            hint: "Field perspectives from our engineers",
             href: "/blogs",
           },
           {
@@ -213,24 +226,24 @@ export const SOLUTIONS: readonly Solution[] = [
     description:
       "SCADA, plant control, monitoring, analytics, maintenance and storage management working as one system for utility and hybrid plants.",
     items: [
-      { id: "scada", label: "SCADA", body: "Real-time supervisory control, alarms and historian for solar plants." },
-      { id: "ppc", label: "PPC", body: "Power plant controller for grid-code compliant active and reactive power control.", tag: "Grid-code", specs: ["Active/Reactive Power", "IEEE 1547", "CEA Grid Code"] },
+      { id: "scada", label: "SCADA", body: "Real-time supervisory control, alarms and historian for solar power plants." },
+      { id: "ppc", label: "PPC", body: "Power plant controller for grid-code compliant active and reactive power control.", tag: "Grid-code", specs: ["Active/Reactive Power", "Ramp-rate control", "CEA Grid Code"] },
       { id: "cms", label: "CMS", body: "Central monitoring across sites with fleet-level KPIs and escalation.", tag: "Fleet" },
       { id: "advance-analytics", label: "Advanced Analytics", body: "Loss attribution, baselines and performance diagnostics." },
       { id: "ams-cmms", label: "AMS/CMMS", body: "Asset and maintenance management — work orders, spares and SLAs." },
-      { id: "ems-bess", label: "EMS-BESS", body: "Energy management and battery dispatch for hybrid sites." },
+      { id: "ems-bess", label: "EMS", body: "Energy management and storage dispatch for hybrid sites." },
     ],
   },
   {
     slug: "pm-kusum",
-    label: "PM KUSUM",
+    label: "PM-KUSUM",
     summary: "Monitoring for decentralised solar under PM-KUSUM.",
     description:
-      "Remote monitoring, metering and reporting for feeder-level and farm-level solar plants and solar pumps under the PM-KUSUM scheme.",
+      "Remote monitoring, metering and reporting for feeder-level and farm-level solar power plants and solar pumps under the PM-KUSUM scheme.",
     items: [
-      { id: "component-a", label: "Grid-connected plants", body: "Decentralised grid-connected plants up to 2 MW.", tag: "≤ 2 MW grid" },
-      { id: "component-b", label: "Standalone solar pumps", body: "Standalone solar agricultural pumps with RMS.", tag: "Off-grid pumps" },
-      { id: "component-c", label: "Feeder solarisation", body: "Solarisation of grid-connected pumps and feeders.", tag: "Feeder solar" },
+      { id: "component-a", label: "Component A: grid-connected plants", body: "Decentralised grid-connected solar power plants on farmers' land.", tag: "Grid" },
+      { id: "component-b", label: "Component B: standalone solar pumps", body: "Standalone solar agricultural pumps with remote monitoring.", tag: "Off-grid" },
+      { id: "component-c", label: "Component C: pump and feeder solarisation", body: "Solarisation of grid-connected pumps and agricultural feeders (C-FLS).", tag: "Feeder" },
     ],
   },
   {
@@ -287,13 +300,9 @@ export function getSolution(slug: string) {
   return SOLUTIONS.find((s) => s.slug === slug);
 }
 
-const MEGA_SOLUTION_SLUGS = [
-  "unified-renewable-solution",
-  "pm-kusum",
-  "industrial-iot",
-] as const;
+type MegaSolutionSlug = "unified-renewable-solution" | "pm-kusum" | "industrial-iot";
 
-function solutionMenuGroup(slug: (typeof MEGA_SOLUTION_SLUGS)[number]): ProductMenuGroup {
+function solutionMenuGroup(slug: MegaSolutionSlug): ProductMenuGroup {
   const solution = getSolution(slug);
   if (!solution) {
     throw new Error(`Unknown solution slug: ${slug}`);
@@ -306,7 +315,7 @@ function solutionMenuGroup(slug: (typeof MEGA_SOLUTION_SLUGS)[number]): ProductM
       id: item.id,
       label: item.label,
       hint: item.body,
-      href: `/solutions/${solution.slug}#${item.id}`,
+      href: solutionItemHref(solution.slug, item.id),
       tag: item.tag,
       specs: item.specs,
     })),
@@ -341,7 +350,7 @@ export type Industry = {
 const unsplash = (id: string) =>
   `https://images.unsplash.com/${id}?q=70&w=900&auto=format&fit=crop`;
 
-export const INDUSTRIES: readonly Industry[] = [
+const ALL_INDUSTRIES: readonly Industry[] = [
   {
     slug: "solar",
     label: "Solar",
@@ -403,7 +412,7 @@ export const INDUSTRIES: readonly Industry[] = [
     image: unsplash("photo-1504608524841-42fe6f032b4b"),
     products: [
       { label: "Weather Sensors", href: "/products/weather-monitoring-station" },
-      { label: "Sky Forecast", href: "/products/sky-forecast" },
+      { label: "Solar Forecasting", href: "/products/sky-forecast" },
       { label: "Dataloggers", href: "/products/dataloggers" },
     ],
   },
@@ -425,3 +434,21 @@ export const INDUSTRIES: readonly Industry[] = [
 export function getIndustry(slug: string) {
   return INDUSTRIES.find((i) => i.slug === slug);
 }
+
+/** Product menu without hidden products (product-visibility.ts). */
+export const PRODUCT_MENU: readonly ProductMenuSection[] = ALL_PRODUCT_MENU.map((section) => ({
+  ...section,
+  groups: section.groups.map((group) => ({ ...group, items: visibleLinks(group.items) })),
+}));
+
+/** Industries with links to hidden products removed. */
+/** Company menu without hidden pages (the Resource library is hidden for now). */
+export const COMPANY_MENU: readonly ProductMenuSection[] = ALL_COMPANY_MENU.map((section) => ({
+  ...section,
+  groups: section.groups.map((group) => ({ ...group, items: visibleLinks(group.items) })),
+}));
+
+export const INDUSTRIES: readonly Industry[] = ALL_INDUSTRIES.map((industry) => ({
+  ...industry,
+  products: visibleLinks(industry.products),
+}));

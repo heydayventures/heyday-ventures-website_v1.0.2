@@ -13,15 +13,15 @@ const QUESTIONS = [
 
 const MODELS: Record<string, { name: string; why: string }> = {
   "hs-dl-370-pro-analog": {
-    name: "HS-DL 370 Pro with Analog",
-    why: "It adds analog input channels to the 370 Pro's isolated RS-485, uplink and store-and-forward.",
+    name: "HS-DL Pro with Analog",
+    why: "It adds analog input channels to the HS-DL Pro's isolated RS-485, uplink and store-and-forward.",
   },
   "hs-dl-370-pro": {
-    name: "HS-DL 370 Pro",
+    name: "HS-DL Pro",
     why: "Four isolated RS-485 ports, Ethernet or 4G uplink and local store-and-forward.",
   },
   "hs-dl-330": {
-    name: "HS-DL 330 4X RS485",
+    name: "HS-DL 4X RS485",
     why: "Four RS-485 channels for a simple Modbus sensor set. Confirm its uplink with our team.",
   },
 };

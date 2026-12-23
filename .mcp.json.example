@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "prisma-local": {
+      "command": "npx",
+      "args": ["prisma", "mcp"]
+    }
+  }
+}

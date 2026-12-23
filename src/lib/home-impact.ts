@@ -1,6 +1,7 @@
 /**
  * Home-page trust content (stats, clients, certifications, resources).
- * Placeholder figures/files — replace with CMS or verified data before launch.
+ * Installed capacity is 45 GW+ (owner, 22 Dec 2026; `references/company.md`).
+ * Other figures stay until they are replaced with verified data.
  */
 
 export type ImpactStat = {
@@ -24,11 +25,11 @@ export const HOME_IMPACT_STATS: readonly ImpactStat[] = [
   },
   {
     id: "capacity",
-    label: "Monitored capacity",
-    target: 12,
+    label: "Installed capacity",
+    target: 45,
     decimals: 0,
     unit: "GW+",
-    hint: "Generation under live monitoring",
+    hint: "Solar capacity equipped with our systems",
   },
   {
     id: "deployed",
@@ -123,87 +124,3 @@ export const HOME_CERTIFICATIONS: readonly {
   },
 ];
 
-export type ResourceKind = "PDF" | "XLSX" | "ZIP" | "DOC";
-
-export type ResourceCategory = "Datasheets" | "Brochures" | "Reports" | "Guides";
-
-export const RESOURCE_CATEGORIES: readonly ResourceCategory[] = [
-  "Datasheets",
-  "Brochures",
-  "Reports",
-  "Guides",
-];
-
-export type HomeResource = {
-  id: string;
-  title: string;
-  blurb: string;
-  kind: ResourceKind;
-  category: ResourceCategory;
-  product: string;
-  size: string;
-  href: string;
-};
-
-export const HOME_RESOURCES: readonly HomeResource[] = [
-  {
-    id: "sun-scada-ds",
-    title: "SUN-SCADA datasheet",
-    blurb: "Architecture, protocols, and plant fit.",
-    kind: "PDF",
-    category: "Datasheets",
-    product: "SUN-SCADA",
-    size: "2.4 MB",
-    href: "/downloads",
-  },
-  {
-    id: "weather-ds",
-    title: "Weather station datasheet",
-    blurb: "Sensors, mounting, and calibration notes.",
-    kind: "PDF",
-    category: "Datasheets",
-    product: "Weather Sensors",
-    size: "3.1 MB",
-    href: "/downloads",
-  },
-  {
-    id: "sky-forecast",
-    title: "Sky Forecast overview",
-    blurb: "Horizon forecasts for dispatch teams.",
-    kind: "PDF",
-    category: "Brochures",
-    product: "Sky Forecast",
-    size: "1.8 MB",
-    href: "/downloads",
-  },
-  {
-    id: "pv-analyzer",
-    title: "PV Analyzer sample report",
-    blurb: "Example diagnostics export for review.",
-    kind: "XLSX",
-    category: "Reports",
-    product: "PV Analyzer",
-    size: "640 KB",
-    href: "/downloads",
-  },
-  {
-    id: "ems-pack",
-    title: "EMS + BESS reference pack",
-    blurb: "Hybrid control reference materials.",
-    kind: "ZIP",
-    category: "Guides",
-    product: "EMS · BESS",
-    size: "12 MB",
-    href: "/downloads",
-  },
-  {
-    id: "integration-guide",
-    title: "Integration checklist",
-    blurb: "Commissioning steps for EPCs & OEMs.",
-    kind: "DOC",
-    category: "Guides",
-    product: "All platforms",
-    size: "220 KB",
-    href: "/downloads",
-  },
-];

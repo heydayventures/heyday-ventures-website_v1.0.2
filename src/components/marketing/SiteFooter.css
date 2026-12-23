@@ -104,7 +104,8 @@
   list-style: none;
 }
 
-.site-footer__legal-links a {
+.site-footer__legal-links a,
+.site-footer__legal-button {
   display: block;
   padding: 0.35rem 0.65rem;
   border-radius: 999px;
@@ -119,12 +120,15 @@
 }
 
 .site-footer__legal-links a:hover,
-.site-footer__legal-links a:focus-visible {
+.site-footer__legal-links a:focus-visible,
+.site-footer__legal-button:hover,
+.site-footer__legal-button:focus-visible {
   color: #fff;
   background: color-mix(in oklab, white 4%, transparent);
 }
 
-.site-footer__legal-links a:focus-visible {
+.site-footer__legal-links a:focus-visible,
+.site-footer__legal-button:focus-visible {
   outline: 2px solid var(--palette-accent);
   outline-offset: 2px;
 }

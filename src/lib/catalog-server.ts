@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { staticCatalog, type CatalogProduct } from "@/lib/catalog";
+import { isHiddenProduct } from "@/lib/product-visibility";
 
 function asRecord(value: unknown): Record<string, string> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -39,7 +40,7 @@ export async function getCatalog() {
         summary: category.summary,
         archetype: category.archetype,
         sortOrder: category.sortOrder,
-        products: category.products.map((item) => ({
+        products: category.products.filter((item) => !isHiddenProduct(item.slug)).map((item) => ({
           slug: item.slug,
           categorySlug: category.slug,
           name: item.name,

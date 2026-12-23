@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { ScrollRow } from "@/components/ScrollRow";
 import { CategoryHeader } from "@/components/marketing/catalog/CategoryGrid";
 import { SensorCards } from "@/components/marketing/catalog/SensorCards";
 import { SensorMatrix } from "@/components/marketing/catalog/SensorMatrix";
@@ -9,6 +11,11 @@ import { WMS_MEASUREMENTS, wmsMeasurement } from "@/lib/wms-measurements";
 import "@/components/marketing/catalog/Catalog.css";
 import "@/components/marketing/catalog/pdp/pdp.css";
 
+/** "Cloud cover sensor" -> "Cloud cover sensors", "Rain gauge" -> "Rain gauge sensors" (no "sensor sensors"). */
+function sensorsLabel(name: string) {
+  return / sensor$/i.test(name) ? `${name}s` : `${name} sensors`;
+}
+
 type Search = { type?: string; compare?: string };
 
 const STATION = "/products/weather-monitoring-station";
@@ -16,11 +23,11 @@ const STATION = "/products/weather-monitoring-station";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
   const { type } = await searchParams;
   const active = wmsMeasurement(type) ?? WMS_MEASUREMENTS[0];
-  return {
-    title: `${active.name} sensors`,
-    description: active.measures,
-    alternates: { canonical: sensorDisciplineHref(active.id) },
-  };
+  return buildMetadata({
+    title: `${sensorsLabel(active.name)} for solar power plants`,
+    description: `${active.measures} Used for ${active.uses.join(", ").toLowerCase()}. Compare models and request a quote from Heyday Ventures.`,
+    path: sensorDisciplineHref(active.id),
+  });
 }
 
 /** Sensor cards for one weather-station measurement (?type=pyranometer, …). */
@@ -44,7 +51,7 @@ export default async function SensorsPage({ searchParams }: { searchParams: Prom
           { label: "Weather station", href: STATION },
           { label: active.name, href: sensorDisciplineHref(active.id) },
         ]}
-        kicker="Weather station sensors"
+        kicker="Sensors we supply"
         title={active.name}
         summary={active.measures}
       >
@@ -62,9 +69,9 @@ export default async function SensorsPage({ searchParams }: { searchParams: Prom
         </p>
       </CategoryHeader>
 
-      <nav className="site-shell sensors-tabs" aria-label="Measurements">
+      <div className="site-shell">
+      <ScrollRow as="nav" className="sensors-tabs" aria-label="Measurements">
         {WMS_MEASUREMENTS.map((item) => {
-          const count = all.filter((product) => product.subDiscipline === item.id).length;
           const current = item.id === active.id;
           return (
             <Link
@@ -74,13 +81,13 @@ export default async function SensorsPage({ searchParams }: { searchParams: Prom
               aria-current={current ? "page" : undefined}
             >
               {item.label}
-              <span>{count}</span>
             </Link>
           );
         })}
-      </nav>
+      </ScrollRow>
+      </div>
 
-      <section className="site-shell pb-16" aria-label={`${active.name} sensors`}>
+      <section className="site-shell pb-16" aria-label={sensorsLabel(active.name)}>
         {products.length === 0 ? (
           <div className="catalog-empty-state">
             <p className="catalog-empty-state__title">{active.name} sensors are on their way</p>

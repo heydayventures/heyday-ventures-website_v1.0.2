@@ -9,6 +9,10 @@ const GROUP_OF: Record<string, string> = {
   "Measurement range": "Measurement",
   Accuracy: "Measurement",
   Measurement: "Measurement",
+  Architecture: "General",
+  Role: "General",
+  Certification: "General",
+  Carry: "Other",
   Horizon: "Measurement",
   "Output interface": "Output",
   "RS-485": "Interfaces",
@@ -16,7 +20,7 @@ const GROUP_OF: Record<string, string> = {
   Uplink: "Interfaces",
   Buffer: "Interfaces",
   "Heating / ventilation": "Environment",
-  // Partner devices
+  // Field instruments (PV analyzer, sky imager)
   "Maximum voltage": "Measurement",
   "Maximum current": "Measurement",
   "Measurement time": "Measurement",
@@ -110,19 +114,4 @@ export function keySpecs(product: CatalogProduct): SpecRow[] {
   const protocols = protocolsOf(product);
   if (protocols.length > 0) out.splice(Math.min(2, out.length), 0, { label: "Protocol", value: protocols[0] });
   return out.slice(0, 3);
-}
-
-/**
- * Tab-separated text for "Copy specs": two clean columns when pasted into
- * Excel, Word or a tender email, headed by the model.
- */
-export function specsAsTsv(product: CatalogProduct, groups: SpecGroup[]) {
-  const lines = [`Model\t${product.name}`];
-  for (const group of groups) {
-    for (const row of group.rows) {
-      if (row.label === "Model / SKU" && row.value === product.name) continue;
-      lines.push(`${row.label}\t${row.value}`);
-    }
-  }
-  return lines.join("\n");
 }
