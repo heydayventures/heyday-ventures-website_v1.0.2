@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { articleHref, articlesOf } from "@/lib/articles";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X, type LucideIcon } from "lucide-react";
 import {
@@ -255,20 +255,41 @@ export function HeaderMegaOverlay({
   }
   if (!menu) prevMenu.current = null;
 
-  useEffect(() => {
-    const links: HTMLLinkElement[] = [];
+  // Warm the industry photos for the mega menu, but never during page load:
+  // after the page is idle (or as soon as a menu opens), so they don't compete
+  // with the hero and first paint.
+  const warmed = useRef(false);
+  const warmIndustryImages = useCallback(() => {
+    if (warmed.current) return;
+    warmed.current = true;
     for (const industry of INDUSTRIES) {
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.href = industry.image;
-      document.head.appendChild(link);
-      links.push(link);
+      const img = new Image();
+      img.decoding = "async";
+      img.src = industry.image;
     }
-    return () => {
-      for (const link of links) link.remove();
-    };
   }, []);
+
+  useEffect(() => {
+    if (menu) warmIndustryImages();
+  }, [menu, warmIndustryImages]);
+
+  useEffect(() => {
+    let timer = 0;
+    let idle = 0;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        if ("requestIdleCallback" in window) idle = window.requestIdleCallback(warmIndustryImages, { timeout: 4000 });
+        else warmIndustryImages();
+      }, 4000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      window.clearTimeout(timer);
+      if (idle && "cancelIdleCallback" in window) window.cancelIdleCallback(idle);
+    };
+  }, [warmIndustryImages]);
 
   useEffect(() => {
     setActiveLeaf(null);

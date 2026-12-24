@@ -266,3 +266,43 @@
     transition: none;
   }
 }
+
+/* Still-image fallback when WebGL is unavailable (MorphSlider FallbackEngine). */
+.morph-slider-fallback {
+  position: absolute;
+  inset: 0;
+}
+
+.morph-slider-fallback img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.morph-slider-fallback img.is-active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-slider-fallback img {
+    transition: none;
+  }
+}
+
+/* First slide's poster, server-rendered under the canvas (LCP + no-WebGL safety). */
+.morph-slider-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.morph-slider-canvas {
+  transition: opacity 400ms ease;
+}

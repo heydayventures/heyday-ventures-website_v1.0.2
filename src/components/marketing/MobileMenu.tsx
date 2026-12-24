@@ -5,7 +5,13 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Home, Mail, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COMPANY_MENU, PRODUCT_MENU, SOLUTION_MENU, type ProductMenuSection } from "@/lib/site-nav";
+import {
+  COMPANY_MENU,
+  PRODUCT_MENU,
+  SOLUTION_MENU,
+  isCompanyPath,
+  type ProductMenuSection,
+} from "@/lib/site-nav";
 import {
   COMPANY_GROUP_ICONS,
   COMPANY_ITEM_ICONS,
@@ -32,7 +38,7 @@ const TABS: readonly {
 
 function tabFor(pathname: string): TabId {
   if (pathname.startsWith("/solutions")) return "solutions";
-  if (/^\/(about|careers|contact|news|knowledge|blogs|downloads)/.test(pathname)) return "company";
+  if (isCompanyPath(pathname)) return "company";
   return "products";
 }
 
@@ -118,9 +124,9 @@ export function MobileMenu({ pathname, onNavigate }: { pathname: string; onNavig
                       <motion.div
                         key={group.id}
                         className="mm-group"
-                        initial={reduce ? false : { opacity: 0, y: 10 }}
+                        initial={reduce ? false : { opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.28, delay: reduce ? 0 : 0.05 + index * 0.05 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: reduce ? 0 : 0.08 + index * 0.06 }}
                       >
                         <Link href={group.href} onClick={onNavigate} className="mm-group__title">
                           <span className="hm-icon neu-chrome" aria-hidden>

@@ -448,6 +448,19 @@ export const COMPANY_MENU: readonly ProductMenuSection[] = ALL_COMPANY_MENU.map(
   groups: section.groups.map((group) => ({ ...group, items: visibleLinks(group.items) })),
 }));
 
+const COMPANY_PATHS = [
+  ...new Set(
+    ALL_COMPANY_MENU.flatMap((section) =>
+      section.groups.flatMap((group) => [group.href, ...group.items.map((item) => item.href)]),
+    ).map((href) => href.split("#")[0]),
+  ),
+];
+
+/** True on any page listed in the Company menu, and on pages under it. */
+export function isCompanyPath(pathname: string) {
+  return COMPANY_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
 export const INDUSTRIES: readonly Industry[] = ALL_INDUSTRIES.map((industry) => ({
   ...industry,
   products: visibleLinks(industry.products),

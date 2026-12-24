@@ -2,10 +2,13 @@
   "name": "heyday-ventures-website",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
-    "start": "next start",
+    "build": "prisma generate && next build",
+    "start": "node scripts/start.mjs",
     "lint": "eslint --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",

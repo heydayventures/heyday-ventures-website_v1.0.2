@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bai_Jamjuree, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { getSiteUrl } from "@/lib/site";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
@@ -7,26 +7,38 @@ import "./globals.css";
 const siteUrl = getSiteUrl();
 
 /**
- * Self-hosted at build time by next/font: the files are served from this
- * site, so visitors' browsers never contact Google (GDPR, D-047).
+ * Fonts ship with the site (src/app/fonts, SIL OFL; files from Fontsource,
+ * latin subset). Visitors' browsers never contact Google (GDPR, D-047), and the
+ * build needs no network access, so it can't stall on a font download.
  */
-const fontDisplay = Bai_Jamjuree({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const fontDisplay = localFont({
+  src: [
+    { path: "./fonts/bai-jamjuree-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/bai-jamjuree-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-bai-jamjuree",
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
-const fontBody = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const fontBody = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-ibm-plex-sans",
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
-const fontMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const fontMono = localFont({
+  src: [
+    { path: "./fonts/jetbrains-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/jetbrains-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-jetbrains-mono",
+  fallback: ["ui-monospace", "Consolas", "monospace"],
 });
 
 const DESCRIPTION =

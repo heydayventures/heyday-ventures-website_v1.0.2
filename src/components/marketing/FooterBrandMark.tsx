@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import ParticleText from "@/components/ParticleText";
+import dynamic from "next/dynamic";
 import { CookieSettingsButton } from "@/components/consent/ConsentProvider";
 
 const LEGAL_LINKS = [
@@ -15,6 +15,12 @@ const LEGAL_LINKS = [
 const PARTICLE_BASE = "#F3F7FB";
 /** Motion / gather heat — brand crimson highlights (e.g. residual glow on letters). */
 const FALLBACK_ACCENT = "#e11d48";
+
+/** Loaded only when the footer scrolls into view: keeps it out of the page's startup JavaScript. */
+const ParticleText = dynamic(() => import("@/components/ParticleText"), {
+  ssr: false,
+  loading: () => <div className="site-footer__particles" aria-hidden />,
+});
 
 type FooterBrandMarkProps = {
   year: number;

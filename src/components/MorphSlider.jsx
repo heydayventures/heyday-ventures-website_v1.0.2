@@ -307,10 +307,16 @@ class MorphEngine {
     this.lastFrame = 0;
     this.raf = 0;
     this.gl = this.renderer.gl;
+    if (!this.gl) throw new Error('WebGL context unavailable');
     this.gl.clearColor(0.05, 0.05, 0.06, 1);
 
     this.canvas = this.gl.canvas;
     this.canvas.className = 'morph-slider-canvas';
+    // Transparent until the visible slide has a picture: the server-rendered
+    // poster underneath stays on screen instead of a black frame.
+    this.canvas.style.opacity = '0';
+    // Safety net: never leave the canvas hidden if a slide's first picture is slow.
+    this.revealTimer = setTimeout(() => this.reveal(), 4000);
     container.appendChild(this.canvas);
 
     this.geometry = new Triangle(this.gl);
@@ -439,7 +445,37 @@ class MorphEngine {
         ready.kind === 'gif'
       );
     }
-    if (ready.kind === 'video') this.loadVideoSlide(index, ready.src);
+    if (ready.kind === 'video') {
+      // Only the visible clip downloads during page load; the rest wait for an
+      // idle moment after load (or for the user to move to them), so four
+      // videos don't compete with the page for bandwidth and the main thread.
+      if (index === this.current) this.requestVideo(index);
+      else this.scheduleVideo(index);
+    }
+  }
+
+  requestVideo(index) {
+    const ready = this.readyMedia[index];
+    if (!ready || ready.kind !== 'video' || ready.videoRequested || this.destroyed) return;
+    ready.videoRequested = true;
+    this.loadVideoSlide(index, ready.src);
+  }
+
+  scheduleVideo(index) {
+    if (!this.videoTimers) this.videoTimers = [];
+    const order = this.wrap(index - this.current);
+    // Only the upcoming slide prefetches; later ones load as the slider reaches them.
+    if (order !== 1) return;
+    const start = () => {
+      const timer = setTimeout(() => {
+        const run = () => this.requestVideo(index);
+        if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
+        else run();
+      }, 1500 * order);
+      this.videoTimers.push(timer);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
   }
 
   mediaKind(src = '') {
@@ -478,6 +514,7 @@ class MorphEngine {
     this.lastVideoTime[index] = -1;
     this.videoPending[index] = false;
     this.bindSlide(index);
+    if (index === this.current) this.reveal();
     if (index === this.current || index === this.nextIndex) {
       this.paint();
       this.syncMediaPlayback();
@@ -533,6 +570,15 @@ class MorphEngine {
     if (index === this.current || index === this.nextIndex) {
       this.syncMediaPlayback();
     }
+  }
+
+  /** Fade the canvas in over the poster once the current slide can be drawn. */
+  reveal() {
+    if (this.revealed || !this.canvas) return;
+    this.revealed = true;
+    requestAnimationFrame(() => {
+      if (this.canvas) this.canvas.style.opacity = '1';
+    });
   }
 
   /** Play a clip for display. Looping slides resume in place — never seek (blank WebGL frame). */
@@ -734,6 +780,7 @@ class MorphEngine {
   prepareNext(dir) {
     const target = this.wrap(this.current + dir);
     this.nextIndex = target;
+    this.requestVideo(target);
     this.bindSlide(this.current);
     this.bindSlide(target);
     this.program.uniforms.uDir.value = dir;
@@ -794,6 +841,7 @@ class MorphEngine {
     this.tween = null;
     this.announce(target);
     this.syncMediaPlayback();
+    this.scheduleVideo(this.wrap(target + 1));
   }
 
   next() {
@@ -875,6 +923,8 @@ class MorphEngine {
 
   destroy() {
     this.destroyed = true;
+    (this.videoTimers || []).forEach(clearTimeout);
+    clearTimeout(this.revealTimer);
     this.stop();
     if (this.tween) this.tween.kill();
     this.resizeObserver.disconnect();
@@ -899,6 +949,68 @@ class MorphEngine {
     const ext = this.gl.getExtension('WEBGL_lose_context');
     if (ext) ext.loseContext();
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
+  }
+}
+
+/**
+ * Used when WebGL is unavailable (disabled GPU, headless browsers, old
+ * devices, context creation refused). Same interface as MorphEngine: still
+ * posters cross-fade, so the hero keeps working instead of throwing.
+ */
+class FallbackEngine {
+  constructor(container, { items, startIndex = 0, getOptions, onIndexChange }) {
+    this.container = container;
+    this.items = items;
+    this.getOptions = getOptions;
+    this.onIndexChange = onIndexChange;
+    this.current = startIndex;
+    this.layer = document.createElement('div');
+    this.layer.className = 'morph-slider-fallback';
+    this.images = items.map((item, i) => {
+      const src = item.image || '';
+      const isVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(src);
+      const img = document.createElement('img');
+      img.src = isVideo ? item.poster || posterFromVideoSrc(src) : src;
+      img.alt = '';
+      img.decoding = 'async';
+      if (i !== startIndex) img.loading = 'lazy';
+      const f = item?.coverFocus;
+      if (Array.isArray(f)) img.style.objectPosition = `${f[0] * 100}% ${f[1] * 100}%`;
+      img.className = i === startIndex ? 'is-active' : '';
+      this.layer.appendChild(img);
+      return img;
+    });
+    container.appendChild(this.layer);
+  }
+
+  goTo(dir) {
+    const n = this.items.length;
+    if (n < 2) return;
+    const raw = this.current + dir;
+    if (!this.getOptions().loop && (raw < 0 || raw > n - 1)) return;
+    const target = (raw + n) % n;
+    this.images[this.current].className = '';
+    this.images[target].className = 'is-active';
+    this.current = target;
+    if (this.onIndexChange) this.onIndexChange(target);
+  }
+
+  next() {
+    this.goTo(1);
+  }
+
+  prev() {
+    this.goTo(-1);
+  }
+
+  setActive() {}
+  setPointer() {}
+  beginDrag() {}
+  drag() {}
+  endDrag() {}
+
+  destroy() {
+    if (this.layer.parentNode) this.layer.parentNode.removeChild(this.layer);
   }
 }
 
@@ -938,6 +1050,19 @@ export default function MorphSlider({
   const [navTick, setNavTick] = useState(0);
   const [inView, setInView] = useState(true);
 
+  const firstItem = items[startIndex] || items[0] || {};
+  const firstSrc = String(firstItem.image || '');
+  const firstPoster = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(firstSrc)
+    ? firstItem.poster || posterFromVideoSrc(firstSrc)
+    : firstSrc;
+  // Phones get an 828px copy (`-poster-828.jpg`) next to the full poster when the name follows that pattern.
+  const firstPosterSmall = /-poster\.jpg(\?|$)/.test(firstPoster || '')
+    ? firstPoster.replace('-poster.jpg', '-poster-828.jpg')
+    : null;
+  const firstFocus = Array.isArray(firstItem.coverFocus)
+    ? `${firstItem.coverFocus[0] * 100}% ${firstItem.coverFocus[1] * 100}%`
+    : null;
+
   const optsRef = useRef();
   optsRef.current = { transition, duration, ease, intensity, scale, aberration, drift, overlayColor, loop };
 
@@ -950,37 +1075,71 @@ export default function MorphSlider({
   );
 
   useEffect(() => {
-    if (!containerRef.current) return undefined;
+    const container = containerRef.current;
+    if (!container) return undefined;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const engine = new MorphEngine(containerRef.current, {
+    const engineOptions = {
       items,
       startIndex,
       reducedMotion,
       dprCap: 1.5,
       getOptions: () => optsRef.current,
       onIndexChange: updateIndex
-    });
-    engineRef.current = engine;
-    updateIndex(startIndex);
+    };
 
+    let engine = null;
+    let io = null;
     let visible = true;
-    const sync = () => engine.setActive(visible && !document.hidden);
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visible = Boolean(entry?.isIntersecting);
-        setInView(visible);
-        sync();
-      },
-      { threshold: 0.01 }
-    );
-    io.observe(containerRef.current);
-    document.addEventListener('visibilitychange', sync);
+    let cancelled = false;
+    const sync = () => engine?.setActive(visible && !document.hidden);
+
+    // The first poster is already painted as a plain <img> (fast LCP). WebGL,
+    // shaders and video decoding start once the page has loaded and gone idle,
+    // so they don't block the main thread while the page becomes interactive.
+    const start = () => {
+      if (cancelled) return;
+      try {
+        engine = new MorphEngine(container, engineOptions);
+      } catch (err) {
+        // No WebGL here: show the posters instead of taking the page down.
+        console.warn('[MorphSlider] WebGL unavailable, using still images.', err);
+        container.querySelectorAll('canvas').forEach(c => c.remove());
+        engine = new FallbackEngine(container, engineOptions);
+      }
+      engineRef.current = engine;
+      updateIndex(startIndex);
+      io = new IntersectionObserver(
+        ([entry]) => {
+          visible = Boolean(entry?.isIntersecting);
+          setInView(visible);
+          sync();
+        },
+        { threshold: 0.01 }
+      );
+      io.observe(container);
+      document.addEventListener('visibilitychange', sync);
+    };
+
+    let timer = 0;
+    let idle = 0;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        if ('requestIdleCallback' in window) idle = window.requestIdleCallback(start, { timeout: 1200 });
+        else start();
+      }, 150);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
 
     return () => {
-      io.disconnect();
+      cancelled = true;
+      window.removeEventListener('load', schedule);
+      window.clearTimeout(timer);
+      if (idle && 'cancelIdleCallback' in window) window.cancelIdleCallback(idle);
+      io?.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      engine.destroy();
+      engine?.destroy();
       engineRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1096,6 +1255,21 @@ export default function MorphSlider({
       onMouseLeave={() => setHovering(false)}
       {...props}
     >
+      {firstPoster ? (
+        // Painted with the HTML: the hero's first frame (and LCP) never waits for WebGL.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          className="morph-slider-poster"
+          src={firstPoster}
+          srcSet={firstPosterSmall ? `${firstPosterSmall} 828w, ${firstPoster} 1920w` : undefined}
+          sizes={firstPosterSmall ? '100vw' : undefined}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
+          style={firstFocus ? { objectPosition: firstFocus } : undefined}
+        />
+      ) : null}
       <div
         ref={containerRef}
         className="morph-slider-stage"

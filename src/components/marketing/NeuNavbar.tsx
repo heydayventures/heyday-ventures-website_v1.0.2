@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { isCompanyPath } from "@/lib/site-nav";
 import type { HeaderMenuId } from "@/components/marketing/HeaderMegaOverlay";
 
 type NavItem =
@@ -113,7 +114,9 @@ export function NeuNavbar({
         const onRoute =
           item.href === "/"
             ? pathname === "/"
-            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            : item.menu === "company"
+              ? isCompanyPath(pathname)
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
         const menuOpen = item.menu !== undefined && activeMenu === item.menu;
         // While a menu is open only its trigger stays lit.
         const highlighted = activeMenu ? menuOpen : onRoute;

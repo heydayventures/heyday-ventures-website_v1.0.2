@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
+  // Lint runs in CI and `npm run check`; skipping it here keeps host builds short.
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   async redirects() {
     return [
       {

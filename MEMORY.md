@@ -34,7 +34,8 @@ GitHub Actions (`build-artifact.yml`) or locally, uploaded, then `npm run start`
 ## Map of the code
 
 ```
-src/app/(marketing)/      public site (layout wraps BomProvider, QuoteDock, FooterWatch)
+src/app/(marketing)/      public site (layout = MarketingChrome: header, footer, BomProvider, QuoteDock, consent)
+src/app/not-found.tsx     404 for unknown URLs, wrapped in MarketingChrome (real 404 status)
   page.tsx                home
   about/ careers/ contact/                company pages (shared CompanyPages.css)
   products/page.tsx       signal chain, then every product as cards with filters (?filter=&measure=)
@@ -64,7 +65,9 @@ references/               verified facts and specs
   edits specs, badges and datasheet URLs only; names and summaries come from the seed or the
   targeted sync scripts.
 - **URLs:** sensors `/products/sensors/<slug>`, loggers `/products/dataloggers/<slug>`,
-  everything else `/products/<slug>`, all via `catalogProductHref()`.
+  everything else `/products/<slug>`, all via `catalogProductHref()`. Middleware answers any
+  other `/products` URL with a real 404 (`isKnownProductPath` in `lib/product-routes.ts`), so a
+  new product page needs its slug there too; `tests/product-routes.test.ts` checks every link.
 - **Photos:** `public/products/*.webp`, mapped in `src/lib/product-images.ts`
   (`PRODUCT_IMAGES` main, `PRODUCT_GALLERY` extra angles). Team portraits in `public/team/`.
 - **Quote list:** client-side `BomProvider` (whole marketing layout) → `/api/quotes` →
@@ -77,6 +80,7 @@ references/               verified facts and specs
 
 ## UI conventions in force
 
+- Header: on every marketing page it is transparent over the hero and becomes the capsule on scroll, so each new page must open with a hero that leaves room for it (`co-hero` or similar). The active top-level tab follows its menu: Company is lit on every page listed in the Company menu (`isCompanyPath` in `site-nav.ts`).
 - Product detail pages (sensors, field instruments) share one layout: breadcrumb trail →
   gallery (credit chip on the photo) beside tags, title, key figures, Add to quote / Datasheet
   → spec sheet → connects-to / station / downloads / related. No sticky section bar.

@@ -7,16 +7,9 @@ import { SoftwareStage } from "@/components/marketing/catalog/SoftwareStage";
 import { WeatherStation } from "@/components/marketing/catalog/WeatherStation";
 import { sensorDisciplineHref, staticCatalog, type CatalogCategory, type CatalogProduct } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
-import { isHiddenProduct } from "@/lib/product-visibility";
+import { PRODUCT_PAGES } from "@/lib/product-routes";
 import "@/components/marketing/catalog/Catalog.css";
 import "@/components/marketing/catalog/pdp/pdp.css";
-
-/** Products with their own page here; hidden ones (product-visibility.ts) return 404. */
-const PRODUCT_PAGES = new Set(
-  ["sun-scada", "cms", "ems", "bess", "pv-analyzer", "sky-forecast", "mobile-apps"].filter(
-    (slug) => !isHiddenProduct(slug),
-  ),
-);
 
 const WMS_DISCIPLINES = new Set([
   "pyranometer",

@@ -1,0 +1,57 @@
+/* 404 page: centred message with navigation buttons (CompanyPages building blocks). */
+.nf {
+  display: flex;
+  min-height: 78dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 7.5rem;
+  padding-bottom: 5rem;
+  text-align: center;
+}
+.nf-code {
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 16vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-accent) 55%, var(--color-hairline));
+  user-select: none;
+}
+.nf .co-kicker {
+  margin-top: 1.5rem;
+}
+.nf-title {
+  margin-top: 0.75rem;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.nf-lede {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+.nf-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+.nf-links .co-btn {
+  min-height: 2.6rem;
+  padding: 0 1.1rem;
+  font-size: 0.88rem;
+}
+.nf-home {
+  margin-top: 2rem;
+}

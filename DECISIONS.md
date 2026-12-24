@@ -290,6 +290,12 @@ Project setup · Accepted
 - **Decision:** `.env.production` sets `NEXT_PUBLIC_SITE_URL` and `AUTH_URL` to `https://www.heyday-ventures.com`. Local `.env` stays on localhost and overrides it in development. The production `AUTH_SECRET` lives only in git-ignored `.env.production.local` and on the server. `.npmrc` sets `legacy-peer-deps=true`. The deploy artifact includes `.npmrc` and `.env.production`.
 - **Consequences:** a production build must be redone after the site URL changes, because `NEXT_PUBLIC_SITE_URL` is baked in at build time. The GoDaddy environment must use the same URL and the new secret.
 
+### D-055 · Branded 404 with real 404 status
+2026-12-24 · Accepted
+- **Context:** the 404 page was a bare list without the site header or footer. Unknown product and sensor URLs also answered HTTP 200 (soft 404): `products/layout.tsx` awaits the catalog, so `(marketing)/loading.tsx` streams the skeleton before the page can call `notFound()`.
+- **Decision:** `app/not-found.tsx` renders `NotFoundView` (centred outlined 404, short message, navigation buttons to products, the weather station, solutions and contact, and Back to home) inside `MarketingChrome`, which the marketing layout now also uses. Middleware checks `/products/*` against `lib/product-routes.ts`, the same lists the pages build from, and rewrites unknown paths to a route that doesn't exist, so the response is a real 404 before any page code runs. A catch-all route was rejected: it sits under `loading.tsx` and also answers 200.
+- **Consequences:** a new product, sensor or logger page needs its slug known to `product-routes.ts` (static catalog or `PRODUCT_PAGES`). Middleware now runs on `/products` as well as `/admin`.
+
 ---
 
 ## Iteration log
@@ -304,6 +310,7 @@ Project setup · Accepted
 | 2026-12-15 | Leadership cards made compact; new heading. |
 | 2026-12-23 | Pre-launch security review: CSP, login limits, upload checks; LAUNCH-CHECKLIST.md. |
 | 2026-12-23 | Next 15.5.31 and nodemailer 11; production site URL `https://www.heyday-ventures.com`. |
+| 2026-12-24 | Company tab lit on every Company page; Contact-style header on every page; branded 404 with header and footer, real 404 for unknown product URLs. |
 | 2026-12-23 | GA4 live, reCAPTCHA v3 on forms, Zoho SMTP, logger photos. |
 | 2026-12-23 | 12 solution item pages; Connects to on loggers and software; WMS thumbnail hover. |
 | 2026-12-22 | Form email notifications, bot protection and consent-gated Google Analytics. |
@@ -356,3 +363,28 @@ Project setup · Accepted
   A URL set in the admin panel still wins. Products without one show "Request datasheet",
   which prefills the contact form. The Downloads page is no longer hidden or noindex.
 - WFES 2027 lead photo is the Abu Dhabi skyline (Wadiia, CC BY-SA 4.0) instead of Capital Gate.
+
+### D-058 · GoDaddy Node.js Hosting build
+- `build` is `prisma generate && next build` (webpack). `next build --turbopack` hung on
+  GoDaddy for 5+ minutes; Next 15.5 has no `--webpack` flag (webpack is the default).
+- `start` is `scripts/start.mjs`: `prisma migrate deploy` when DATABASE_URL is set
+  (non-fatal), then `next start -H 0.0.0.0 -p $PORT`.
+- Fonts moved from next/font/google to next/font/local (src/app/fonts, OFL), so the build
+  needs no network. Lint is skipped during `next build` (CI and `npm run check` lint).
+- Verified: clean webpack build in ~1 min on a 2-core machine; start script serves on $PORT.
+- Guide: docs/DEPLOY-GODADDY-NODEJS-HOSTING.md.
+
+### D-059 · Performance pass and mobile menu motion
+- GTmetrix's browser had no WebGL, MorphSlider threw, and the whole home page fell into
+  the error boundary ("This page didn't load"), which also caused the 0.4 CLS on the footer.
+  MorphSlider now falls back to cross-fading posters (FallbackEngine); OglViewport checks
+  for a null GL context before use.
+- Hero: the first poster is server-rendered as an <img> (fetchpriority high, 828px copy for
+  phones), WebGL starts after load + idle and fades in over it; only the visible and next
+  clips download, the rest as the slider reaches them (was all four at once, ~17 MB).
+- Mega-menu industry photos are warmed after idle instead of preloaded on every page.
+  Footer ParticleText is code-split and loads when the footer is in view.
+- Brand logos (3486 px, 116 KB) -> 1040 px, 12 KB; client logos -> 160 px tall, 2–14 KB;
+  favicon 139 KB -> 9 KB.
+- Mobile menu: opens top-down (panel unrolls, rows stack down) and closes bottom-up; the
+  corner radius no longer animates from 9999px while opening (the "round flash").

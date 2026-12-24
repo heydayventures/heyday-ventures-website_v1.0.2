@@ -55,11 +55,14 @@ export function OglViewport({
       return;
     }
 
-    const canvas = renderer.gl.canvas as HTMLCanvasElement;
-    if (!(renderer.gl instanceof WebGLRenderingContext || renderer.gl instanceof WebGL2RenderingContext)) {
+    if (
+      !renderer.gl ||
+      !(renderer.gl instanceof WebGLRenderingContext || renderer.gl instanceof WebGL2RenderingContext)
+    ) {
       setFallbackOn(true);
       return;
     }
+    const canvas = renderer.gl.canvas as HTMLCanvasElement;
 
     canvas.className = "h-full w-full";
     host.appendChild(canvas);

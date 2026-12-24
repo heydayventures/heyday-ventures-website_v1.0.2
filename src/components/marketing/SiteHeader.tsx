@@ -25,29 +25,6 @@ import {
   type HeaderMenuId,
 } from "@/components/marketing/HeaderMegaOverlay";
 
-/** Pages with a full-bleed hero — header stays transparent until scroll. */
-function isBlendRoute(pathname: string) {
-  return (
-    pathname === "/" ||
-    pathname === "/products" ||
-    pathname.startsWith("/products/") ||
-    pathname === "/about" ||
-    pathname === "/solutions" ||
-    pathname.startsWith("/solutions/") ||
-    pathname === "/industries" ||
-    pathname.startsWith("/industries/") ||
-    pathname === "/careers" ||
-    pathname === "/downloads" ||
-    pathname === "/news" ||
-    pathname === "/knowledge" ||
-    pathname === "/blogs" ||
-    pathname === "/contact" ||
-    pathname === "/privacy" ||
-    pathname === "/terms" ||
-    pathname === "/cookies"
-  );
-}
-
 export function SiteHeader({
   previewOffset = false,
 }: {
@@ -194,8 +171,8 @@ export function SiteHeader({
   }, [expanded]);
 
   const solid = scrolled || expanded || menu !== null;
-  const blendPage = isBlendRoute(pathname);
-  const blended = blendPage && !solid;
+  /** Every marketing page opens with a hero, so the header stays transparent until scroll. */
+  const blended = !solid;
   /**
    * Over MorphSlider / footer: light logo + frosted glass chrome (no Soft-UI neu).
    * Mid-page scrolled: Soft-UI neu-bar / neu-chrome.
@@ -237,7 +214,12 @@ export function SiteHeader({
           "pointer-events-auto w-full max-w-[120rem]",
           motionReady &&
             !reduce &&
-            "transition-[border-radius,background-color,box-shadow,border-color,transform,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            // Corner radius animates only while closing/idle. Opening squares the
+            // bar at once and then drops it down, so no rounded "bubble" flashes
+            // as a 9999px radius interpolates towards 0.
+            (expanded
+              ? "transition-[background-color,box-shadow,border-color,transform,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              : "transition-[border-radius,background-color,box-shadow,border-color,transform,height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"),
           expanded &&
             "flex max-h-dvh flex-col overflow-hidden rounded-none",
           glassChrome
@@ -348,11 +330,14 @@ export function SiteHeader({
             <motion.div
               key="mobile-menu"
               className="flex min-h-0 flex-1 flex-col xl:hidden"
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              // Opens top-down (the panel unrolls below the bar, rows stack down)
+              // and closes bottom-up (rows fold back into the bar): one direction
+              // of travel both ways, in step with the header height.
+              initial={reduce ? false : { clipPath: "inset(0% 0% 100% 0%)", opacity: 0.4 }}
+              animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)", opacity: 0.4 }}
               transition={{
-                duration: reduce ? 0 : 0.42,
+                duration: reduce ? 0 : 0.45,
                 ease: [0.22, 1, 0.36, 1],
               }}
             >
