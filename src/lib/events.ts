@@ -5,11 +5,23 @@
  * left empty until they are confirmed: never guess one.
  */
 
+export type PhotoCredit = {
+  author: string;
+  license: string;
+  licenseUrl: string;
+  /** The file's page on Wikimedia Commons (or wherever it came from). */
+  source: string;
+};
+
 export type EventPhoto = {
   src: string;
   alt: string;
   width: number;
   height: number;
+  /** Required for third-party photos (CC BY-SA needs author, licence and source). */
+  credit?: PhotoCredit;
+  /** CSS object-position when the photo is cropped (keeps the subject in frame). */
+  focus?: string;
 };
 
 export type SiteEvent = {
@@ -37,8 +49,6 @@ export type SiteEvent = {
   /** Products the highlights link to. */
   products: readonly { label: string; href: string }[];
   photos: readonly EventPhoto[];
-  /** Set when the photo is from an earlier show (upcoming events have none of their own yet). */
-  photoFrom?: string;
 };
 
 const WFES_2026_PHOTO: EventPhoto = {
@@ -69,6 +79,60 @@ const REI_2026_TEAM_PHOTO: EventPhoto = {
   height: 1600,
 };
 
+/* Venue photos for upcoming shows (we have no stand photos yet), from Wikimedia Commons. */
+
+const ABU_DHABI_SKYLINE_PHOTO: EventPhoto = {
+  src: "/events/wfes-2027-abu-dhabi-skyline.webp",
+  alt: "Abu Dhabi skyline across the water, host city of the World Future Energy Summit",
+  width: 1400,
+  height: 769,
+  credit: {
+    author: "Wadiia",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Abu_dhabi_skylines_2014.jpg",
+  },
+};
+
+const ADNEC_SIGN_PHOTO: EventPhoto = {
+  src: "/events/wfes-2027-adnec-sign.webp",
+  alt: "Welcome to ADNEC sign at the Abu Dhabi National Exhibition Centre",
+  width: 900,
+  height: 633,
+  credit: {
+    author: "Aravind Sivaraj",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    source: "https://commons.wikimedia.org/wiki/File:Abu_Dhabi_National_Exhibitions_Company_(ADNEC),_Abu_Dhabi,_UAE.JPG",
+  },
+};
+
+const BITEC_HALL_PHOTO: EventPhoto = {
+  src: "/events/ssl-thailand-2027-bitec-hall.webp",
+  alt: "Exhibition hall entrance at BITEC Bangna, Bangkok, with national flags and palm trees",
+  width: 1400,
+  height: 1050,
+  credit: {
+    author: "กสิณธร ราชโอรส",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File:BITEC_Bangna_(11).jpg",
+  },
+};
+
+const BITEC_TOWER_PHOTO: EventPhoto = {
+  src: "/events/ssl-thailand-2027-bitec-tower.webp",
+  alt: "BHIRAJ Tower at BITEC, Bangkok, next to the BTS Skytrain line",
+  width: 900,
+  height: 675,
+  credit: {
+    author: "กสิณธร ราชโอรส",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    source: "https://commons.wikimedia.org/wiki/File:BITEC_Bangna_(5).jpg",
+  },
+};
+
 export const SITE_EVENTS: readonly SiteEvent[] = [
   {
     id: "wfes-2027",
@@ -92,8 +156,7 @@ export const SITE_EVENTS: readonly SiteEvent[] = [
       { label: "SUN-SCADA", href: "/products/sun-scada" },
       { label: "Solar forecasting", href: "/products/sky-forecast" },
     ],
-    photos: [WFES_2026_PHOTO],
-    photoFrom: "WFES 2026",
+    photos: [ABU_DHABI_SKYLINE_PHOTO, ADNEC_SIGN_PHOTO],
   },
   {
     id: "ssl-thailand-2027",
@@ -117,8 +180,7 @@ export const SITE_EVENTS: readonly SiteEvent[] = [
       { label: "SUN-SCADA", href: "/products/sun-scada" },
       { label: "Central Monitoring", href: "/products/cms" },
     ],
-    photos: [SSL_LONDON_2026_PHOTO],
-    photoFrom: "Solar & Storage Live London 2026",
+    photos: [BITEC_HALL_PHOTO, BITEC_TOWER_PHOTO],
   },
   {
     id: "rei-2026",

@@ -348,3 +348,11 @@ Project setup · Accepted
   (C-101); upcoming WFES 2027 and Solar & Storage Live Thailand 2027 (stands TBA). Data in
   `lib/events.ts`; upcoming/past is decided by date (page revalidates daily). Each show has an
   .ics at `/exhibitions/<id>/calendar` and ExhibitionEvent JSON-LD. Photos are WebP with EXIF/GPS removed.
+
+### D-057 · Hosted datasheets, Downloads page live
+- Datasheets are compressed (Illustrator editing data removed, images 220 dpi JPEG, RGB,
+  linearised): 943 MB of source PDFs became ~23 MB. Only products on the website get one:
+  `lib/datasheets.ts` maps catalog slug -> `public/datasheets/<file>.pdf` (11 products today).
+  A URL set in the admin panel still wins. Products without one show "Request datasheet",
+  which prefills the contact form. The Downloads page is no longer hidden or noindex.
+- WFES 2027 lead photo is the Abu Dhabi skyline (Wadiia, CC BY-SA 4.0) instead of Capital Gate.

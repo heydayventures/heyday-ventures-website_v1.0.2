@@ -291,6 +291,7 @@ export function PrimeRailCard({
   description,
   cta = "Explore",
   badge,
+  credit,
 }: {
   id: string;
   href: string;
@@ -301,6 +302,8 @@ export function PrimeRailCard({
   description: string;
   cta?: string;
   badge?: string;
+  /** Attribution for a third-party photo, shown on the image (plain text: the card is already a link). */
+  credit?: string;
 }) {
   return (
     <Link
@@ -317,6 +320,7 @@ export function PrimeRailCard({
         <img src={image} alt="" loading="lazy" draggable={false} />
         <div className="prime-rail__shade" aria-hidden />
         {badge ? <span className="prime-rail__badge">{badge}</span> : null}
+        {credit ? <span className="prime-rail__credit">{credit}</span> : null}
       </div>
 
       <div className="prime-rail__body">

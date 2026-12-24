@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { staticCatalog, type CatalogProduct } from "@/lib/catalog";
+import { datasheetUrlFor } from "@/lib/datasheets";
 import { isHiddenProduct } from "@/lib/product-visibility";
 
 function asRecord(value: unknown): Record<string, string> {
@@ -52,7 +53,8 @@ export async function getCatalog() {
           specs: asRecord(item.specs),
           protocolBadges: asBadges(item.protocolBadges),
           stages: asStages(item.stages),
-          datasheetUrl: item.datasheetUrl,
+          // A URL set in the admin panel wins; otherwise the hosted PDF (lib/datasheets.ts).
+          datasheetUrl: item.datasheetUrl || datasheetUrlFor(item.slug),
           sortOrder: item.sortOrder,
           published: item.published,
         })),

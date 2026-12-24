@@ -25,6 +25,11 @@ export function HomeEventsRail({ className }: { className?: string }) {
           description={event.blurb}
           cta={upcoming ? "Meet us" : "See the stand"}
           badge="Exhibition"
+          credit={
+            event.photos[0].credit
+              ? `Photo: ${event.photos[0].credit.author}, ${event.photos[0].credit.license}, Wikimedia Commons`
+              : undefined
+          }
         />
       ))}
     </NeuCarousel>

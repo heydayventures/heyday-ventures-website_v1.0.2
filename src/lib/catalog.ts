@@ -1,3 +1,4 @@
+import { datasheetUrlFor } from "@/lib/datasheets";
 import { isHiddenProduct } from "@/lib/product-visibility";
 
 /** "PARTNER" is the database enum value of the field-instruments category (kept to avoid a migration). */
@@ -71,7 +72,7 @@ function product(
 ): CatalogProduct {
   return {
     ...input,
-    datasheetUrl: null,
+    datasheetUrl: datasheetUrlFor(input.slug),
     published: true,
     stages: input.stages ?? null,
   };

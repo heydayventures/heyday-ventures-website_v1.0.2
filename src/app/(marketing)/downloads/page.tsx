@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalog } from "@/lib/catalog-server";
+import { datasheetSizeLabel } from "@/lib/datasheets";
 import { metadataForPageSlug } from "@/lib/seo";
 import "@/components/marketing/catalog/Catalog.css";
 
@@ -9,10 +10,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   return metadataForPageSlug("downloads", {
     title: "Downloads",
-    description: "Datasheets for Heyday weather sensors, dataloggers, software, PV analyzer and sky imager for solar power plants.",
+    description: "Download datasheets for Heysense weather sensors and Heyday dataloggers, or request one for any other product.",
     path: "/downloads",
-    // Hidden for now (product-visibility.ts HIDDEN_PAGE_PATHS): kept reachable, out of search.
-    noindex: true,
   });
 }
 
@@ -27,7 +26,7 @@ export default async function DownloadsPage() {
           Downloads
         </h1>
         <p className="mt-5 max-w-2xl text-base text-text-muted sm:text-lg">
-          Datasheets that are on file, and a request link for every other SKU.
+          Download a datasheet straight away, or request one and we&apos;ll email the latest version.
         </p>
       </section>
       <div className="site-shell pb-16">
@@ -46,13 +45,17 @@ export default async function DownloadsPage() {
                         className="catalog-datasheet"
                         href={product.datasheetUrl}
                         {...(product.datasheetUrl.startsWith("/")
-                          ? {}
+                          ? { download: "" }
                           : { target: "_blank", rel: "noopener noreferrer" })}
                       >
-                        Datasheet
+                        Download datasheet
+                        {datasheetSizeLabel(product.datasheetUrl) ? ` (${datasheetSizeLabel(product.datasheetUrl)})` : ""}
                       </a>
                     ) : (
-                      <Link className="catalog-datasheet" href="/contact">
+                      <Link
+                        className="catalog-datasheet"
+                        href={`/contact?topic=datasheet&product=${encodeURIComponent(product.name)}`}
+                      >
                         Request datasheet
                       </Link>
                     )}

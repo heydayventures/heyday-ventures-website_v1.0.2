@@ -225,19 +225,6 @@
   transform: scale(1.03);
 }
 
-.ex-up__media figcaption {
-  position: absolute;
-  left: 0.75rem;
-  bottom: 0.75rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, black 55%, transparent);
-  padding: 0.25rem 0.65rem;
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: #fff;
-  backdrop-filter: blur(6px);
-}
-
 .ex-up__body {
   display: flex;
   flex: 1;
@@ -457,4 +444,40 @@
   .ex-up__media img {
     transition: none;
   }
+}
+
+/* Upcoming: venue photo pair (lead + inset) with CC attribution. */
+.ex-up__media--pair .ex-up__inset {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  width: 30%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.7rem;
+  border: 2px solid color-mix(in oklab, white 85%, transparent);
+  box-shadow: 0 10px 24px color-mix(in oklab, black 35%, transparent);
+  object-fit: cover;
+}
+
+.ex-up:hover .ex-up__media .ex-up__inset {
+  transform: none;
+}
+
+.ex-credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.4rem 0.75rem 0.5rem;
+  background: linear-gradient(to top, color-mix(in oklab, black 60%, transparent), transparent);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  color: color-mix(in oklab, white 88%, transparent);
+}
+
+.ex-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

@@ -24,10 +24,10 @@ export function isHiddenProductHref(href: string) {
 
 /**
  * Site pages that stay in the code but are hidden for now: no menu, search,
- * footer or sitemap entry, and noindex. The Resource library (/downloads)
- * comes back once its datasheets and manuals are ready.
+ * footer or sitemap entry, and noindex. Empty: the Resource library
+ * (/downloads) is live now that datasheets are hosted (lib/datasheets.ts).
  */
-export const HIDDEN_PAGE_PATHS: ReadonlySet<string> = new Set(["/downloads"]);
+export const HIDDEN_PAGE_PATHS: ReadonlySet<string> = new Set<string>();
 
 /** True for a link to a hidden page (or anything under it). */
 export function isHiddenPagePath(href: string) {

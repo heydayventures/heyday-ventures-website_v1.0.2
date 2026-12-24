@@ -58,6 +58,30 @@ function Facts({ event }: { event: SiteEvent }) {
   );
 }
 
+/** Attribution for third-party (CC BY-SA) venue photos: author, licence and source, as the licence requires. */
+function PhotoCredits({ photos }: { photos: SiteEvent["photos"] }) {
+  const credited = photos.filter((photo) => photo.credit);
+  if (credited.length === 0) return null;
+  return (
+    <figcaption className="ex-credit">
+      Venue photos:{" "}
+      {credited.map((photo, index) => (
+        <span key={photo.src}>
+          {index > 0 ? "; " : null}
+          <a href={photo.credit!.source} target="_blank" rel="noopener noreferrer">
+            {photo.credit!.author}
+          </a>
+          ,{" "}
+          <a href={photo.credit!.licenseUrl} target="_blank" rel="noopener noreferrer license">
+            {photo.credit!.license}
+          </a>
+        </span>
+      ))}
+      , via Wikimedia Commons
+    </figcaption>
+  );
+}
+
 function ProductLinks({ event }: { event: SiteEvent }) {
   return (
     <ul className="ex-products" aria-label="Products">
@@ -183,15 +207,24 @@ export default function ExhibitionsPage() {
             <ul className="ex-upcoming">
               {[...(next ? [next] : []), ...later].map((event) => (
                 <li key={event.id} id={event.id} className="co-card ex-up">
-                  <figure className="ex-up__media">
-                    <Image
-                      src={event.photos[0].src}
-                      alt={event.photos[0].alt}
-                      width={event.photos[0].width}
-                      height={event.photos[0].height}
-                      sizes="(min-width: 1024px) 34vw, (min-width: 640px) 45vw, 100vw"
-                    />
-                    {event.photoFrom ? <figcaption>Our stand at {event.photoFrom}</figcaption> : null}
+                  <figure className={`ex-up__media${event.photos.length > 1 ? " ex-up__media--pair" : ""}`}>
+                    {event.photos.slice(0, 2).map((photo, photoIndex) => (
+                      <Image
+                        key={photo.src}
+                        src={photo.src}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        className={photoIndex === 0 ? "ex-up__lead" : "ex-up__inset"}
+                        style={photo.focus ? { objectPosition: photo.focus } : undefined}
+                        sizes={
+                          photoIndex === 0
+                            ? "(min-width: 1024px) 34vw, (min-width: 640px) 45vw, 100vw"
+                            : "(min-width: 1024px) 12vw, 30vw"
+                        }
+                      />
+                    ))}
+                    <PhotoCredits photos={event.photos} />
                   </figure>
                   <div className="ex-up__body">
                     <div className="ex-up__head">

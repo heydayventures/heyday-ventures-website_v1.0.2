@@ -76,11 +76,13 @@ test("headings get unique anchors", () => {
   }
 });
 
-test("the Resource library is hidden from the menu and search", () => {
+test("the Resource library is in the menu and search", () => {
   const menuHrefs = COMPANY_MENU.flatMap((section) => section.groups.flatMap((group) => group.items.map((i) => i.href)));
-  assert.ok(!menuHrefs.includes("/downloads"));
+  assert.ok(menuHrefs.includes("/downloads"));
   assert.ok(menuHrefs.includes("/knowledge"));
-  for (const query of ["downloads", "datasheet", "resource"]) {
-    assert.ok(searchSite(query, 50).every((hit) => !isHiddenPagePath(hit.href)), `search "${query}" shows a hidden page`);
+  for (const query of ["downloads", "datasheet"]) {
+    const hits = searchSite(query, 50);
+    assert.ok(hits.some((hit) => hit.href === "/downloads"), `search "${query}" misses the Resource library`);
+    assert.ok(hits.every((hit) => !isHiddenPagePath(hit.href)), `search "${query}" shows a hidden page`);
   }
 });

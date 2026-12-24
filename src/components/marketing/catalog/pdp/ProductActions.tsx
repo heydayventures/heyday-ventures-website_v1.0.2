@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FileDown, FileQuestion } from "lucide-react";
 import { AddToBomButton } from "../AddToBomButton";
+import { datasheetSizeLabel } from "@/lib/datasheets";
 
 type Props = {
   slug: string;
@@ -12,10 +13,19 @@ type Props = {
 /** Datasheet download, or an explicit request where the PDF isn't published. */
 export function DatasheetAction({ name, datasheetUrl, compact = false }: Omit<Props, "slug" | "sku"> & { compact?: boolean }) {
   if (datasheetUrl) {
+    const size = datasheetSizeLabel(datasheetUrl);
     return (
-      <a className="pdp-btn" href={datasheetUrl} target="_blank" rel="noopener" download>
+      <a
+        className="pdp-btn"
+        href={datasheetUrl}
+        target="_blank"
+        rel="noopener"
+        download
+        aria-label={`Download ${name} datasheet${size ? ` (${size})` : ""}`}
+      >
         <FileDown size={16} aria-hidden />
         {compact ? "Datasheet" : "Download datasheet"}
+        {size && !compact ? <span className="pdp-btn__meta">{size}</span> : null}
       </a>
     );
   }

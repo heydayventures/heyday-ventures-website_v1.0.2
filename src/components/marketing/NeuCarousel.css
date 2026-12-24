@@ -178,6 +178,22 @@
   text-transform: uppercase;
 }
 
+/* Third-party photo attribution (CC BY-SA), top-right so it never sits under the card text. */
+.prime-rail__credit {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  max-width: 70%;
+  border-radius: 0.375rem;
+  background: rgba(10, 10, 14, 0.55);
+  padding: 0.12rem 0.4rem;
+  font-size: 9px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: right;
+}
+
 .prime-rail__body {
   position: absolute;
   inset-inline: 0;
