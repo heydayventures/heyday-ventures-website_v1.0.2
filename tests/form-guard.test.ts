@@ -57,3 +57,18 @@ test("missing tokens and other websites are refused with a message", async () =>
   });
   assert.equal(!foreign.ok && !foreign.silent && foreign.status, 403);
 });
+
+test("a server without AUTH_SECRET answers 503 with a contact route, not 'expired'", async () => {
+  const saved = process.env.AUTH_SECRET;
+  const savedAlt = process.env.FORM_TOKEN_SECRET;
+  delete process.env.AUTH_SECRET;
+  delete process.env.FORM_TOKEN_SECRET;
+  try {
+    const result = await guardForm(request(), "10.0.0.9", { formToken: "1.x", action: "contact", text: "hello there" });
+    assert.equal(!result.ok && !result.silent && result.status, 503);
+    assert.match(!result.ok && !result.silent ? result.error : "", /temporarily unavailable/);
+  } finally {
+    if (saved !== undefined) process.env.AUTH_SECRET = saved;
+    if (savedAlt !== undefined) process.env.FORM_TOKEN_SECRET = savedAlt;
+  }
+});

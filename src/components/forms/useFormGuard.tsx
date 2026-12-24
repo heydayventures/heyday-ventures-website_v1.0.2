@@ -44,6 +44,9 @@ async function recaptchaToken(action: string) {
   }
 }
 
+/** Renew the form token after 90 minutes (lib/form-guard.ts accepts 2 hours). */
+const TOKEN_RENEW_MS = 90 * 60 * 1000;
+
 async function fetchToken() {
   try {
     const res = await fetch("/api/form-token", { cache: "no-store" });
@@ -70,11 +73,20 @@ async function fetchToken() {
  */
 export function useFormGuard(action: "contact" | "careers" | "quote", enabled = true) {
   const tokenRef = useRef<string | null>(null);
+  const fetchedAtRef = useRef(0);
 
   const refresh = useCallback(async () => {
     tokenRef.current = await fetchToken();
+    fetchedAtRef.current = Date.now();
     return tokenRef.current;
   }, []);
+
+  /** The server accepts a token for 2 hours; renew well before that for tabs left open. */
+  const freshToken = useCallback(async () => {
+    const stale = Date.now() - fetchedAtRef.current > TOKEN_RENEW_MS;
+    if (tokenRef.current && !stale) return tokenRef.current;
+    return refresh();
+  }, [refresh]);
 
   useEffect(() => {
     if (enabled && !tokenRef.current) void refresh();
@@ -86,11 +98,11 @@ export function useFormGuard(action: "contact" | "careers" | "quote", enabled = 
 
   const guardFields = useCallback(async () => {
     const [formToken, recaptcha] = await Promise.all([
-      tokenRef.current ? Promise.resolve(tokenRef.current) : refresh(),
+      freshToken(),
       recaptchaToken(action),
     ]);
     return { formToken, recaptchaToken: recaptcha };
-  }, [action, refresh]);
+  }, [action, freshToken]);
 
   const reset = useCallback(() => {
     void refresh();

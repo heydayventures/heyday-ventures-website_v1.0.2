@@ -26,6 +26,11 @@ export const MAX_TOKEN_AGE_MS = 2 * 60 * 60 * 1000;
 const DAILY_LIMIT = 20;
 const MAX_LINKS = 3;
 
+/** True when the server can sign and check form tokens. */
+export function formTokensConfigured() {
+  return Boolean(process.env.AUTH_SECRET || process.env.FORM_TOKEN_SECRET);
+}
+
 function secret() {
   const value = process.env.AUTH_SECRET || process.env.FORM_TOKEN_SECRET;
   if (!value) throw new Error("AUTH_SECRET is required to sign form tokens");
@@ -115,6 +120,26 @@ export async function guardForm(
     return { ok: false, silent: false, status: 403, error: "This form can only be sent from our website." };
   }
   if (fields.honeypot) return { ok: false, silent: true };
+
+  if (!formTokensConfigured()) {
+    // A server misconfiguration, not the visitor's fault: say so in the log and to the visitor.
+    console.error("[form-guard] AUTH_SECRET is not set on the server; public forms cannot be verified.");
+    return {
+      ok: false,
+      silent: false,
+      status: 503,
+      error: `Our form is temporarily unavailable. Please email ${process.env.MAIL_TO?.trim() || "support@heydayventures.co.in"} or call us.`,
+    };
+  }
+
+  if (fields.formToken == null || fields.formToken === "") {
+    return {
+      ok: false,
+      silent: false,
+      status: 400,
+      error: "The security check didn't load. Please reload the page and send again.",
+    };
+  }
 
   const age = formTokenAge(fields.formToken);
   if (age === null) {
